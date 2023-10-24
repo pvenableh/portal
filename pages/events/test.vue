@@ -6,12 +6,7 @@ const responseData = ref(null);
 const fetchData = async () => {
     const customHeaders = {
         'Accept': '*/*',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
-        'Connection': 'keep-alive',
-        'Accept-Encoding': 'gzip, deflate, br',
-        'Referrer': 'https://portal-huestudios.vercel.app',
+        'Access-Control-Allow-Origin': 'https://portal-huestudios.vercel.app',
         'X-ApiKey': '1e07dc03-5438-47c5-829e-1112f6ae9597'
     };
 
