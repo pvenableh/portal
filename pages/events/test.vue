@@ -1,0 +1,32 @@
+<script setup>
+const url = 'https://secure2.chambermaster.com/api/associations(2635)/events/details';
+const options = {
+	method: 'GET',
+	headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
+		'X-ApiKey': '1e07dc03-5438-47c5-829e-1112f6ae9597'
+	}
+};
+
+try {
+	const response = await fetch(url, options);
+	// const result = await response;
+	console.log(response);
+} catch (error) {
+	console.error(error);
+}
+
+
+</script>
+
+<template>
+    <div class="home relative mb-24 flex flex-col items-center justify-center">
+        <h1>Events</h1>
+        <div class="flex items-center justify-center flex-col max-w-xl px-8">
+            
+        </div>
+    </div>
+</template>
+<style lang="postcss"></style>

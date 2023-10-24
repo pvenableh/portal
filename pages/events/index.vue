@@ -1,29 +1,27 @@
 <script setup>
-const url = 'https://secure2.chambermaster.com/api/associations(2635)/events/details';
-const options = {
-	method: 'GET',
-	headers: {
-		'X-ApiKey': '1e07dc03-5438-47c5-829e-1112f6ae9597'
-	}
-};
+// const url = 'https://secure2.chambermaster.com/api/associations(2635)/events/details';
+// const options = {
+// 	method: 'GET',
+// 	headers: {
+// 		'X-ApiKey': '1e07dc03-5438-47c5-829e-1112f6ae9597'
+// 	}
+// };
 
-try {
-	const response = await fetch(url, options);
-	const result = await response;
-	console.log(result);
-} catch (error) {
-	console.error(error);
-}
+// try {
+// 	const response = await fetch(url, options);
+// 	const result = await response;
+// 	console.log(result);
+// } catch (error) {
+// 	console.error(error);
+// }
 
 const events = ref([]);
 
-const fetchEvents = async (apiUrl, headers) => {
+const fetchEvents = async (apiUrl) => {
     try {
-        if(headers){
-            const response = await fetch(apiUrl, headers); 
-        } else {
-            const response = await fetch(apiUrl);
-        }
+        
+        const response = await fetch(apiUrl);
+        
         if (!response.ok) {
             throw new Error('Network response was not ok');
         }
