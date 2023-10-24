@@ -1,0 +1,6 @@
+{
+    "nuxt.isNuxtApp": false,
+    "volar.style.defaultLanguage": "postcss",
+    "stylelint.enable": true,
+    "tailwindCSS.validate": true,
+}

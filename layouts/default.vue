@@ -1,0 +1,37 @@
+<template>
+  <div
+    class="relative overflow-hidden bg-white transition duration-150 dark:bg-slate-900 lg:overflow-visible"
+  >
+    <slot />
+  </div>
+</template>
+<script setup lang="ts"></script>
+<style>
+#page-icon {
+  position: fixed;
+  z-index: 0;
+  opacity: 0.5;
+  width: 100%;
+  height: auto;
+}
+.page-content {
+  transition: all 0.25s var(--curve);
+  .nuxt-page {
+    min-height: calc(90vh - 100px);
+    z-index: 5;
+    position: relative;
+  }
+}
+.screen-enter-from {
+  opacity: 0;
+}
+.screen-enter-active,
+.screen-leave-active {
+  transition: all 0.25s var(--curve);
+}
+
+.screen-enter,
+.screen-leave-to {
+  opacity: 0;
+}
+</style>

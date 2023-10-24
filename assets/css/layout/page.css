@@ -1,0 +1,23 @@
+
+.page-header{
+	min-height: 250px;
+	overflow: hidden;
+	@media (min-width: theme('screens.md')) {
+		min-height: 500px;
+    }
+    @media (min-width: theme('screens.lg')) {
+    
+    }
+	.dbd-icon {
+		position:absolute;
+		width:auto;
+		height: 100%;
+		opacity: 0.5;
+	}
+	h1 {
+		z-index:10;
+		color: var(--purple);
+		font-size: 5.4vw; 
+		letter-spacing: 0.75em;
+	}
+}
