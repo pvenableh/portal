@@ -20,6 +20,7 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     '@nuxtjs/tailwindcss',
     '@pinia/nuxt',
+    '@samk-dev/nuxt-vcalendar',
   ],
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
