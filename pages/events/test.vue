@@ -49,9 +49,13 @@ console.log(events);
 
 <template>
     <div class="home relative mb-24 flex flex-col items-center justify-center">
-        <h1>Events</h1>
-        <div class="flex items-center justify-center flex-col max-w-xl px-8">
+        <h1 class="w-full text-center">Events</h1>
+        <div class="w-full flex items-center justify-center flex-col max-w-xl px-8">
             <EventsCalendar />
+        </div>
+        <div v-for="(event, index) in events.data" :key="index" class="max-w-xl">
+            <h1>{{ event.EventName }}</h1>
+            <p>{{ event.StartTime }} - {{ event.EndTime }}</p>
         </div>
     </div>
 </template>
