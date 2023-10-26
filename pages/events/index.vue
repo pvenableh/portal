@@ -20,7 +20,9 @@ const { data: events } = await useAsyncData('events', () => {
 })
 
 function formatDate(date) {
-    return new Date(date).toLocaleDateString('en-us', { weekday: "long", year: "numeric", month: "short", day: "numeric" });
+    // console.log(useDateFormat(date.replace(/-/g, '\/'), 'dddd, MMM D, YYYY'))
+    // console.log(date + ' - ' + new Date(date.replace(/-/g, '\/')).toLocaleDateString('en-us', { weekday: "long", year: "numeric", month: "short", day: "numeric" }))
+    return useDateFormat(date.replace(/-/g, '\/'), 'dddd, MMM D, YYYY')
 }
 
 const panel = ref('calendar')
