@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@directus/sdk": "^13.0.0",
+    "@iconify-json/mdi-light": "^1.1.7",
     "@nuxtjs/plausible": "^0.2.3",
     "@sendgrid/mail": "^7.7.0",
     "gsap": "^3.12.2",

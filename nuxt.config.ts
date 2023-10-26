@@ -22,6 +22,9 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@samk-dev/nuxt-vcalendar',
   ],
+  ui: {
+    icons: ['mdi-light', 'heroicons'],
+  },
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
     configPath: '~/tailwind.config.js',

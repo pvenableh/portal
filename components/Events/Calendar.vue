@@ -1,51 +1,66 @@
 <script setup>
 const props = defineProps({
-    property: {
-        type: Object,
+    events: {
+        type: Array,
         default: null,
     },
 })
 const attrs = computed(() => {
+    return props.events.map((t) => ({
+        key: `event.${t.id}`,
+        // bar: {
+        //   style: {
+        //     backgroundColor: '#1effbc'
+        //   }
+        // },
+        dates: t.date,
+        // highlight: {
+        //   color: 'orange',
+        //   fillMode: 'light'
+        // },
+        highlight: {
+          style: {
+            color: '#013e51',
+            backgroundColor: '#00ffff',
+          },
+        },
+        dot: {
+          style: {
+            backgroundColor: '#013e51',
+          },
+        },
+        popover: {
+          label: t.title + ' @ ' + t.time,
+          labelClass: 'uppercase testClass',
+        },
+        customData: t,
+      }))
 })
 const date = ref(new Date())
 const todaysEvents = ref([])
 const selectedDay = ref(null)
 
-const events = ref([
-    {
-        name: 'Event 1',
-        details: 'Event 1 Details',
-        date: new Date()
-    },
-    {
-        name: 'Event 2',
-        details: 'Event 2 Details',
-        date: new Date()
+function dayClicked(day) {
+    console.log('today ' + day)
+    let date
+    if (!day) {
+        date = {
+            // id: moment().format('YYYY-MM-DD'),
+            attributes: todaysEvents.value,
+            isToday: true,
+            date: new Date(),
+        }
+    } else {
+        date = day
+        console.log(day)
     }
-])
 
-// function dayClicked(day) {
-//     console.log('today ' + moment().format('YYYY-MM-DD'))
-//     let date
-//     if (!day) {
-//         date = {
-//             id: moment().format('YYYY-MM-DD'),
-//             attributes: todaysEvents.value,
-//             isToday: true,
-//             date: new Date(),
-//         }
-//     } else {
-//         date = day
-//         console.log(day)
-//     }
-
-//     console.log(date)
-//     selectedDay.value = date
-// },
+    console.log(date)
+    selectedDay.value = date
+}
 </script>
 <template>
     <client-only>
-        <h2>Calendar</h2>
         <VCalendar v-model="date" :attributes="attrs" class="flex flex-col items-center justify-center" :events="events" is-expanded  />
     </client-only>
 </template>
