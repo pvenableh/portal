@@ -22,7 +22,7 @@ const { data: events } = await useAsyncData('events', () => {
 function formatDate(date) {
     // console.log(useDateFormat(date.replace(/-/g, '\/'), 'dddd, MMM D, YYYY'))
     // console.log(date + ' - ' + new Date(date.replace(/-/g, '\/')).toLocaleDateString('en-us', { weekday: "long", year: "numeric", month: "short", day: "numeric" }))
-    return useDateFormat(date.replace(/-/g, '\/'), 'dddd, MMM D, YYYY')
+    return new Date(date.replace(/-/g, '\/')).toLocaleDateString('en-us', { weekday: "long", year: "numeric", month: "short", day: "numeric" });
 }
 
 const panel = ref('calendar')
