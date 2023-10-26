@@ -1,6 +1,6 @@
 <script setup>
 useHead({
-  titleTemplate: 'Southern Tier Investments',
+  titleTemplate: 'So-Tier - The Southern Tier Regional Portal',
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
   charset: 'utf-8',
   meta: [
@@ -56,7 +56,7 @@ useHead({
   link: [
     {
       rel: 'preconnect',
-      href: 'https://admin.so-tier.com',
+      href: 'https://manage.so-tier.com',
       crossorigin: 'true',
     },
     {
