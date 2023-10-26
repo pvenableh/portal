@@ -2,6 +2,7 @@
   <div
     class="relative overflow-hidden bg-white transition duration-150 dark:bg-slate-900 lg:overflow-visible"
   >
+    <LayoutHeader />
     <slot />
   </div>
 </template>
