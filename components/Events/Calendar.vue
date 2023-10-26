@@ -5,6 +5,14 @@ const props = defineProps({
         default: null,
     },
 })
+function formatTime(time) {
+    if (time) {
+        const [hours, minutes] = time.split(':');
+        const date = new Date();
+        date.setHours(Number(hours), Number(minutes));
+        return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+}
 const attrs = computed(() => {
     return props.events.map((t) => ({
         key: `event.${t.id}`,
@@ -14,38 +22,33 @@ const attrs = computed(() => {
         //   }
         // },
         dates: t.date,
-        // highlight: {
-        //   color: 'orange',
-        //   fillMode: 'light'
-        // },
         highlight: {
-          style: {
-            color: '#013e51',
-            backgroundColor: '#00ffff',
-          },
+            color: '#00ffff',
+            style: {
+                backgroundColor: '#00ffff',
+            },
         },
         dot: {
-          style: {
-            backgroundColor: '#013e51',
-          },
+            style: {
+                backgroundColor: '#013e51',
+            },
         },
         popover: {
-          label: t.title + ' @ ' + t.time,
-          labelClass: 'uppercase testClass',
+            label: t.title + ' @ ' + formatTime(t.time),
+            labelClass: 'uppercase testClass',
         },
         customData: t,
-      }))
+    }))
 })
 const date = ref(new Date())
 const todaysEvents = ref([])
 const selectedDay = ref(null)
 
 function dayClicked(day) {
-    console.log('today ' + day)
+    console.log(day)
     let date
     if (!day) {
         date = {
-            // id: moment().format('YYYY-MM-DD'),
             attributes: todaysEvents.value,
             isToday: true,
             date: new Date(),
@@ -60,9 +63,47 @@ function dayClicked(day) {
 }
 </script>
 <template>
-    <client-only>
-        <VCalendar v-model="date" :attributes="attrs" class="flex flex-col items-center justify-center" :events="events" is-expanded  />
-    </client-only>
+
+        <client-only>
+            <VCalendar v-model="date" :attributes="attrs" class="flex flex-col items-center justify-center" :events="events" is-expanded />
+        </client-only>
+        <!-- <transition enter-active-class="uk-animation-slide-left uk-animation-fast"
+            leave-active-class="uk-animation-slide-left-small uk-animation-reverse uk-animation-fast" mode="out-in">
+            <div v-if="selectedDay" class="hidden lg:inline-block p-8 selected-day">
+                <h5 class="green mb-3 uppercase tracking-widest">
+                    {{ selectedDay.date }}
+                </h5>
+                <transition enter-active-class="uk-animation-slide-left uk-animation-fast"
+                    leave-active-class="uk-animation-slide-left-small uk-animation-reverse uk-animation-fast" mode="out-in">
+                    <ul v-if="selectedDay.attributes.length > 0">
+                        <li v-for="attr in selectedDay.attributes" :key="attr.key"
+                            class="flex justify-start items-start selected-day-event">
+                            <div class="selected-day-event-header">
+                                <h5 class="uppercase bold">
+                                    {{ attr.customData.summary }} @
+                                    {{ formatTime(attr.customData.start.dateTime) }}
+                                    <span v-if="attr.customData.end.dateTime">- {{ formatTime(attr.customData.end.dateTime)
+                                    }}</span>
+                                </h5>
+                                <div v-if="attr.customData.location">
+                                    <p>{{ attr.customData.location }}</p>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <p v-else class="navy uppercase text-xs">
+                        There are no events scheduled for this day.
+                    </p>
+                </transition>
+            </div>
+            <div v-else class="hidden lg:inline-block p-8 selected-day">
+                <p class="text-center navy uppercase text-xs">
+                    Select a day on the calendar to view scheduled events for that
+                    day.
+                </p>
+            </div>
+        </transition> -->
+
 </template>
 <style lang="postcss">
 .vc-container {
@@ -75,8 +116,7 @@ function dayClicked(day) {
     background: none;
     width: 100%;
 
-    @media (min-width: theme('screens.md')) {
-    }
+    @media (min-width: theme('screens.md')) {}
 
     .vc-pane-container {
         display: flex;
@@ -200,4 +240,5 @@ function dayClicked(day) {
             }
         }
     }
-}</style>
+}
+</style>

@@ -22,6 +22,7 @@ const { data: events } = await useAsyncData('events', () => {
 function formatDate(date) {
     return new Date(date).toLocaleDateString('en-us', { weekday: "long", year: "numeric", month: "short", day: "numeric" });
 }
+
 const panel = ref('calendar')
 const previousPanelKey = ref(1)
 const animateName = ref('slide-right')
@@ -40,7 +41,7 @@ function changePanel(newPanel, key) {
     <div class="relative mb-24 flex flex-col items-center justify-center events">
         <h1 class="uppercase page__title">Events</h1>
         <h5 class="page__subtitle">Business / Economic Development / Arts + Cultural + Music / Athletic + Sports</h5>
-        <p class="page__intro">{{ events.length }}+ Events from 4+ Partners</p>
+        <p class="page__intro"><span class="font-bold py-1 px-2" style="background: var(--cyan2)">{{ events.length }}+</span> Regional Events from <span class="font-bold py-1 px-2" style="background: var(--cyan2)">4+</span> Partners</p>
 
         <div class="w-full max-w-xl events__nav">
             <div @click.prevent="changePanel('calendar', 1)" class="events__nav-item justify-start"
@@ -59,7 +60,7 @@ function changePanel(newPanel, key) {
                     <EventsCalendar :events="events" />
                 </div>
                 <div v-else-if="panel === 'list'" key="2" class="w-full flex items-center justify-center flex-col">
-                    <div v-for="(event, index) in events" :key="index" class="shadow bt-1 border-b-1 mb-12 p-4 w-full">
+                    <div v-for="(event, index) in events" :key="index" class="shadow-lg border-1 mb-12 p-4 w-full">
                         <h1 v-if="event.title" class="mb-4 uppercase leading-4">{{ event.title }}</h1>
                         <h2 class="uppercase text-xs tracking-wide ">{{ formatDate(event.date) }}</h2>
                         <h3 v-if="event.partner" class="uppercase text-xs tracking-wide font-bold"><span
@@ -105,7 +106,10 @@ function changePanel(newPanel, key) {
     }
 
     &__intro {
-        @apply uppercase tracking-wider text-sm mb-8;
+        font-size: 12px;
+        font-weight: 400;
+        max-width: 800px;
+        @apply uppercase tracking-wider mb-8;
     }
 }
 
