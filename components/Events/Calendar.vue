@@ -21,7 +21,7 @@ const attrs = computed(() => {
         //     backgroundColor: '#1effbc'
         //   }
         // },
-        dates: t.date,
+        dates: new Date(t.date.replace(/-/g, '\/')),
         highlight: {
             color: '#00ffff',
             style: {
