@@ -37,7 +37,7 @@ const realEstate = computed(() => {
   >
     <h1 class="my-20">Investment Opportunities</h1>
     <IconsNewYorkState />
-    <div
+    <!-- <div
       class="investments__intro flex flex-col items-center justify-center md:flex-row"
     >
       <h3 class="font-bold uppercase">
@@ -52,13 +52,13 @@ const realEstate = computed(() => {
         {{ business.length }} 
         <span class="green-txt">Business</span>
       </h3>
-    </div>
-    <h5 class="mt-20 uppercase tracking-wide">
-      <span class="font-bold">Why invest</span> in the Southern Tier 8 Region.
+    </div> -->
+    <h5 class="mt-20 uppercase tracking-wide px-8">
+      <span class="font-bold">Why invest</span> in the Southern Tier Region.
     </h5>
     <IconsPulseIcon class="my-12" />
     <p class="mb-12 max-w-4xl px-4">
-      The Southern Tier 8 Region is the perfect place to grow, expand, and
+      The Southern Tier Region is the perfect place to grow, expand, and
       invest for it has It is perfectly located, easily accessible to big
       markets, it has a thriving urban core, and a strong workforce. By choosing
       to invest in the region, this will allow you to grow your business given
@@ -88,8 +88,8 @@ const realEstate = computed(() => {
   h1::after {
     content: '';
     width: 70%;
-    height: 3px;
-    background: var(--green);
+    height: 2px;
+    background: var(--cyan2);
     bottom: -10px;
     left: 15%;
     @apply absolute;

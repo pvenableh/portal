@@ -3,4 +3,8 @@
     "volar.style.defaultLanguage": "postcss",
     "stylelint.enable": true,
     "tailwindCSS.validate": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "[vue]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
 }

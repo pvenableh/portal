@@ -27,13 +27,13 @@ export default {
 </script>
 <style >
 circle {
-  stroke: rgb(26, 204, 184);
+  stroke: rgb(0, 255, 255);
   stroke-width: 2px;
   stroke-opacity: 1;
 }
 
 .pulse {
-  stroke: rgba(26, 55, 89, 0.25);
+  stroke: rgba(0, 255, 255, 0.25);
   fill: white;
   fill-opacity: 0;
   transform-origin: 50% 50%;
@@ -44,7 +44,7 @@ circle {
 }
 
 .pulse2 {
-  stroke: rgba(26, 204, 184, 0.75);
+  stroke: rgba(0, 255, 255, 0.75);
   fill: white;
   fill-opacity: 0;
   transform-origin: 50% 50%;

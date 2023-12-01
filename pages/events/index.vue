@@ -90,8 +90,8 @@ function changePanel(newPanel, key) {
 
     </div>
 </template>
-<style lang="postcss">
-.page {
+<style lang="css">
+/* .page {
     &__title {
         font-size: 2rem;
         line-height: 1.2;
@@ -113,7 +113,7 @@ function changePanel(newPanel, key) {
         max-width: 800px;
         @apply uppercase tracking-wider mb-8;
     }
-}
+} */
 
 .events {
     &__nav {

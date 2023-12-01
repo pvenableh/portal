@@ -8,23 +8,23 @@
       z-10
       header
     ">
-    <div class="header__logo">
+    <nuxt-link to="/" class="header__logo">
 
       <IconsPortalLogo />
-    </div>
+    </nuxt-link>
     <div class="relative header__nav">
-      <a href="#" class="mr-10 header__nav-link">Discover</a>
-      <a href="#" class="mr-10 header__nav-link">Industry</a>
-      <a href="#" class="mr-10 header__nav-link">Partners</a>
-      <a href="#" class="mr-10 header__nav-link">Projects</a>
-      <a href="#" class="mr-10 header__nav-link">Investment</a>
+      <nuxt-link to="/discover-southern-tier" class="mr-10 header__nav-link">Discover</nuxt-link>
+      <nuxt-link to="/industries" class="mr-10 header__nav-link">Industry</nuxt-link>
+      <nuxt-link to="/partners" class="mr-10 header__nav-link">Partners</nuxt-link>
+      <nuxt-link to="/projects" class="mr-10 header__nav-link">Projects</nuxt-link>
+      <nuxt-link to="/investments" class="mr-10 header__nav-link">Investments</nuxt-link>
       <nuxt-link to="/events" class="mr-10 header__nav-link">Events</nuxt-link>
-      <a href="#" class="header__nav-link">News/Stories</a>
-      <!-- <div class="header-indicator">
-        <span></span>
-      </div> -->
+      <nuxt-link to="/news-stories" class="header__nav-link">News/Stories</nuxt-link>
+       <!-- <div class="header-indicator">
+       <span></span>
+      </div>  -->
     </div>
-    <div class="absolute right-10 site-search">
+    <div class="absolute right-10 rounded-0 site-search">
       <UInput icon="i-heroicons-magnifying-glass-20-solid site-search__input" size="sm" color="white" :trailing="false" name="input" style="border: none;"
         placeholder="Search..." />
     </div>
@@ -44,8 +44,19 @@
   .router-link-active,
   .router-link-exact-active {
     border-color: var(--cyan2);
-    @apply font-bold border-b-4;
+    color: var(--navy);
+    @apply font-bold relative;
   }
+  .router-link-active::after,
+  .router-link-exact-active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    height: 4px;
+    width: 100%;
+    left: 0px;
+    background: var(--cyan2);
+  } 
   .site-search {
     &__input {
       input.form-input {
@@ -55,16 +66,15 @@
   }
   &__logo {
     background: var(--cyan2);
-
+    height: 80px;
+    @apply flex items-center justify-center px-4;
     svg {
       width: auto;
       height: 50px;
-      @apply m-4;
     }
   }
 
   a:hover {
-    color: var(--purple);
 
     @media (min-width: theme('screens.lg')) {
       letter-spacing: 0.25em;
@@ -83,61 +93,13 @@
 
     a,
     label {
-      @apply uppercase tracking-wider pb-1;
+      @apply uppercase tracking-wider;
 
       @media (min-width: theme('screens.lg')) {
         font-size: 12px;
         letter-spacing: 0.35em;
       }
-    }
-
-    .dropdown {
-      margin-top: -5px;
-
-      a {
-        @apply uppercase tracking-wider;
-
-        @media (min-width: theme('screens.lg')) {
-          font-size: 12px;
-          letter-spacing: 0.35em;
-        }
-      }
-
-      .dropdown-content {
-        padding: 8px 0 0px;
-        margin-left: -6px;
-
-        li {
-          padding: 0 0 0 6px;
-          @apply uppercase tracking-wider;
-
-          @media (min-width: theme('screens.lg')) {
-            font-size: 12px;
-            letter-spacing: 0.35em;
-          }
-
-          a {
-            padding: 8px 0px 8px;
-            @apply uppercase tracking-wider;
-
-            @media (min-width: theme('screens.lg')) {
-              font-size: 12px;
-              letter-spacing: 0.35em;
-            }
-          }
-
-          a:hover {
-            @media (min-width: theme('screens.lg')) {
-              letter-spacing: 0.25em;
-              transform-origin: center;
-            }
-          }
-        }
-
-        li:hover {
-          background: var(--white);
-        }
-      }
+    
     }
 
     .header-indicator {

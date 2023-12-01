@@ -1,19 +1,19 @@
 <script setup></script>
 
 <template>
-  <div class="home relative mb-24 flex flex-col items-center justify-center">
+  <div
+    class="introduction relative mb-24 flex flex-col items-center justify-center"
+  >
     <div
       id="introduction-one"
-      class="uk-width-1-1 uk-position-relative uk-flex uk-flex-column uk-flex-center uk-flex-middle"
+      class="w-full flex items-center justify-center flex-col relative introduction__one"
     >
-      <h1 class="uk-text-uppercase uk-text-center green bold">
-        You Are <span class="white">The Southern Tier.</span>
+      <h1 class="uppercase text-center green font-bold">
+        You Are <span class="block white">The Southern Tier.</span>
       </h1>
 
-      <h3 class="uk-text-uppercase green bold uk-margin-remove">
-        Eight Counties. One Region.
-      </h3>
-      <h5 class="uk-text-uppercase white bold uk-margin-remove">
+      <h3 class="uppercase green font-bold m-0">Eight Counties. One Region.</h3>
+      <h5 class="uppercase white font-bold m-0">
         Introducing the Southern Tier Web Portal
       </h5>
       <a
@@ -25,24 +25,25 @@
     </div>
     <div
       id="introduction-two"
-      class="uk-width-1-1 uk-position-relative uk-flex uk-flex-middle uk-flex-center uk-margin-remove-top"
+      class="w-full relative flex items-center justify-center m-0-top introduction__two"
     >
-      <div id="introduction-two-text" class="uk-width-1-2@s uk-padding-large">
-        <h2 class="uk-text-uppercase bold dark-green section-title">
+      <div id="introduction-two-text" class="uk-width-1-2@s p-6">
+        <h2 class="uppercase font-bold dark-green section-title">
           What is it?
         </h2>
         <p class="white">
-          The Southern Tier region’s <span class="bold">web portal</span> will
-          showcase everything we have to offer. Designed to promote our economy,
-          create new connections, and develop new opportunities.
+          The Southern Tier region’s
+          <span class="font-bold">web portal</span> will showcase everything we
+          have to offer. Designed to promote our economy, create new
+          connections, and develop new opportunities.
         </p>
         <h5 class="white">
-          That is why we want <span class="bold">you</span>!
+          That is why we want <span class="font-bold">you</span>!
         </h5>
       </div>
       <div
         id="introduction-two-graphics"
-        class="uk-width-1-2@s uk-position-relative"
+        class="uk-width-1-2@s relative"
         uk-parallax="scale:0.75,1;"
       >
         <div id="ny-state"></div>
@@ -106,12 +107,12 @@
     </div>
     <div
       id="introduction-three"
-      class="uk-width-1-1 uk-position-relative uk-margin-remove-top uk-flex uk-flex-center uk-flex-middle uk-flex-column"
+      class="w-full relative m-0-top flex justify-center items-center flex-col"
     >
-      <h2 class="uk-text-uppercase bold grey section-title">
+      <h2 class="uppercase font-bold grey section-title">
         Featuring<br />Regional<br />Statistics
       </h2>
-      <ul class="bold">
+      <ul class="font-bold">
         <li uk-scrollspy="cls: uk-animation-slide-left-small;repeat: true">
           SO AUTHENTIC > REGIONAL ASSETS
         </li>
@@ -186,15 +187,13 @@
         </g>
       </svg>
     </div>
-    <div id="introduction-four" class="uk-width-1-1 uk-margin-remove-top">
-      <h2 class="uk-text-uppercase bold blue section-title">
-        Designed For You
-      </h2>
+    <div id="introduction-four" class="w-full m-0-top">
+      <h2 class="uppercase font-bold blue section-title">Designed For You</h2>
       <p class="white">
         This platform, created to feature all things Southern Tier, is designed
         for you to showcase your:
       </p>
-      <ul class="white bold">
+      <ul class="white font-bold">
         <li>- BUSINESS / ORGANIZATION</li>
         <li>- EVENTS</li>
         <li>- WORK / PROJECTS / INVESTMENTS</li>
@@ -204,13 +203,11 @@
     </div>
     <div
       id="introduction-five"
-      class="uk-width-1-1 uk-margin-remove-top uk-flex uk-flex-center uk-flex-middle"
+      class="w-full m-0-top flex justify-center items-center"
     >
-      <div class="uk-padding-large">
-        <h2 class="uk-text-uppercase bold uk-margin-large-top section-title">
-          Purpose
-        </h2>
-        <p class="uk-margin-large-bottom">
+      <div class="p-6">
+        <h2 class="uppercase font-bold mt-6 section-title">Purpose</h2>
+        <p class="mb-6">
           The Southern Tier portal will bring
           <strong>all of the region’s data</strong>, initiatives, news,
           projects, stories, events into one place to
@@ -222,13 +219,16 @@
         </p>
       </div>
     </div>
-    <div id="introduction-six" class="uk-width-1-1 uk-margin-remove-top">
-      <div class="uk-text-center">
-        <h4 class="white bold" uk-scrollspy="cls: uk-animation-slide-top-small">
+    <div id="introduction-six" class="w-full m-0-top">
+      <div class="text-center">
+        <h4
+          class="white font-bold"
+          uk-scrollspy="cls: uk-animation-slide-top-small"
+        >
           8 Counties = 1 Region
         </h4>
         <h4
-          class="white bold"
+          class="white font-bold"
           uk-scrollspy="cls: uk-animation-slide-bottom-small;delay: 200"
         >
           Together we are stronger.
@@ -237,37 +237,33 @@
     </div>
     <div
       id="introduction-seven"
-      class="uk-width-1-1 uk-margin-remove-top uk-flex uk-flex-center uk-flex-middle uk-flex-column"
+      class="w-full m-0-top flex justify-center items-center flex-col"
     >
-      <h2
-        class="uk-text-uppercase uk-text-center bold red uk-margin-remove-bottom section-title"
-      >
+      <h2 class="uppercase text-center font-bold red m-0-bottom section-title">
         What's more exciting?
       </h2>
-      <div class="uk-card uk-card-default uk-card-body uk-margin-large-top">
+      <div class="uk-card uk-card-default uk-card-body mt-6">
         <h3 class="uk-card-title">30 Projects or <strong>300</strong>?</h3>
-        <p class="bold">Let's get to work...together!</p>
+        <p class="font-bold">Let's get to work...together!</p>
       </div>
-      <div
-        class="uk-card uk-card-default uk-card-body uk-margin-large-top uk-margin-large-bottom"
-      >
+      <div class="uk-card uk-card-default uk-card-body mt-6 mb-6">
         <h3 class="uk-card-title">22 Events or <strong>124</strong>?</h3>
-        <p class="bold">Now there is a lot to do!</p>
+        <p class="font-bold">Now there is a lot to do!</p>
       </div>
-      <div class="uk-card uk-card-default uk-card-body uk-margin-large-bottom">
+      <div class="uk-card uk-card-default uk-card-body mb-6">
         <h3 class="uk-card-title">5 Parks or <strong>46</strong>?</h3>
-        <p class="bold">Time to get outside and move!</p>
+        <p class="font-bold">Time to get outside and move!</p>
       </div>
-      <h5 class="bold uk-text-uppercase uk-margin-remove-top">
+      <h5 class="font-bold uppercase m-0-top">
         Imagine how strong we could be together...
       </h5>
     </div>
-    <div id="introduction-eight" class="uk-width-1-1 uk-margin-remove-top">
-      <h2 class="uk-text-uppercase bold dark-blue section-title">
+    <div id="introduction-eight" class="w-full m-0-top">
+      <h2 class="uppercase font-bold dark-blue section-title">
         Why should <br />you participate?
       </h2>
 
-      <ul class="white bold">
+      <ul class="white font-bold">
         <li>
           - GET NOTICED AND BE ACCESSIBLE TO A WIDER AUDIENCE AND OUTSIDE
           MARKETS
@@ -279,11 +275,11 @@
     </div>
     <div
       id="introduction-nine"
-      class="uk-width-1-1 uk-flex uk-flex-center uk-flex-middle uk-flex-column uk-margin-remove-top"
+      class="w-full flex justify-center items-center flex-col m-0-top"
     >
-      <div class="uk-padding-large uk-padding-small-bottom">
+      <div class="p-6 pb-4">
         <h2
-          class="uk-text-uppercase bold red uk-text-center section-title"
+          class="uppercase font-bold red text-center section-title"
           uk-scrollspy="cls: uk-animation-shake;"
         >
           Get Involved
@@ -315,11 +311,31 @@
     </div>
   </div>
 </template>
-<style lang="postcss">
-.home {
+<style>
+.green {
+  color: var(--green);
+}
+.white {
+  color: var(--white);
+}
+.green-bg {
+  background-color: var(--green);
+}
+.introduction {
+  color: var(--grey);
   h1 {
     @media (min-width: theme('screens.xl')) {
       font-size: 64px;
+    }
+  }
+  .section-title {
+    font-size: 32px;
+    line-height: 28px;
+    @media (min-width: theme('screens.sm')) {
+    }
+    @media (min-width: theme('screens.md')) {
+      font-size: 64px;
+      line-height: 46px;
     }
   }
   #counties {
@@ -329,96 +345,83 @@
     left: -1px;
     h2 {
       margin: 0px;
-      font-family: var(--body-font-bold);
+      font-family: var(--font-bold-font);
       line-height: 42px;
-      color: rgba(var(--white), 0.1);
+      color: rgba(255, 255, 255, 0.1);
       font-size: 56px;
       @media (min-width: theme('screens.sm')) {
         line-height: 56px;
-        color: rgba(var(--white), 0.1);
         font-size: 72px;
       }
       @media (min-width: theme('screens.md')) {
         line-height: 63px;
-        color: rgba(var(--white), 0.15);
         font-size: 86px;
       }
     }
   }
-  #introduction {
-    color: var(--grey);
-    .section-title {
-      font-size: 32px;
-      line-height: 28px;
+
+  &__one {
+    height: 500px;
+    background-image: url('/images/introduction/southern-tier-field.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    background-color: rgba(var(--black), 0.5);
+    background-blend-mode: darken;
+  }
+  h1 {
+    font-size: 64px;
+    line-height: 46px;
+    @media (min-width: theme('screens.sm')) {
+      font-size: 88px;
+      line-height: 56px;
+    }
+    @media (min-width: theme('screens.md')) {
+      font-size: 142px;
+      line-height: 88px;
+    }
+    span {
+      display: block;
+      font-size: 22px;
       @media (min-width: theme('screens.sm')) {
+        font-size: 36px;
       }
       @media (min-width: theme('screens.md')) {
-        font-size: 64px;
-        line-height: 46px;
+        font-size: 72px;
       }
     }
-    #introduction-one {
-      height: 500px;
-      background-image: url('/images/introduction/southern-tier-field.png');
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: cover;
-      background-color: rgba(var(--black), 0.5);
-      background-blend-mode: darken;
-    }
-    /*   h1 {
-        font-size: 64px;
-        line-height: 46px;
-        @media (min-width: theme('screens.sm')) {
-          font-size: 88px;
-          line-height: 56px;
-        }
-        @media (min-width: theme('screens.md')) {
-          font-size: 142px;
-          line-height: 88px;
-        }
-        span {
-          display: block;
-          font-size: 22px;
-          @media (min-width: theme('screens.sm')) {
-            font-size: 36px;
-          }
-          @media (min-width: theme('screens.md')) {
-            font-size: 72px;
-          }
-        }
-      }
-      h3 {
-        font-size: 18px;
-        @media (min-width: theme('screens.sm')) {
-          font-size: 24px;
-        }
-        @media (min-width: theme('screens.md')) {
-        }
-      }
-      h5 {
-        font-size: 14px;
-        @media (min-width: theme('screens.sm')) {
-          font-size: 16px;
-        }
-        @media (min-width: theme('screens.md')) {
-        }
-      }
-      .uk-icon-button {
-        background: none;
-        border: var(--green;
-        border: thin solid var(--green);
-        z-index: 15;
-        svg {
-          fill: var(--green);
-          line {
-            stroke: var(--green) !important;
-            width: 2px;
-          }
-        }
-      } */
   }
-  /* #introduction-two {
+  h3 {
+    font-size: 18px;
+    @media (min-width: theme('screens.sm')) {
+      font-size: 24px;
+    }
+    @media (min-width: theme('screens.md')) {
+    }
+  }
+  h5 {
+    font-size: 14px;
+    @media (min-width: theme('screens.sm')) {
+      font-size: 16px;
+    }
+    @media (min-width: theme('screens.md')) {
+    }
+  }
+  .uk-icon-button {
+    background: none;
+    border: var(--green);
+    border: thin solid var(--green);
+    z-index: 15;
+    svg {
+      fill: var(--green);
+      line {
+        stroke: var(--green) !important;
+        width: 2px;
+      }
+    }
+  }
+
+  #introduction-two {
       background: var(--greenGradient);
       z-index: 15;
       overflow: hidden;
@@ -450,7 +453,7 @@
           background-image: url('/images/introduction/new-york-state-no-shadow.svg');
           background-size: 300px auto;
           background-position: 60% center;
-          // background-attachment: fixed;
+           /* background-attachment: fixed; */
           background-repeat: no-repeat;
           opacity: 1;
           @media (min-width: theme('screens.sm')) {
@@ -459,7 +462,7 @@
             height: 300px;
             background-size: 400px auto;
             right: calc(50% - 225px);
-            // background-position: right center;
+             /* background-position: right center;  */
           }
 
           @media (min-width: theme('screens.md')) {
@@ -628,7 +631,7 @@
         }
       }
     }
-    #introduction-three {
+     #introduction-three {
       z-index: 15;
       position: relative;
       padding-top: 30px;
@@ -659,7 +662,8 @@
           font-size: 32px;
           width: 750px;
         }
-      } */
+      } 
+    }
   /* #graph {
         position: absolute;
         bottom: 0px;
@@ -957,7 +961,7 @@
             line-height: 10px;
             text-transform: uppercase;
             color: var(--red;
-            font-family: var(--body-font-bold;
+            font-family: var(--body-font-font-bold;
             text-align: right;
             @media (min-width: theme('screens.sm'))) {
               left: 170px;
@@ -973,7 +977,7 @@
             color: var(--red);
             border-radius: 2px;
             font-size: 18px;
-            font-family: var(--body-font-bold);
+            font-family: var(--body-font-font-bold);
           }
         }
       }

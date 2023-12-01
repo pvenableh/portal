@@ -23,7 +23,7 @@ if (!property.value) throw createError({
 const imageOne = ref('')
 
 if (property.value.images.length) {
-  imageOne = property.value.images[0].directus_files_id
+  imageOne.value = property.value.images[0].directus_files_id
 }
 const partner = ref({ partner: '', email: '', phone: ''})
 
@@ -37,7 +37,7 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
 <template>
   <div class="investment mb-24 flex flex-col items-center justify-center">
     <div class="investment__intro flex w-full flex-col items-end justify-end bg-cover bg-center bg-center bg-no-repeat"
-      :style="'background-image:url(https://admin.so-tier.com/assets/' +
+      :style="'background-image:url(https://manage.so-tier.com/assets/' +
         imageOne +
         '?key=large)'
         ">

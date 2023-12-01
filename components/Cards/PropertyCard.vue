@@ -52,8 +52,8 @@ function truncate(data, num) {
     <div class="flex items-center justify-center flex-col property-card__body">
       <h3>Location</h3>
       <h4 v-if="property.location">{{ property.location }}</h4>
-      <h3 v-if="property.partners[0].partners_id">Partners</h3>
-      <h4 v-if="property.partners[0].partners_id">
+      <h3 v-if="property.partners.length">Partners</h3>
+      <h4 v-if="property.partners.length">
         <span
           v-for="(partner, index) in property.partners"
           :key="index"
@@ -109,7 +109,7 @@ function truncate(data, num) {
     }
     h5 {
       font-size: 12px;
-      color: var(--green);
+      color: var(--cyan2);
       @apply tracking-wider font-bold uppercase mb-4;
     }
     h3 {
@@ -118,7 +118,7 @@ function truncate(data, num) {
     }
     h4 {
       font-size: 12px;
-      color: var(--green);
+      color: var(--cyan2);
       @apply tracking-wider font-bold uppercase mb-4;
     }
   }
@@ -136,11 +136,11 @@ function truncate(data, num) {
     h3 {
       font-size: 12px;
       color: var(--navy);
-      @apply tracking-wider font-bold uppercase mt-4;
+      @apply tracking-wider font-bold uppercase mt-4 opacity-50;
     }
     h4 {
       font-size: 12px;
-      color: var(--green);
+      color: var(--grey);
       @apply tracking-wider font-bold uppercase mb-4;
     }
   }
@@ -157,7 +157,7 @@ function truncate(data, num) {
     }
     @apply p-6;
     .more-btn {
-      color: var(--green);
+      color: var(--cyan);
       @apply uppercase font-bold tracking-wide mt-8;
       .heroicon-sw-1 {
         width: 20px;

@@ -1,8 +1,5 @@
 export default defineNuxtConfig({
   ssr: true,
-  nitro: {
-    preset: "vercel",
-  },
   app: {
     pageTransition: {
       name: 'page',
@@ -21,9 +18,13 @@ export default defineNuxtConfig({
     '@nuxtjs/tailwindcss',
     '@pinia/nuxt',
     '@samk-dev/nuxt-vcalendar',
+    'nuxt-mapbox',
   ],
   ui: {
     icons: ['mdi-light', 'heroicons'],
+  },
+  mapbox: {
+    accessToken: 'pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng'
   },
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
