@@ -60,7 +60,7 @@ if (props.partner.logo) {
             target="_blank"
             class="hover:scale-[1.2] transition-all duration-200 ease-out"
           >
-            <UAvatar icon="i-heroicons-mail" size="sm" />
+            <UAvatar icon="i-mdi-light-email" size="sm" />
           </a>
         </div>
       </div>
