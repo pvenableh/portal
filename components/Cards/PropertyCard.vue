@@ -30,14 +30,7 @@ function truncate(data, num) {
     class="flex items-center justify-center flex-col md:flex-row property-card"
   >
     <div
-      class="
-        flex
-        items-center
-        justify-center
-        flex-col
-        bg-center bg-no-repeat bg-cover bg-center
-        property-card__header
-      "
+      class="flex items-center justify-center flex-col bg-center bg-no-repeat bg-cover bg-center property-card__header"
       :style="
         'background-image:url(https://manage.so-tier.com/assets/' +
         imageOne +
@@ -66,9 +59,13 @@ function truncate(data, num) {
     <div
       class="flex items-center justify-center flex-col property-card__footer"
     >
-      <div v-if="property.description" v-html="truncate(property.description, 220)"></div>
+      <div
+        v-if="property.description"
+        v-html="truncate(property.description, 220)"
+      ></div>
       <p class="more-btn">
-        Learn More <UIcon name="i-heroicons-arrow-right inline-block heroicon-sw-1" />
+        Learn More
+        <UIcon name="i-heroicons-arrow-right inline-block heroicon-sw-1" />
       </p>
     </div>
   </nuxt-link>
@@ -97,7 +94,8 @@ function truncate(data, num) {
     h1 {
       font-size: 18px;
       line-height: 20px;
-      @apply text-center tracking-wider font-bold uppercase mt-4;
+      color: var(--white);
+      @apply text-center tracking-wider font-bold uppercase mt-4 mb-6;
       @media (min-width: theme('screens.md')) {
         font-size: 16px;
         line-height: 20px;

@@ -50,8 +50,8 @@ const realEstate = computed(() => {
     class="investments relative mb-24 flex flex-col items-center justify-center"
   >
     <BlocksPageHeader page="investments"></BlocksPageHeader>
-    <h1 class="my-20">Investment Opportunities</h1>
-    <IconsNewYorkState />
+    <!-- <h1 class="my-20">Investment Opportunities</h1>
+    <IconsNewYorkState /> -->
     <!-- <div
       class="investments__intro flex flex-col items-center justify-center md:flex-row"
     >
@@ -68,7 +68,7 @@ const realEstate = computed(() => {
         <span class="green-txt">Business</span>
       </h3>
     </div> -->
-    <h5 class="mt-20 uppercase tracking-wide px-8">
+    <!-- <h5 class="mt-20 uppercase tracking-wide px-8">
       <span class="font-bold">Why invest</span> in the Southern Tier Region.
     </h5>
 
@@ -81,14 +81,15 @@ const realEstate = computed(() => {
       site-ready properties, with plenty of land to expand, and offering a great
       work/life balance that will make it easy to retain and recruit your
       workforce.
-    </p>
-  </div>
-  <div class="flex flex-col items-center justify-center">
-    <CardsPropertyCard
-      v-for="(property, index) in properties"
-      :key="index"
-      :property="property"
-    />
+    </p> -->
+
+    <div class="flex flex-col items-center justify-center">
+      <CardsPropertyCard
+        v-for="(property, index) in properties"
+        :key="index"
+        :property="property"
+      />
+    </div>
   </div>
 </template>
 <style>

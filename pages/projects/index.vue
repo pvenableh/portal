@@ -18,6 +18,13 @@ const { data: projects } = await useAsyncData('projects', () => {
     class="relative mb-24 flex flex-col items-center justify-center projects"
   >
     <BlocksPageHeader page="projects"></BlocksPageHeader>
+    <div class="w-full px-6 flex items-center justify-center flex-col my-20">
+      <ProjectsProjectCard
+        v-for="project in projects"
+        :key="project.id"
+        :project="project"
+      />
+    </div>
   </div>
 </template>
-<style lang="postcss"></style>
+<style scoped></style>
