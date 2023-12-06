@@ -54,7 +54,7 @@ export default defineNuxtConfig({
         },
       },
     },
-    transpile: ['v-calendar', '@vueuse/core', '@sendgrid/mail'],
+    transpile: ['swiper', 'v-calendar', '@vueuse/core', '@sendgrid/mail'],
   },
   vite: {
     logLevel: 'info',
