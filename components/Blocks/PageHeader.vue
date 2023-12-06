@@ -30,23 +30,29 @@ if (page.value[0].title_word) word.value = page.value[0].title_word
 
 if (page.value[0].caption) caption.value = page.value[0].caption
 
-if (page.value[0].background_image)
+if (page.value[0].background_image) {
   backgroundImage.value = `url(https://manage.so-tier.com/assets/${page.value[0].background_image}?key=large)`
-backgroundImage.value =
-  'url(https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61?key=large)'
-
-const filteredStats = computed(() => {
-  return props.stats.filter((obj) => {
-    return obj.number > 2
-  })
-})
+} else {
+  backgroundImage.value =
+    'url(https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61?key=large)'
+}
+//   if(props.stats) {
+// const filteredStats = computed(() => {
+//   return props.stats.filter((obj) => {
+//     return obj.number > 2
+//   })
+// })
+//   }
 </script>
 <template>
   <div class="page-header">
     <h2 v-if="word" class="page-header__title">
       <span class="so">So</span> {{ word }}
     </h2>
-    <div v-if="filteredStats" class="w-full flex flex-row items-center justify-center">
+    <div
+      v-if="stats && filteredStats"
+      class="w-full flex flex-row items-center justify-center"
+    >
       <BlocksStatisticsText
         v-for="(stat, index) in filteredStats"
         :key="index"

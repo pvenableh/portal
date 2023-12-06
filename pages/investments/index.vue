@@ -1,16 +1,30 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
+const { data: page } = await useAsyncData('page', () => {
+  return $directus.request(
+    $readItems('pages', {
+      fields: ['*, seo.*'],
+      filter: {
+        page: {
+          _eq: 'partners',
+        },
+      },
+    })
+  )
+})
 const { data: properties } = await useAsyncData('properties', () => {
   return $directus.request(
-	$readItems('investments', {
-		fields: ['*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner'],
-    filter: {
-      status: {
-        _eq: 'published',
+    $readItems('investments', {
+      fields: [
+        '*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner',
+      ],
+      filter: {
+        status: {
+          _eq: 'published',
+        },
       },
-    },
-		// sort: ['-publish_date']
-	})
+      // sort: ['-publish_date']
+    })
   )
 })
 
@@ -35,6 +49,7 @@ const realEstate = computed(() => {
   <div
     class="investments relative mb-24 flex flex-col items-center justify-center"
   >
+    <BlocksPageHeader page="investments"></BlocksPageHeader>
     <h1 class="my-20">Investment Opportunities</h1>
     <IconsNewYorkState />
     <!-- <div
@@ -56,15 +71,16 @@ const realEstate = computed(() => {
     <h5 class="mt-20 uppercase tracking-wide px-8">
       <span class="font-bold">Why invest</span> in the Southern Tier Region.
     </h5>
+
     <IconsPulseIcon class="my-12" />
     <p class="mb-12 max-w-4xl px-4">
-      The Southern Tier Region is the perfect place to grow, expand, and
-      invest for it has It is perfectly located, easily accessible to big
-      markets, it has a thriving urban core, and a strong workforce. By choosing
-      to invest in the region, this will allow you to grow your business given
-      the many site-ready properties, with plenty of land to expand, and
-      offering a great work/life balance that will make it easy to retain and
-      recruit your workforce.
+      The Southern Tier Region is the perfect place to grow, expand, and invest
+      for it has It is perfectly located, easily accessible to big markets, it
+      has a thriving urban core, and a strong workforce. By choosing to invest
+      in the region, this will allow you to grow your business given the many
+      site-ready properties, with plenty of land to expand, and offering a great
+      work/life balance that will make it easy to retain and recruit your
+      workforce.
     </p>
   </div>
   <div class="flex flex-col items-center justify-center">

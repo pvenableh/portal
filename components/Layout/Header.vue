@@ -1,39 +1,49 @@
 <template>
-  <header class="
-      flex flex-row
-      items-center
-      justify-start
-      mx-auto
-      relative
-      z-10
-      header
-    ">
+  <header
+    class="flex flex-row items-center justify-start mx-auto relative z-10 header"
+  >
     <nuxt-link to="/" class="header__logo">
-
       <IconsPortalLogo />
     </nuxt-link>
     <div class="relative header__nav">
-      <nuxt-link to="/discover-southern-tier" class="mr-10 header__nav-link">Discover</nuxt-link>
-      <nuxt-link to="/industries" class="mr-10 header__nav-link">Industry</nuxt-link>
-      <nuxt-link to="/partners" class="mr-10 header__nav-link">Partners</nuxt-link>
-      <nuxt-link to="/projects" class="mr-10 header__nav-link">Projects</nuxt-link>
-      <nuxt-link to="/investments" class="mr-10 header__nav-link">Investments</nuxt-link>
+      <nuxt-link to="/discover-southern-tier" class="mr-10 header__nav-link"
+        >Discover</nuxt-link
+      >
+      <nuxt-link to="/industries" class="mr-10 header__nav-link"
+        >Industry</nuxt-link
+      >
+      <nuxt-link to="/partners" class="mr-10 header__nav-link"
+        >Partners</nuxt-link
+      >
+      <nuxt-link to="/projects" class="mr-10 header__nav-link"
+        >Projects</nuxt-link
+      >
+      <nuxt-link to="/investments" class="mr-10 header__nav-link"
+        >Investments</nuxt-link
+      >
       <nuxt-link to="/events" class="mr-10 header__nav-link">Events</nuxt-link>
-      <nuxt-link to="/news-stories" class="header__nav-link">News/Stories</nuxt-link>
-       <!-- <div class="header-indicator">
+      <nuxt-link to="/news-stories" class="header__nav-link"
+        >News/Stories</nuxt-link
+      >
+      <!-- <div class="header-indicator">
        <span></span>
       </div>  -->
     </div>
-    <div class="absolute right-10 rounded-0 site-search">
-      <UInput icon="i-heroicons-magnifying-glass-20-solid site-search__input" size="sm" color="white" :trailing="false" name="input" style="border: none;"
-        placeholder="Search..." />
+    <div class="absolute right-10 rounded-0 site-search hidden">
+      <UInput
+        icon="i-heroicons-magnifying-glass-20-solid site-search__input"
+        size="sm"
+        color="white"
+        :trailing="false"
+        name="input"
+        style="border: none"
+        placeholder="Search..."
+      />
     </div>
   </header>
 </template>
-<script setup>
-
-</script>
-<style >
+<script setup></script>
+<style>
 .header {
   height: 80px;
   width: 100%;
@@ -41,22 +51,6 @@
   background: var(--white);
   z-index: 10;
 
-  .router-link-active,
-  .router-link-exact-active {
-    border-color: var(--cyan2);
-    color: var(--navy);
-    @apply font-bold relative;
-  }
-  .router-link-active::after,
-  .router-link-exact-active::after {
-    content: '';
-    position: absolute;
-    bottom: -6px;
-    height: 4px;
-    width: 100%;
-    left: 0px;
-    background: var(--cyan2);
-  } 
   .site-search {
     &__input {
       input.form-input {
@@ -75,7 +69,6 @@
   }
 
   a:hover {
-
     @media (min-width: theme('screens.lg')) {
       letter-spacing: 0.25em;
       transform-origin: center;
@@ -97,11 +90,28 @@
 
       @media (min-width: theme('screens.lg')) {
         font-size: 12px;
+        letter-spacing: 0.25em;
+      }
+      @media (min-width: theme('screens.xl')) {
         letter-spacing: 0.35em;
       }
-    
     }
-
+    .router-link-active,
+    .router-link-exact-active {
+      border-color: var(--cyan2);
+      color: var(--navy);
+      @apply font-bold relative;
+    }
+    .router-link-active::after,
+    .router-link-exact-active::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      height: 4px;
+      width: 100%;
+      left: 0px;
+      background: var(--cyan2);
+    }
     .header-indicator {
       z-index: 10;
       position: absolute;
@@ -141,7 +151,8 @@
         height: 45px;
       }
 
-      @media (min-width: theme('screens.md')) {}
+      @media (min-width: theme('screens.md')) {
+      }
     }
 
     h1 {
@@ -230,26 +241,35 @@
   }
 }
 
-.header__nav .header__nav-link:nth-of-type(1).router-link-exact-active~.header-indicator {
+.header__nav
+  .header__nav-link:nth-of-type(1).router-link-exact-active
+  ~ .header-indicator {
   left: calc(48px + 2rem);
 
   opacity: 1;
 }
 
-.header__nav .header__nav-link:nth-of-type(2).router-link-exact-active~.header-indicator {
+.header__nav
+  .header__nav-link:nth-of-type(2).router-link-exact-active
+  ~ .header-indicator {
   left: calc(108px + 4rem);
 
   opacity: 1;
 }
 
-.header__nav .header__nav-link:nth-of-type(3).router-link-exact-active~.header-indicator {
+.header__nav
+  .header__nav-link:nth-of-type(3).router-link-exact-active
+  ~ .header-indicator {
   left: calc(267px + 6rem);
 
   opacity: 1;
 }
 
-.header__nav .header__nav-link:nth-of-type(4).router-link-exact-active~.header-indicator {
+.header__nav
+  .header__nav-link:nth-of-type(4).router-link-exact-active
+  ~ .header-indicator {
   left: calc(358px + 8rem);
 
   opacity: 1;
-}</style>
+}
+</style>

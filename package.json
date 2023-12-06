@@ -36,7 +36,7 @@
     "@nuxtjs/plausible": "^0.2.3",
     "@sendgrid/mail": "^7.7.0",
     "gsap": "^3.12.2",
-    "swiper": "^9.2.3",
+    "nuxt-swiper": "^1.2.2",
     "v-calendar": "^3.1.2",
     "vue-social-sharing": "^4.0.0-alpha4"
   },

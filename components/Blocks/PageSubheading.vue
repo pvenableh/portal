@@ -13,13 +13,15 @@ const props = defineProps({
 </template>
 <style scoped>
 .page__subheading {
-   font-size: 4vw;
-    @apply font-bold uppercase w-auto ;
-    @media (min-width: theme('screens.md')) {
-    }
-    .page__subtitle {
-        border-bottom: 4px solid var(--cyan2);
-        @apply px-4;
-    }
+  font-size: 6vw;
+  line-height: 1.2em;
+  @apply font-bold uppercase w-auto;
+  @media (min-width: theme('screens.md')) {
+    font-size: 4vw;
+  }
+  .page__subtitle {
+    border-bottom: 4px solid var(--cyan2);
+    @apply px-4;
+  }
 }
 </style>

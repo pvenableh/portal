@@ -19,12 +19,14 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@samk-dev/nuxt-vcalendar',
     'nuxt-mapbox',
+    'nuxt-swiper',
   ],
   ui: {
     icons: ['mdi-light', 'heroicons'],
   },
   mapbox: {
-    accessToken: 'pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng'
+    accessToken:
+      'pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng',
   },
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
@@ -52,12 +54,12 @@ export default defineNuxtConfig({
         },
       },
     },
-    transpile: ['swiper', '@vueuse/core', '@sendgrid/mail'],
+    transpile: ['@vueuse/core', '@sendgrid/mail'],
   },
   vite: {
     logLevel: 'info',
     optimizeDeps: {
-      include: ['pinia', 'vue'],
+      include: ['vue'],
     },
   },
 })
