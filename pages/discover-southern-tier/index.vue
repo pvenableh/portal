@@ -193,6 +193,7 @@ function pluralizeCategory(category) {
     background-image: url(https://manage.so-tier.com/assets/9cc0f31c-22d5-4d86-b10e-9f697ad4ccb1?key=large);
     background-color: rgba(255, 255, 255, 0.65);
     background-blend-mode: darken;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
     @apply w-full flex flex-col items-center justify-center mb-12 bg-cover bg-center bg-no-repeat lg:bg-fixed;
     h2 {
       @apply text-white;
