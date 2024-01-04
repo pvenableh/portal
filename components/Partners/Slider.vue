@@ -31,9 +31,9 @@ const items = computed(() => {
   <div
     class="w-full mt-10 mb-20 flex items-center justify-center flex-col partners-slider"
   >
-    <BlocksPageHeadingOne :title="title" class="inline" />
-    <BlocksPageHeadingTwo :title="subtitle" />
-    <h5 class="page__heading-three">
+    <BlocksPageHeadingOne :title="title" class="inline mb-6" />
+    <BlocksPageHeadingTwo :title="subtitle" class="mb-6" />
+    <h5 class="page__heading-three mb-6">
       Total of <span class="font-bold">{{ items.length }}</span> {{ label }}
     </h5>
     <div class="w-full block">
@@ -41,7 +41,8 @@ const items = computed(() => {
         :autoplay="false"
         :slides-per-view="'auto'"
         :space-between="30"
-        :centered-insufficient-slides="true"
+        :centered-slides="false"
+        :center-insufficient-slides="true"
         class="partners-slider"
       >
         <SwiperSlide v-for="item in items" :key="item.id" class="">

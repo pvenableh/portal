@@ -64,12 +64,12 @@ if (props.project.image) {
   }
   h3 {
     line-height: 1.2em;
-    border-bottom: thin solid var(--navy);
+    border-bottom: thin solid var(--cyan2);
     @apply font-bold inline-block w-auto mb-3 tracking-wide;
   }
   p {
     line-height: 1.2em;
-    color: var(--cyan);
+    color: var(--cyan2);
     @apply font-bold;
   }
   &__header {
@@ -98,6 +98,12 @@ if (props.project.image) {
   }
   &__stats {
     @apply uppercase text-center flex flex-col justify-center p-2;
+    h3 {
+      color: var(--cyan2);
+    }
+    p {
+      color: var(--navy);
+    }
   }
   &__description {
     @apply flex flex-col justify-center p-2;
@@ -107,13 +113,13 @@ if (props.project.image) {
       font-size: 12px;
     }
     h4 {
-      color: var(--cyan);
+      color: var(--grey);
       @apply tracking-wide font-bold uppercase mt-4;
     }
     h5 {
       @apply tracking-wide font-bold uppercase;
       span {
-        color: var(--cyan);
+        color: var(--cyan2);
         @apply tracking-wide font-bold uppercase;
       }
     }

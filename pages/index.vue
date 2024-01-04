@@ -301,7 +301,7 @@ const { data: projects } = await useAsyncData('projects', () => {
     }
     .new-york-state {
       .cls-2 {
-        opacity: 0.2;
+        opacity: 0.4;
       }
       .cls-1 {
         stroke: var(--navy);

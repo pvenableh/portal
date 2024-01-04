@@ -3,10 +3,14 @@
     font-size: 6vw;
     line-height: 1.2em;
     border-bottom: 4px solid var(--cyan2);
+
     @apply font-bold uppercase w-auto px-4;
     @media (min-width: theme('screens.md')) {
       font-size: 4vw;
     }
+  }
+  &__heading-one.text-shadow {
+    text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.9);
   }
   &__heading-two {
     font-size: 16px;

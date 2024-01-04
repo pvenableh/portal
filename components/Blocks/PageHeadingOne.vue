@@ -8,10 +8,18 @@ const props = defineProps({
     type: String,
     default: 'var(--navy)',
   },
+  shadow: {
+    type: Boolean,
+    default: false,
+  },
 })
 </script>
 <template>
-  <h1 class="page__heading-one" :style="'color: ' + color">
+  <h1
+    class="page__heading-one"
+    :style="'color: ' + color"
+    :class="{ 'text-shadow': shadow }"
+  >
     {{ title }}
   </h1>
 </template>
