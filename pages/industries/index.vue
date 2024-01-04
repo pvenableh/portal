@@ -32,11 +32,13 @@ const { data: industries } = await useAsyncData('industries', () => {
     class="relative mb-24 flex flex-col items-center justify-center industries"
   >
     <BlocksPageHeader page="industries"></BlocksPageHeader>
-    <div class="w-full flex items-center justify-center flex-row mt-20">
+    <div
+      class="w-full flex items-center justify-center flex-row flex-wrap mt-20"
+    >
       <div
         v-for="item in industries"
         :key="item.id"
-        class="rounded-full h-40 w-40 flex items-center justify-center shadow-lg industry-circle -mr-8"
+        class="rounded-full h-40 w-40 flex items-center justify-center xl:shadow-lg industry-circle mb-4 xl:mb-0 xl:-mr-8"
         :style="'background-color:' + item.color"
       >
         <h2>{{ item.name }}</h2>
