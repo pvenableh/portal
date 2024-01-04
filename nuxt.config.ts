@@ -22,7 +22,8 @@ export default defineNuxtConfig({
     'nuxt-swiper',
   ],
   ui: {
-    icons: ['mdi-light', 'heroicons'],
+    // icons: ['mdi-light', 'heroicons'],
+    icons: 'all',
   },
   mapbox: {
     accessToken:

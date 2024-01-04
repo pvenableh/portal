@@ -46,9 +46,7 @@ if (page.value[0].background_image) {
 </script>
 <template>
   <div class="page-header">
-    <h2 v-if="word" class="page-header__title">
-      <span class="so">So</span> {{ word }}
-    </h2>
+    <h2 v-if="word" class="page-header__title"><BlocksSo /> {{ word }}</h2>
     <div
       v-if="stats && filteredStats"
       class="w-full flex flex-row items-center justify-center"
@@ -77,21 +75,6 @@ if (page.value[0].background_image) {
   @apply bg-cover bg-center bg-no-repeat lg:bg-fixed flex flex-col items-center justify-center relative w-full p-6;
   @media (min-width: theme('screens.md')) {
     min-height: 600px;
-  }
-  .so {
-    @apply relative;
-  }
-  .so::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background-color: var(--cyan2);
-    @media (min-width: theme('screens.md')) {
-      bottom: 0px;
-    }
   }
   &__title {
     font-size: 10vw;

@@ -1,23 +1,26 @@
-
-.page-header{
-	min-height: 250px;
-	overflow: hidden;
-	@media (min-width: theme('screens.md')) {
-		min-height: 500px;
+.page {
+  &__heading-one {
+    font-size: 6vw;
+    line-height: 1.2em;
+    border-bottom: 4px solid var(--cyan2);
+    @apply font-bold uppercase w-auto px-4;
+    @media (min-width: theme('screens.md')) {
+      font-size: 4vw;
     }
-    @media (min-width: theme('screens.lg')) {
-    
+  }
+  &__heading-two {
+    font-size: 16px;
+    line-height: 1.2em;
+    @apply text-center uppercase font-bold;
+    @media (min-width: theme('screens.md')) {
+      font-size: 20px;
     }
-	.dbd-icon {
-		position:absolute;
-		width:auto;
-		height: 100%;
-		opacity: 0.5;
-	}
-	h1 {
-		z-index:10;
-		color: var(--purple);
-		font-size: 5.4vw; 
-		letter-spacing: 0.75em;
-	}
+  }
+  &__heading-three {
+    font-size: 12px;
+    @apply text-center uppercase;
+    @media (min-width: theme('screens.md')) {
+      font-size: 14px;
+    }
+  }
 }

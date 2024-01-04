@@ -11,12 +11,6 @@ const props = defineProps({
 })
 </script>
 <template>
-  <h2 class="page__subtitle">{{ title }}</h2>
+  <h2 class="page__heading-two" :style="'color: ' + color">{{ title }}</h2>
 </template>
-<style scoped>
-.page__subtitle {
-    color: v-bind(color);
-    @media (min-width: theme('screens.md')) {
-    }
-}
-</style>
+<style scoped></style>
