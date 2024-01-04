@@ -83,7 +83,7 @@ const realEstate = computed(() => {
       workforce.
     </p> -->
 
-    <div class="flex flex-col items-center justify-center">
+    <div class="flex flex-col items-center justify-center my-20">
       <CardsPropertyCard
         v-for="(property, index) in properties"
         :key="index"

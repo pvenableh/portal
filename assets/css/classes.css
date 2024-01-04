@@ -1,15 +1,18 @@
 .white-txt {
-	color: var(--white) !important;
+  color: var(--white) !important;
 }
 .purple-txt {
-	color: var(--purple) !important;
+  color: var(--purple) !important;
 }
 .grey-txt {
-	color: var(--grey) !important;
+  color: var(--grey) !important;
 }
 .black-txt {
-	color: var(--black) !important;
+  color: var(--black) !important;
 }
 .green-txt {
-	color: var(--green) !important;
+  color: var(--green) !important;
+}
+.cyan-txt {
+  color: var(--cyan2) !important;
 }
