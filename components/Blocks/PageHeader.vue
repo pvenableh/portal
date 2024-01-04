@@ -78,9 +78,12 @@ if (page.value[0].background_image) {
   }
   &__title {
     font-size: 10vw;
-    @apply font-bold uppercase;
+    @apply uppercase;
     @media (min-width: theme('screens.sm')) {
       font-size: 8vw;
+    }
+    .so {
+      @apply font-bold;
     }
   }
   &__caption {
