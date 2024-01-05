@@ -12,12 +12,32 @@ const { data: projects } = await useAsyncData('projects', () => {
     })
   )
 })
+const locations = computed(() => {
+  return projects.value.filter(
+    (item) => item.location && item.location.coordinates
+  )
+})
+// const projectTotals = computed(() => {
+//   const counts = projects.value.reduce((accumulator, item) => {
+//     accumulator[item.category] = (accumulator[item.category] || 0) + 1
+//     return accumulator
+//   }, {})
+
+//   return Object.keys(counts).map((category) => ({
+//     category,
+//     count: counts[category],
+//   }))
+// })
 </script>
 <template>
   <div
     class="relative mb-24 flex flex-col items-center justify-center projects"
   >
     <BlocksPageHeader page="projects"></BlocksPageHeader>
+    <div class="w-full flex items-center justify-center flex-col my-12">
+      <BlocksPageHeadingOne title="Completed Projects" class="" />
+      <Map :items="locations" />
+    </div>
     <div class="w-full px-6 flex items-center justify-center flex-col my-20">
       <ProjectsProjectCard
         v-for="project in projects"
