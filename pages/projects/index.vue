@@ -70,10 +70,7 @@ const businessesServed = computed(() => {
     </div> -->
     <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Completed Projects" class="" />
-      <h2 v-if="amountAwarded" class="uppercase my-4">
-        <span class="font-bold">${{ amountAwarded.toLocaleString() }}</span>
-        Total Awarded
-      </h2>
+
       <Map :items="locations" collection="Projects" />
     </div>
     <!-- <div class="w-full flex items-center justify-center flex-col my-12">

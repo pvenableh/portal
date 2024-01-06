@@ -36,9 +36,45 @@ function selectCategory(category) {
     (item) => item.location && item.location.coordinates
   )
 }
+const amountAwarded = computed(() => {
+  return props.items.reduce((acc, item) => {
+    if (!item.total_amount_awarded) {
+      return acc
+    } else {
+      const amount = parseInt(item.total_amount_awarded.replace(/,/g, ''), 10)
+      return acc + amount
+    }
+  }, 0)
+})
+const amountAwardedCategory = computed(() => {
+  return markers.value.reduce((acc, item) => {
+    if (!item.total_amount_awarded) {
+      return acc
+    } else {
+      const amount = parseInt(item.total_amount_awarded.replace(/,/g, ''), 10)
+      return acc + amount
+    }
+  }, 0)
+})
 </script>
 <template>
   <div class="relative map-stats">
+    <h2
+      v-if="amountAwarded"
+      class="w-full text-center uppercase my-4"
+      style="font-size: 10px"
+    >
+      <span v-if="selectedCategory"
+        ><span class="font-bold"
+          >${{ amountAwardedCategory.toLocaleString() }}</span
+        >
+        out of </span
+      ><span class="font-bold">${{ amountAwarded.toLocaleString() }}</span>
+      Total Awarded
+      <span v-if="selectedCategory"
+        >for {{ selectedCategory }} {{ collection }}</span
+      >
+    </h2>
     <MapboxMap
       map-id="map-stats__map"
       :options="{
@@ -131,7 +167,7 @@ function selectCategory(category) {
     <div
       v-if="items.length"
       style="z-index: 10"
-      class="absolute left-[10px] top-[30px] map-stats__directory"
+      class="absolute left-[10px] top-[60px] map-stats__directory"
     >
       <h3
         v-for="(category, index) in categories"
@@ -162,13 +198,13 @@ function selectCategory(category) {
 <style>
 .map-stats {
   width: 100%;
-  height: 500px;
+  height: 540px;
   /* @apply overflow-hidden; */
   &___directory {
     z-index: 10;
     height: 100%;
     z-index: 10;
-    @apply absolute left-[10px] top-[10px];
+    @apply absolute left-[10px] top-[40px];
     &-item {
       font-size: 13px;
       @apply uppercase mr-6 pr-6 mb-6;
@@ -188,7 +224,7 @@ function selectCategory(category) {
     width: 100%;
     height: 500px;
     z-index: 5;
-    @apply absolute left-0 top-0;
+    @apply absolute left-0 top-[40px];
   }
 }
 </style>
