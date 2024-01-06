@@ -4,6 +4,10 @@ const props = defineProps({
     type: Array,
     default: [],
   },
+  collection: {
+    type: String,
+    default: '',
+  },
 })
 
 const categories = computed(() => {
@@ -17,48 +21,21 @@ const categories = computed(() => {
   }, {})
 })
 
-const selectedCategory = ref(Object.keys(categories.value)[0])
+const selectedCategory = ref('')
 
 const markers = ref([])
 
-// const selectedCategory = computed(() => {
-//   return Object.keys(categories.value)[0]
-// })
 markers.value = props.items.filter(
   (item) => item.location && item.location.coordinates
 )
 
 function selectCategory(category) {
-  selectedCategory.value = category
-  markers.value = categories.value[category]
+  console.log(category[0].category)
+  selectedCategory.value = category[0].category
+  markers.value = category.filter(
+    (item) => item.location && item.location.coordinates
+  )
 }
-
-// onMounted(() => {
-//   selectedCategory.value = Object.keys(categories.value)[0]
-//   markers.value = props.items.filter(
-//     (item) => item.location && item.location.coordinates
-//   )
-// })
-
-// const markers = computed(() => {
-//   return props.items.filter(
-//     (item) => item.location && item.location.coordinates
-//   )
-// })
-// const map = ref(null)
-
-// function onMapLoad(event) {
-//   map.value = event.map
-// }
-
-// function addMarker(lngLat) {
-//   const newMarker = new mapboxgl.Marker().setLngLat(lngLat).addTo(map.value)
-// }
-
-// function onMapClick(event) {
-//   const coordinates = [event.lngLat.lng, event.lngLat.lat]
-//   addMarker(coordinates)
-// }
 </script>
 <template>
   <div class="relative map-stats">
@@ -71,7 +48,7 @@ function selectCategory(category) {
       }"
     >
       <MapMarker
-        v-for="marker in items"
+        v-for="marker in markers"
         :key="marker.id"
         :marker-id="'marker-' + marker.id"
         :item="marker"
@@ -81,10 +58,29 @@ function selectCategory(category) {
         }"
         marker-class="custom-marker"
         :lnglat="marker.location.coordinates"
-      >
+        ><MapPopup
+          :popup-id="'popup-' + marker.id"
+          :lnglat="marker.location.coordinates"
+        >
+          <h1 class="uppercase font-bold leading-4">
+            <span class="font-body opacity-50">Project:</span>
+            {{ marker.name }}
+          </h1>
+          <h4
+            class="uppercase font-bold text-xs leading-4"
+            style="font-size: 8px"
+          >
+            <span class="font-body opacity-50">Sponsor:</span>
+            {{ marker.sponsor }}
+          </h4>
+          <h5 v-for="(county, index) in marker.counties" :key="index">
+            {{ county.county }}
+          </h5>
+        </MapPopup>
       </MapMarker>
+
       <!-- <MapboxDefaultMarker
-        v-for="marker in items"
+        v-for="marker in markers"
         :key="marker.id"
         :marker-id="'marker-' + marker.id"
         marker-class="custom-marker"
@@ -98,7 +94,8 @@ function selectCategory(category) {
           :lnglat="marker.location.coordinates"
         >
           <h1 class="uppercase font-bold leading-4">
-            <span class="font-body opacity-50">Project:</span> {{ marker.name }}
+            <span class="font-body opacity-50">Project:</span>
+            {{ marker.name }}
           </h1>
           <h4
             class="uppercase font-bold text-xs leading-4"
@@ -129,17 +126,6 @@ function selectCategory(category) {
           paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 3 },
         }"
       />
-
-      <!-- <MapboxLayer
-        :layer="{
-          source: 'ST8',
-          id: 'geojson-layer',
-          type: 'fill',
-
-          paint: { 'fill-color': 'rgb(0,255,255)', 'fill-opacity': 0.5 },
-        }"
-      /> -->
-
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div
@@ -150,7 +136,10 @@ function selectCategory(category) {
       <h3
         v-for="(category, index) in categories"
         :key="index"
-        class="uppercase tracking-wide font-bold cursor-pointer mb-6"
+        class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item"
+        :class="{
+          active: selectedCategory === category[0].category,
+        }"
         @click="selectCategory(category)"
       >
         <span class="font-bold p-2" style="background: var(--cyan2)">{{
@@ -158,26 +147,29 @@ function selectCategory(category) {
         }}</span>
         {{ category[0].category }}
       </h3>
+      <h5 class="uppercase text-xs tracking-wide">
+        Showing
+        <span class="font-bold">
+          {{ markers.length }}
+          <span v-if="selectedCategory">{{ selectedCategory }}</span></span
+        >
+        {{ collection }}.
+      </h5>
     </div>
+    <div class=""></div>
   </div>
 </template>
-<style scoped>
-.custom-marker {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  cursor: pointer;
-  /* background-color: var(--grey); */
-}
+<style>
 .map-stats {
   width: 100%;
   height: 500px;
+  /* @apply overflow-hidden; */
   &___directory {
     z-index: 10;
     height: 100%;
     z-index: 10;
     @apply absolute left-[10px] top-[10px];
-    h3 {
+    &-item {
       font-size: 13px;
       @apply uppercase mr-6 pr-6 mb-6;
       @media (min-width: theme('screens.md')) {
@@ -187,6 +179,9 @@ function selectCategory(category) {
         background: var(--cyan2);
         @apply p-2;
       }
+    }
+    &-item.active {
+      @apply opacity-75;
     }
   }
   #map-stats__map {
