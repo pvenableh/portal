@@ -62,7 +62,7 @@ const amountAwardedCategory = computed(() => {
     <h2
       v-if="amountAwarded"
       class="w-full text-center uppercase my-4"
-      style="font-size: 10px"
+      style="font-size: 11px"
     >
       <span v-if="selectedCategory"
         ><span class="font-bold"
@@ -72,7 +72,11 @@ const amountAwardedCategory = computed(() => {
       ><span class="font-bold">${{ amountAwarded.toLocaleString() }}</span>
       Total Awarded
       <span v-if="selectedCategory"
-        >for {{ selectedCategory }} {{ collection }}</span
+        >for
+        <span class="font-bold"
+          >{{ markers.length }} {{ selectedCategory }}</span
+        >
+        {{ collection }}</span
       >
     </h2>
     <MapboxMap
@@ -174,7 +178,7 @@ const amountAwardedCategory = computed(() => {
         :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item"
         :class="{
-          active: selectedCategory === category[0].category,
+          'text-[var(--red)]': selectedCategory === category[0].category,
         }"
         @click="selectCategory(category)"
       >
