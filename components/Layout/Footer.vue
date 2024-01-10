@@ -1,50 +1,24 @@
 <template>
   <div
-    class="
-      pt-0
-      pb-24
-      flex flex-col flex-wrap
-      items-center
-      justify-center
-      mx-auto
-      footer
-    "
+    class="pt-0 pb-24 flex flex-col flex-wrap items-center justify-center mx-auto footer"
   >
-    <nuxt-link to="/investments" class="block mt-8">
-      <IconsSt8Logo
-    /></nuxt-link>
-    <!-- <LayoutFollow
-      title="Follow Dana Blair Designs"
-      :links="about.social_links"
-      facebook="https://facebook.com/"
-      instagram="https://instagram.com"
-      linkedin="test"
-    /> -->
-    <!-- <div class="flex items-start justify-start flex-col footer__col">
-      <nuxt-link to="/" class="mr-8">Ring Shop</nuxt-link>
-    </div>
-    <div class="flex items-start justify-start flex-col footer__col">
-      <nuxt-link to="/" class="">About</nuxt-link>
-    </div>
-    <div class="flex items-start justify-start flex-col footer__col">
-      <nuxt-link to="/contact">Contact</nuxt-link>
-    </div> -->
+    <nuxt-link
+      to="/"
+      class="block mt-8 uppercase tracking-wider font-bold text-[var(--navy)]"
+      style="font-size: 9px"
+    >
+      <!-- <IconsSt8Logo />  -->
+      Southern Tier 8 Regional Board</nuxt-link
+    >
+
     <div
-      class="
-        flex
-        items-center
-        justify-center
-        flex-col
-        sm:flex-row
-        mt-4
-        footer__contact-info
-      "
+      class="flex items-center justify-center flex-col sm:flex-row mt-4 footer__contact-info"
     >
       <h5>49 Court Street</h5>
       <h5>Suite 222</h5>
       <h5>Binghamton, NY</h5>
       <h5>13901</h5>
-      <h5>607-287-9536</h5>
+      <h5>607.724.1327</h5>
     </div>
     <div class="flex w-full flex-col items-center justify-center mt-16">
       <h5 class="web-designer">
@@ -83,8 +57,7 @@
     </div>
   </div>
 </template>
-<script setup>
-</script>
+<script setup></script>
 <style lang="postcss">
 .footer {
   position: relative;

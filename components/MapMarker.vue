@@ -32,13 +32,7 @@ onClickOutside(() => {
       ref="markerRef"
       @click="show = !show"
       class="marker rounded-full relative"
-      style="
-        border-radius: 50%;
-        background: rgba(1, 21, 41, 0.05);
-        border: 3px solid rgba(1, 21, 41, 0.65);
-        width: 18px;
-        height: 18px;
-      "
+      :class="slugify(item.category) + '-marker'"
     >
       <transition name="scale">
         <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
@@ -68,6 +62,34 @@ onClickOutside(() => {
   </div>
 </template>
 <style>
+.marker {
+  border-radius: 50%;
+  /* background: rgba(1, 21, 41, 0.05); */
+  /* border: 7px solid rgba(1, 21, 41, 0.75); */
+  opacity: 0.85 !important;
+  width: 14px;
+  height: 14px;
+}
+.economic-development-marker {
+  border-color: #1bfa9b;
+  background: #1bfa9b;
+}
+.workforce-education-development-marker {
+  border-color: #ba5543;
+  background: #ba5543;
+}
+.asset-infrastructure-development-marker {
+  border-color: #fa3d1b;
+  background: #fa3d1b;
+}
+.shared-services-planning-marker {
+  border-color: #49a57e;
+  background: #49a57e;
+}
+.community-development-marker {
+  border-color: #7a524b;
+  background: #7a524b;
+}
 .marker-popup {
   width: 250px;
   background: rgba(255, 255, 255, 0.95);

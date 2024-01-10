@@ -48,6 +48,28 @@ const businessesServed = computed(() => {
     }
   }, 0)
 })
+const colors = ref([
+  {
+    color: '#1bfa9b',
+    category: 'Economic Development',
+  },
+  {
+    color: '#fa3d1b',
+    category: 'Asset / Infrastructure Development',
+  },
+  {
+    color: '#7a524b',
+    category: 'Community Development',
+  },
+  {
+    color: '#49a57e',
+    category: 'Shared Services / Planning',
+  },
+  {
+    color: '#ba5543;',
+    category: 'Workforce / Education Development',
+  },
+])
 </script>
 <template>
   <div
@@ -71,7 +93,7 @@ const businessesServed = computed(() => {
     <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Completed Projects" class="" />
 
-      <Map :items="locations" collection="Projects" />
+      <Map :items="locations" :colors="colors" collection="Projects" />
     </div>
     <!-- <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Completed Projects" class="" />

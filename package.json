@@ -28,7 +28,8 @@
     "nuxt-mapbox": "^1.5.5",
     "pinia": "^2.0.34",
     "postcss": "^8.4.18",
-    "prettier": "^2.7.1"
+    "prettier": "^2.7.1",
+    "uuid": "^9.0.1"
   },
   "dependencies": {
     "@directus/sdk": "^13.0.0",

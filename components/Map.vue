@@ -4,19 +4,33 @@ const props = defineProps({
     type: Array,
     default: [],
   },
+  colors: {
+    type: Array,
+    default: [],
+  },
   collection: {
     type: String,
     default: '',
   },
 })
 
+const findColorForCategory = (category) => {
+  let colorObj = props.colors.find(
+    (colorItem) => colorItem.category === category
+  )
+  return colorObj ? colorObj.color : null
+}
+
 const categories = computed(() => {
   return props.items.reduce((accumulator, item) => {
     const category = item.category
     if (!accumulator[category]) {
-      accumulator[category] = []
+      accumulator[category] = {
+        items: [],
+        color: findColorForCategory(category),
+      }
     }
-    accumulator[category].push(item)
+    accumulator[category].items.push(item)
     return accumulator
   }, {})
 })
@@ -30,11 +44,14 @@ markers.value = props.items.filter(
 )
 
 function selectCategory(category) {
-  console.log(category[0].category)
-  selectedCategory.value = category[0].category
-  markers.value = category.filter(
+  selectedCategory.value = category.items[0].category
+  markers.value = category.items.filter(
     (item) => item.location && item.location.coordinates
   )
+}
+function clearCategory() {
+  selectedCategory.value = ''
+  markers.value = props.items
 }
 const amountAwarded = computed(() => {
   return props.items.reduce((acc, item) => {
@@ -58,7 +75,7 @@ const amountAwardedCategory = computed(() => {
 })
 </script>
 <template>
-  <div class="relative map-stats">
+  <div class="relative overflow-hidden map-stats">
     <h2
       v-if="amountAwarded"
       class="w-full text-center uppercase my-4"
@@ -96,7 +113,6 @@ const amountAwardedCategory = computed(() => {
           color: '#ff0000',
           lnglat: marker.location.coordinates,
         }"
-        marker-class="custom-marker"
         :lnglat="marker.location.coordinates"
         ><MapPopup
           :popup-id="'popup-' + marker.id"
@@ -163,7 +179,7 @@ const amountAwardedCategory = computed(() => {
             'line-join': 'round',
             'line-cap': 'round',
           },
-          paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 3 },
+          paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
         }"
       />
       <MapboxGeolocateControl position="top-right" />
@@ -178,15 +194,21 @@ const amountAwardedCategory = computed(() => {
         :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item"
         :class="{
-          'text-[var(--red)]': selectedCategory === category[0].category,
+          'text-[var(--red)]': selectedCategory === category.items[0].category,
         }"
         @click="selectCategory(category)"
       >
         <span class="font-bold p-2" style="background: var(--cyan2)">{{
-          category.length
+          category.items.length
         }}</span>
-        {{ category[0].category }}
+        {{ category.items[0].category }}
+
+        <span
+          class="h-4 w-4 rounded-full inline-block"
+          :style="'background-color: ' + category.color"
+        ></span>
       </h3>
+
       <h5 class="uppercase text-xs tracking-wide">
         Showing
         <span class="font-bold">
@@ -195,8 +217,10 @@ const amountAwardedCategory = computed(() => {
         >
         {{ collection }}.
       </h5>
+      <h5 v-if="selectedCategory" @click="clearCategory" class="clear-btn">
+        Show All {{ items.length }}
+      </h5>
     </div>
-    <div class=""></div>
   </div>
 </template>
 <style>
@@ -223,6 +247,13 @@ const amountAwardedCategory = computed(() => {
     &-item.active {
       @apply opacity-75;
     }
+  }
+  .clear-btn {
+    font-size: 10px;
+    background: #eeeeee;
+    z-index: 10;
+    @apply inline-block uppercase font-bold leading-4 rounded shadow px-2
+      my-2 cursor-pointer;
   }
   #map-stats__map {
     width: 100%;
