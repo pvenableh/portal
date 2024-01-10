@@ -137,7 +137,7 @@ function clearCategory() {
     <div
       v-if="items.length"
       style="z-index: 10"
-      class="absolute left-[10px] top-[60px] map-stats__directory"
+      class="absolute left-[0px] top-[0px] pl-[10px] pt-[60px] h-full backdrop-blur-md map-stats__directory"
     >
       <h3
         v-for="(category, index) in categories"
@@ -183,6 +183,7 @@ function clearCategory() {
     z-index: 10;
     height: 100%;
     z-index: 10;
+    backdrop-filter: blur(10px);
     @apply absolute left-[10px] top-[40px];
     &-item {
       font-size: 13px;
