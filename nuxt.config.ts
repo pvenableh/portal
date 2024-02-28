@@ -15,12 +15,18 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/devtools',
     '@nuxt/ui',
+    '@nuxtjs/color-mode',
+    '@vueuse/motion/nuxt', // https://motion.vueuse.org/nuxt.html
     '@vueuse/nuxt',
-    '@nuxtjs/tailwindcss',
+    // '@nuxtjs/tailwindcss',
     '@pinia/nuxt',
     '@samk-dev/nuxt-vcalendar',
     'nuxt-mapbox',
     'nuxt-swiper',
+  ],
+  plugins: [
+    '~/plugins/veevalidate-components.ts',
+    '~/plugins/veevalidate-rules.ts',
   ],
   devtools: { enabled: false },
   ui: {
@@ -57,7 +63,13 @@ export default defineNuxtConfig({
         },
       },
     },
-    transpile: ['swiper', 'v-calendar', '@vueuse/core', '@sendgrid/mail'],
+    transpile: [
+      'swiper',
+      'v-calendar',
+      '@vueuse/core',
+      '@sendgrid/mail',
+      '@vee-validate/rules',
+    ],
   },
   vite: {
     logLevel: 'info',

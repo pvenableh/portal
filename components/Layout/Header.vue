@@ -67,7 +67,7 @@
 
     a,
     label {
-      @apply uppercase tracking-wider;
+      @apply uppercase tracking-wider cursor-pointer;
 
       @media (min-width: theme('screens.lg')) {
         font-size: 12px;

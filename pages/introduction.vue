@@ -1,13 +1,8 @@
 <script setup></script>
 
 <template>
-  <div
-    class="introduction relative mb-24 flex flex-col items-center justify-center"
-  >
-    <div
-      id="introduction-one"
-      class="w-full flex items-center justify-center flex-col relative introduction__one"
-    >
+  <div class="introduction relative mb-24 flex flex-col items-center justify-center">
+    <div id="introduction-one" class="w-full flex items-center justify-center flex-col relative introduction__one">
       <h1 class="uppercase text-center green font-bold">
         You Are <span class="block white">The Southern Tier.</span>
       </h1>
@@ -16,17 +11,9 @@
       <h5 class="uppercase white font-bold m-0">
         Introducing the Southern Tier Web Portal
       </h5>
-      <a
-        href="#introduction-two"
-        class="uk-icon-button uk-margin-top"
-        uk-icon="arrow-down"
-        uk-scroll="duration:300"
-      ></a>
+      <a href="#introduction-two" class="uk-icon-button uk-margin-top" uk-icon="arrow-down" uk-scroll="duration:300"></a>
     </div>
-    <div
-      id="introduction-two"
-      class="w-full relative flex items-center justify-center m-0-top introduction__two"
-    >
+    <div id="introduction-two" class="w-full relative flex items-center justify-center m-0-top introduction__two">
       <div id="introduction-two-text" class="uk-width-1-2@s p-6">
         <h2 class="uppercase font-bold dark-green section-title">
           What is it?
@@ -41,74 +28,34 @@
           That is why we want <span class="font-bold">you</span>!
         </h5>
       </div>
-      <div
-        id="introduction-two-graphics"
-        class="uk-width-1-2@s relative"
-        uk-parallax="scale:0.75,1;"
-      >
+      <div id="introduction-two-graphics" class="uk-width-1-2@s relative" uk-parallax="scale:0.75,1;">
         <div id="ny-state"></div>
         <div id="southern-tier"></div>
         <div id="imac">
-          <svg
-            id="Layer_1"
-            data-name="Layer 1"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 512 469.33"
-          >
+          <svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 469.33">
             <title>imac</title>
             <path
               d="M469.33,21.33H42.67A42.72,42.72,0,0,0,0,64V362.67a42.71,42.71,0,0,0,42.67,42.66H192c-.46,17.06-3.73,44.31-15.89,57.11A20.93,20.93,0,0,1,160,469.33a10.67,10.67,0,1,0,0,21.34H352a10.67,10.67,0,0,0,0-21.34,20.9,20.9,0,0,1-16.13-6.89c-12.17-12.8-15.44-40.05-15.9-57.11H469.33A42.7,42.7,0,0,0,512,362.67V64A42.72,42.72,0,0,0,469.33,21.33Zm-271.6,448c12.88-19.75,15.37-48.18,15.69-64h85.16c.32,15.82,2.81,44.25,15.69,64ZM490.67,362.67A21.36,21.36,0,0,1,469.33,384H42.67a21.36,21.36,0,0,1-21.34-21.33V320H490.67Zm0-64H21.33V64A21.36,21.36,0,0,1,42.67,42.67H469.33A21.36,21.36,0,0,1,490.67,64V298.67Z"
-              transform="translate(0 -21.33)"
-            />
+              transform="translate(0 -21.33)" />
             <circle cx="256" cy="330.67" r="21.33" />
           </svg>
         </div>
       </div>
       <div id="lines">
-        <svg
-          id="line-1"
-          data-name="Layer 1"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1239.4 287.11"
-        >
-          <path
-            class="cls-1"
-            d="M-33,267.61l283,19,248-126,238,44,260-52,210-152"
-            transform="translate(33.04 -0.12)"
-          />
+        <svg id="line-1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1239.4 287.11">
+          <path class="cls-1" d="M-33,267.61l283,19,248-126,238,44,260-52,210-152" transform="translate(33.04 -0.12)" />
         </svg>
-        <svg
-          id="line-2"
-          data-name="Layer 1"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1266.15 195.23"
-        >
-          <path
-            class="cls-1"
-            d="M-36,194.61l282-36,246,1,252-74,248-85,238,30"
-            transform="translate(36.08 0.01)"
-          />
+        <svg id="line-2" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1266.15 195.23">
+          <path class="cls-1" d="M-36,194.61l282-36,246,1,252-74,248-85,238,30" transform="translate(36.08 0.01)" />
         </svg>
-        <svg
-          id="line-3"
-          data-name="Layer 1"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1268.36 210.19"
-        >
-          <path
-            class="cls-1"
-            d="M-33,209.61l276-101,253,39,242-114,259-33,238,59"
-            transform="translate(33.21 0.01)"
-          />
+        <svg id="line-3" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1268.36 210.19">
+          <path class="cls-1" d="M-33,209.61l276-101,253,39,242-114,259-33,238,59" transform="translate(33.21 0.01)" />
         </svg>
       </div>
 
       <div></div>
     </div>
-    <div
-      id="introduction-three"
-      class="w-full relative m-0-top flex justify-center items-center flex-col"
-    >
+    <div id="introduction-three" class="w-full relative m-0-top flex justify-center items-center flex-col">
       <h2 class="uppercase font-bold grey section-title">
         Featuring<br />Regional<br />Statistics
       </h2>
@@ -116,74 +63,29 @@
         <li uk-scrollspy="cls: uk-animation-slide-left-small;repeat: true">
           SO AUTHENTIC > REGIONAL ASSETS
         </li>
-        <li
-          uk-scrollspy="cls: uk-animation-slide-left-small;delay: 200;repeat: true"
-        >
+        <li uk-scrollspy="cls: uk-animation-slide-left-small;delay: 200;repeat: true">
           SO PROMISING > INDUSTRY / BUSINESS DATA
         </li>
-        <li
-          uk-scrollspy="cls: uk-animation-slide-left-small;delay: 400;repeat: true"
-        >
+        <li uk-scrollspy="cls: uk-animation-slide-left-small;delay: 400;repeat: true">
           SO RESOURCEFUL > SHOWCASING ORGANIZATIONS
         </li>
-        <li
-          uk-scrollspy="cls: uk-animation-slide-left-small; delay: 600; repeat: true"
-        >
+        <li uk-scrollspy="cls: uk-animation-slide-left-small; delay: 600; repeat: true">
           SO THRIVING > FEATURING PROJECTS
         </li>
-        <li
-          uk-scrollspy="cls: uk-animation-slide-left-small; delay: 800;repeat: true"
-        >
+        <li uk-scrollspy="cls: uk-animation-slide-left-small; delay: 800;repeat: true">
           SO EXCITING > EVENTS
         </li>
-        <li
-          uk-scrollspy="cls: uk-animation-slide-left-small; delay: 1000;repeat: true"
-        >
+        <li uk-scrollspy="cls: uk-animation-slide-left-small; delay: 1000;repeat: true">
           SO HAPPENING > NEWS, STORIES, ANNOUNCEMENTS
         </li>
       </ul>
-      <svg
-        id="graph"
-        data-name="Layer 1"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 461 521"
-      >
+      <svg id="graph" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 461 521">
         <title>Graph</title>
         <g id="Group_4179" data-name="Group 4179">
-          <rect
-            id="rectangle-1"
-            data-name="Rectangle 642"
-            class="cls-1"
-            y="168"
-            width="68"
-            height="353"
-          />
-          <rect
-            id="rectangle-2"
-            data-name="Rectangle 643"
-            class="cls-1"
-            x="131"
-            width="68"
-            height="521"
-          />
-          <rect
-            id="rectangle-3"
-            data-name="Rectangle 644"
-            class="cls-1"
-            x="262"
-            y="286"
-            width="68"
-            height="235"
-          />
-          <rect
-            id="rectangle-4"
-            data-name="Rectangle 645"
-            class="cls-1"
-            x="393"
-            y="456"
-            width="68"
-            height="65"
-          />
+          <rect id="rectangle-1" data-name="Rectangle 642" class="cls-1" y="168" width="68" height="353" />
+          <rect id="rectangle-2" data-name="Rectangle 643" class="cls-1" x="131" width="68" height="521" />
+          <rect id="rectangle-3" data-name="Rectangle 644" class="cls-1" x="262" y="286" width="68" height="235" />
+          <rect id="rectangle-4" data-name="Rectangle 645" class="cls-1" x="393" y="456" width="68" height="65" />
         </g>
       </svg>
     </div>
@@ -201,10 +103,7 @@
         <li>- STORIES</li>
       </ul>
     </div>
-    <div
-      id="introduction-five"
-      class="w-full m-0-top flex justify-center items-center"
-    >
+    <div id="introduction-five" class="w-full m-0-top flex justify-center items-center">
       <div class="p-6">
         <h2 class="uppercase font-bold mt-6 section-title">Purpose</h2>
         <p class="mb-6">
@@ -221,24 +120,15 @@
     </div>
     <div id="introduction-six" class="w-full m-0-top">
       <div class="text-center">
-        <h4
-          class="white font-bold"
-          uk-scrollspy="cls: uk-animation-slide-top-small"
-        >
+        <h4 class="white font-bold" uk-scrollspy="cls: uk-animation-slide-top-small">
           8 Counties = 1 Region
         </h4>
-        <h4
-          class="white font-bold"
-          uk-scrollspy="cls: uk-animation-slide-bottom-small;delay: 200"
-        >
+        <h4 class="white font-bold" uk-scrollspy="cls: uk-animation-slide-bottom-small;delay: 200">
           Together we are stronger.
         </h4>
       </div>
     </div>
-    <div
-      id="introduction-seven"
-      class="w-full m-0-top flex justify-center items-center flex-col"
-    >
+    <div id="introduction-seven" class="w-full m-0-top flex justify-center items-center flex-col">
       <h2 class="uppercase text-center font-bold red m-0-bottom section-title">
         What's more exciting?
       </h2>
@@ -273,15 +163,9 @@
         <li>- HELP PROMOTE OUR REGION AS A WHOLE</li>
       </ul>
     </div>
-    <div
-      id="introduction-nine"
-      class="w-full flex justify-center items-center flex-col m-0-top"
-    >
+    <div id="introduction-nine" class="w-full flex justify-center items-center flex-col m-0-top">
       <div class="p-6 pb-4">
-        <h2
-          class="uppercase font-bold red text-center section-title"
-          uk-scrollspy="cls: uk-animation-shake;"
-        >
+        <h2 class="uppercase font-bold red text-center section-title" uk-scrollspy="cls: uk-animation-shake;">
           Get Involved
         </h2>
         <p>
@@ -296,7 +180,7 @@
           be included when we launch!
         </p>
       </div>
-      <!-- <user-signup></user-signup> -->
+      <!-- <Register /> -->
     </div>
 
     <div id="counties">
@@ -315,44 +199,54 @@
 .green {
   color: var(--green);
 }
+
 .white {
   color: var(--white);
 }
+
 .green-bg {
   background-color: var(--green);
 }
+
 .introduction {
   color: var(--grey);
+
   h1 {
     @media (min-width: theme('screens.xl')) {
       font-size: 64px;
     }
   }
+
   .section-title {
     font-size: 32px;
     line-height: 28px;
-    @media (min-width: theme('screens.sm')) {
-    }
+
+    @media (min-width: theme('screens.sm')) {}
+
     @media (min-width: theme('screens.md')) {
       font-size: 64px;
       line-height: 46px;
     }
   }
+
   #counties {
     position: fixed;
     z-index: 10;
     top: -1px;
     left: -1px;
+
     h2 {
       margin: 0px;
       font-family: var(--font-bold-font);
       line-height: 42px;
       color: rgba(255, 255, 255, 0.1);
       font-size: 56px;
+
       @media (min-width: theme('screens.sm')) {
         line-height: 56px;
         font-size: 72px;
       }
+
       @media (min-width: theme('screens.md')) {
         line-height: 63px;
         font-size: 86px;
@@ -369,51 +263,64 @@
     background-color: rgba(var(--black), 0.5);
     background-blend-mode: darken;
   }
+
   h1 {
     font-size: 64px;
     line-height: 46px;
+
     @media (min-width: theme('screens.sm')) {
       font-size: 88px;
       line-height: 56px;
     }
+
     @media (min-width: theme('screens.md')) {
       font-size: 142px;
       line-height: 88px;
     }
+
     span {
       display: block;
       font-size: 22px;
+
       @media (min-width: theme('screens.sm')) {
         font-size: 36px;
       }
+
       @media (min-width: theme('screens.md')) {
         font-size: 72px;
       }
     }
   }
+
   h3 {
     font-size: 18px;
+
     @media (min-width: theme('screens.sm')) {
       font-size: 24px;
     }
-    @media (min-width: theme('screens.md')) {
-    }
+
+    @media (min-width: theme('screens.md')) {}
   }
+
   h5 {
     font-size: 14px;
+
     @media (min-width: theme('screens.sm')) {
       font-size: 16px;
     }
-    @media (min-width: theme('screens.md')) {
-    }
+
+    @media (min-width: theme('screens.md')) {}
   }
+
   .uk-icon-button {
     background: none;
     border: var(--green);
     border: thin solid var(--green);
     z-index: 15;
+
     svg {
       fill: var(--green);
+
       line {
         stroke: var(--green) !important;
         width: 2px;
@@ -422,248 +329,296 @@
   }
 
   #introduction-two {
-      background: var(--greenGradient);
-      z-index: 15;
-      overflow: hidden;
-      flex-direction: column;
-      padding-top: 30px;
-      padding-bottom: 30px;
-      @media (min-width: theme('screens.sm')) {
-        flex-direction: row;
+    background: var(--greenGradient);
+    z-index: 15;
+    overflow: hidden;
+    flex-direction: column;
+    padding-top: 30px;
+    padding-bottom: 30px;
+
+    @media (min-width: theme('screens.sm')) {
+      flex-direction: row;
+    }
+
+    #introduction-two-text {
+      z-index: 10;
+
+      p {
+        font-size: 22px;
       }
-      #introduction-two-text {
-        z-index: 10;
-        p {
-          font-size: 22px;
-        }
-        h5 {
-          font-size: 26px;
-        }
+
+      h5 {
+        font-size: 26px;
       }
-      #introduction-two-graphics {
-        z-index: 5;
+    }
+
+    #introduction-two-graphics {
+      z-index: 5;
+      height: 250px;
+
+      #ny-state {
+        z-index: 1;
+        position: absolute;
+        right: calc(50% - 150px);
+        bottom: 0px;
+        width: 300px;
         height: 250px;
-        #ny-state {
-          z-index: 1;
-          position: absolute;
-          right: calc(50% - 150px);
-          bottom: 0px;
-          width: 300px;
-          height: 250px;
-          background-image: url('/images/introduction/new-york-state-no-shadow.svg');
-          background-size: 300px auto;
-          background-position: 60% center;
-           /* background-attachment: fixed; */
-          background-repeat: no-repeat;
-          opacity: 1;
+        background-image: url('/images/introduction/new-york-state-no-shadow.svg');
+        background-size: 300px auto;
+        background-position: 60% center;
+        /* background-attachment: fixed; */
+        background-repeat: no-repeat;
+        opacity: 1;
+
+        @media (min-width: theme('screens.sm')) {
+          bottom: -40px;
+          width: 450px;
+          height: 300px;
+          background-size: 400px auto;
+          right: calc(50% - 225px);
+          /* background-position: right center;  */
+        }
+
+        @media (min-width: theme('screens.md')) {
+          width: 800px;
+          height: 600px;
+          background-size: 800px auto;
+          bottom: -150px;
+          right: -40px;
+        }
+      }
+
+      #southern-tier {
+        z-index: 10;
+        opacity: 1;
+        position: absolute;
+        width: 100px;
+        height: 70px;
+        bottom: 72px;
+        right: calc(50% - 60px);
+        background-image: url('/images/introduction/southern-tier-no-shadow.svg');
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        animation: scaleUpDown 10s linear 0s infinite;
+
+        @media (min-width: theme('screens.sm')) {
+          width: 140px;
+          height: 90px;
+          right: calc(50% - 80px);
+          bottom: 42px;
+        }
+
+        @media (min-width: theme('screens.md')) {
+          width: 220px;
+          height: 160px;
+          bottom: 10px;
+          right: 220px;
+        }
+      }
+
+      @keyframes scaleUpDown {
+        0% {
+          transform: scale(1);
+        }
+
+        60% {
+          transform: scale(1.1);
+        }
+
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      #imac {
+        z-index: 5;
+        opacity: 1;
+        position: absolute;
+        right: calc(50% - 70px);
+        bottom: 35px;
+        animation: scaleDownUp 10s linear 0s infinite;
+
+        @media (min-width: theme('screens.sm')) {
+          right: calc(50% - 90px);
+          bottom: -15px;
+        }
+
+        @media (min-width: theme('screens.md')) {
+          bottom: -80px;
+          right: 190px;
+        }
+
+        svg {
+          width: 120px;
+          height: auto;
+
           @media (min-width: theme('screens.sm')) {
-            bottom: -40px;
-            width: 450px;
-            height: 300px;
-            background-size: 400px auto;
-            right: calc(50% - 225px);
-             /* background-position: right center;  */
+            width: 165px;
           }
 
           @media (min-width: theme('screens.md')) {
-            width: 800px;
-            height: 600px;
-            background-size: 800px auto;
-            bottom: -150px;
-            right: -40px;
+            width: 280px;
           }
-        }
-        #southern-tier {
-          z-index: 10;
-          opacity: 1;
-          position: absolute;
-          width: 100px;
-          height: 70px;
-          bottom: 72px;
-          right: calc(50% - 60px);
-          background-image: url('/images/introduction/southern-tier-no-shadow.svg');
-          background-size: contain;
-          background-position: center;
-          background-repeat: no-repeat;
-          animation: scaleUpDown 10s linear 0s infinite;
-          @media (min-width: theme('screens.sm')) {
-            width: 140px;
-            height: 90px;
-            right: calc(50% - 80px);
-            bottom: 42px;
+
+          path {
+            fill: rgba(var(--white), 0.15);
           }
-          @media (min-width: theme('screens.md')) {
-            width: 220px;
-            height: 160px;
-            bottom: 10px;
-            right: 220px;
-          }
-        }
-        @keyframes scaleUpDown {
-          0% {
-            transform: scale(1);
-          }
-          60% {
-            transform: scale(1.1);
-          }
-          100% {
-            transform: scale(1);
-          }
-        }
-        #imac {
-          z-index: 5;
-          opacity: 1;
-          position: absolute;
-          right: calc(50% - 70px);
-          bottom: 35px;
-          animation: scaleDownUp 10s linear 0s infinite;
-          @media (min-width: theme('screens.sm')) {
-            right: calc(50% - 90px);
-            bottom: -15px;
-          }
-          @media (min-width: theme('screens.md')) {
-            bottom: -80px;
-            right: 190px;
-          }
-          svg {
-            width: 120px;
-            height: auto;
-            @media (min-width: theme('screens.sm')) {
-              width: 165px;
-            }
-            @media (min-width: theme('screens.md')) {
-              width: 280px;
-            }
-            path {
-              fill: rgba(var(--white), 0.15);
-            }
-            circle {
-              fill: rgba(var(--white), 0.15);
-            }
-          }
-        }
-        @keyframes scaleDownUp {
-          0% {
-            transform: scale(1);
-          }
-          60% {
-            transform: scale(0.95);
-          }
-          100% {
-            transform: scale(1);
+
+          circle {
+            fill: rgba(var(--white), 0.15);
           }
         }
       }
-      #lines {
+
+      @keyframes scaleDownUp {
+        0% {
+          transform: scale(1);
+        }
+
+        60% {
+          transform: scale(0.95);
+        }
+
+        100% {
+          transform: scale(1);
+        }
+      }
+    }
+
+    #lines {
+      width: 100%;
+      height: auto;
+      position: absolute;
+      bottom: 150px;
+      left: 0;
+      z-index: 1;
+
+      @media (min-width: theme('screens.sm')) {}
+
+      @media (min-width: theme('screens.md')) {
+        bottom: -10px;
+      }
+
+      svg {
+        position: absolute;
+        bottom: 30px;
+        left: 0px;
         width: 100%;
         height: auto;
-        position: absolute;
-        bottom: 150px;
-        left: 0;
-        z-index: 1;
-        @media (min-width: theme('screens.sm')) {
-        }
+        opacity: 0.35;
+
         @media (min-width: theme('screens.md')) {
-          bottom: -10px;
+          opacity: 0.25;
         }
-        svg {
-          position: absolute;
-          bottom: 30px;
-          left: 0px;
-          width: 100%;
-          height: auto;
-          opacity: 0.35;
-          @media (min-width: theme('screens.md')) {
-            opacity: 0.25;
-          }
+      }
+
+      #line-1 {
+        transform: scaleY(1.3);
+
+        @media (min-width: theme('screens.md')) {
+          transform: scaleY(1);
         }
-        #line-1 {
-          transform: scaleY(1.3);
-          @media (min-width: theme('screens.md')) {
-            transform: scaleY(1);
-          }
-          .cls-1 {
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 2000;
-            fill: none;
-            stroke: var(--darkBlue);
-            stroke-width: 2px;
-            animation: draw-line 1s linear 0s infinite;
-          }
+
+        .cls-1 {
+          stroke-dasharray: 1000;
+          stroke-dashoffset: 2000;
+          fill: none;
+          stroke: var(--darkBlue);
+          stroke-width: 2px;
+          animation: draw-line 1s linear 0s infinite;
         }
-        #line-2 {
-          transform: scaleY(0.8);
-          @media (min-width: theme('screens.md')) {
-            transform: scaleY(0.85);
-          }
-          .cls-1 {
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 2000;
-            fill: none;
-            stroke: var(--darkBlue);
-            stroke-width: 2px;
-            animation: draw-line 1.5s linear 0.2s infinite;
-          }
+      }
+
+      #line-2 {
+        transform: scaleY(0.8);
+
+        @media (min-width: theme('screens.md')) {
+          transform: scaleY(0.85);
         }
-        #line-3 {
-          transform: scaleY(0.75);
-          @media (min-width: theme('screens.md')) {
-            transform: scaleY(0.85);
-          }
-          .cls-1 {
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 2000;
-            fill: none;
-            stroke: var(--darkBlue);
-            stroke-width: 2px;
-            animation: draw-line 2s linear 0.5s infinite;
-          }
+
+        .cls-1 {
+          stroke-dasharray: 1000;
+          stroke-dashoffset: 2000;
+          fill: none;
+          stroke: var(--darkBlue);
+          stroke-width: 2px;
+          animation: draw-line 1.5s linear 0.2s infinite;
         }
-        @keyframes draw-line {
-          from {
-            stroke: var(--darkBlue);
-            stroke-dashoffset: 2000;
-          }
-          to {
-            stroke: var(--darkBlue);
-            stroke-dashoffset: 0;
-          }
+      }
+
+      #line-3 {
+        transform: scaleY(0.75);
+
+        @media (min-width: theme('screens.md')) {
+          transform: scaleY(0.85);
+        }
+
+        .cls-1 {
+          stroke-dasharray: 1000;
+          stroke-dashoffset: 2000;
+          fill: none;
+          stroke: var(--darkBlue);
+          stroke-width: 2px;
+          animation: draw-line 2s linear 0.5s infinite;
+        }
+      }
+
+      @keyframes draw-line {
+        from {
+          stroke: var(--darkBlue);
+          stroke-dashoffset: 2000;
+        }
+
+        to {
+          stroke: var(--darkBlue);
+          stroke-dashoffset: 0;
         }
       }
     }
-     #introduction-three {
-      z-index: 15;
-      position: relative;
-      padding-top: 30px;
-      padding-bottom: 30px;
+  }
+
+  #introduction-three {
+    z-index: 15;
+    position: relative;
+    padding-top: 30px;
+    padding-bottom: 30px;
+
+    @media (min-width: theme('screens.md')) {
+      padding-top: 60px;
+      padding-bottom: 60px;
+    }
+
+    h2 {
+      align-self: flex-start;
+      margin-bottom: 0px;
+
       @media (min-width: theme('screens.md')) {
-        padding-top: 60px;
-        padding-bottom: 60px;
+        margin-bottom: 30px;
       }
-      h2 {
-        align-self: flex-start;
-        margin-bottom: 0px;
-        @media (min-width: theme('screens.md')) {
-          margin-bottom: 30px;
-        }
-      }
-      ul {
-        padding-left: 0px;
-        z-index: 5;
-        list-style-type: none;
-        font-size: 15px;
-        @media (min-width: 450px) {
-          font-size: 18px;
-        }
-        @media (min-width: theme('screens.sm')) {
-          font-size: 22px;
-        }
-        @media (min-width: theme('screens.md')) {
-          font-size: 32px;
-          width: 750px;
-        }
-      } 
     }
+
+    ul {
+      padding-left: 0px;
+      z-index: 5;
+      list-style-type: none;
+      font-size: 15px;
+
+      @media (min-width: 450px) {
+        font-size: 18px;
+      }
+
+      @media (min-width: theme('screens.sm')) {
+        font-size: 22px;
+      }
+
+      @media (min-width: theme('screens.md')) {
+        font-size: 32px;
+        width: 750px;
+      }
+    }
+  }
+
   /* #graph {
         position: absolute;
         bottom: 0px;
