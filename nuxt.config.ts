@@ -13,6 +13,7 @@ export default defineNuxtConfig({
     },
   ],
   modules: [
+    '@nuxt/devtools',
     '@nuxt/ui',
     '@vueuse/nuxt',
     '@nuxtjs/tailwindcss',
@@ -21,6 +22,7 @@ export default defineNuxtConfig({
     'nuxt-mapbox',
     'nuxt-swiper',
   ],
+  devtools: { enabled: false },
   ui: {
     // icons: ['mdi-light', 'heroicons'],
     icons: 'all',
