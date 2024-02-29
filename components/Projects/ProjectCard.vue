@@ -137,7 +137,7 @@ if (props.project.image) {
       @apply tracking-wide font-bold uppercase;
 
       span {
-        color: var(--cyan2);
+        color: var(--cyan);
         @apply tracking-wide font-bold uppercase;
       }
     }
