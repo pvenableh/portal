@@ -46,7 +46,7 @@ function changePanel(newPanel, key) {
 
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center events">
-    <EventsUpdateEvents :events="events" />
+    <!-- <EventsUpdateEvents :events="events" /> -->
     <BlocksPageHeader page="events"></BlocksPageHeader>
     <!-- <h1 class="uppercase page__title">Events</h1>
         <h5 class="page__subtitle">Business / Economic Development / Arts + Cultural + Music / Athletic + Sports</h5>

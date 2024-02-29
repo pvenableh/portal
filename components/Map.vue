@@ -84,9 +84,9 @@ const amountAwardedCategory = computed(() => {
         <span class="font-bold">{{ markers.length }} {{ selectedCategory }}</span>
         {{ collection }}</span>
     </h2>
-    <MapboxMap map-id="map-stats__map" :options="{
+    <MapboxMap map-id="map-stats__map-1" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL ,
-      center: [-75.6558747, 42.4673604], // starting position
+      center: [-76.3667233, 42.3673604], // starting position
       zoom: 8, // starting zoom
     }">
       <MapMarker v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker" :options="{
@@ -217,7 +217,9 @@ const amountAwardedCategory = computed(() => {
     @apply inline-block uppercase font-bold leading-4 rounded shadow px-2 my-2 cursor-pointer;
   }
 
-  #map-stats__map {
+  #map-stats__map,
+  #map-stats__map-1,
+  #map-stats__map-2 {
     width: 100%;
     height: 500px;
     z-index: 5;

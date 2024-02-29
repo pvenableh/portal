@@ -17,6 +17,9 @@ const { data: news } = await useAsyncData('news', () => {
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center stories">
     <BlocksPageHeader page="stories"></BlocksPageHeader>
+    <div class="min-h-[450px] w-full flex flex-col items-center justify-center">
+      <p>Coming soon.</p>
+    </div>
   </div>
 </template>
 <style lang="postcss"></style>
