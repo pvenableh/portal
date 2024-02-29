@@ -65,16 +65,15 @@ function dayClicked(day) {
   console.log(date)
   selectedDay.value = date
 }
+const startDate = ref(new Date())
+onMounted(() => {
+
+})
 </script>
 <template>
   <client-only>
-    <VCalendar
-      v-model="date"
-      :attributes="attrs"
-      class="flex flex-col items-center justify-center"
-      :events="events"
-      is-expanded
-    />
+    <VCalendar v-model="date" :attributes="attrs" class="flex flex-col items-center justify-center" :events="events"
+      is-expanded :from-page="startDate" />
   </client-only>
 </template>
 <style lang="postcss">
@@ -88,15 +87,13 @@ function dayClicked(day) {
   background: none;
   width: 100%;
 
-  @media (min-width: theme('screens.md')) {
-  }
+  @media (min-width: theme('screens.md')) {}
 
   .vc-pane-container {
     display: flex;
     justify-content: center;
 
-    @media (min-width: theme('screens.md')) {
-    }
+    @media (min-width: theme('screens.md')) {}
 
     .vc-pane-layout {
       width: 100%;

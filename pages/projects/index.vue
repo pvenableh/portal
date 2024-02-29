@@ -72,9 +72,7 @@ const colors = ref([
 ])
 </script>
 <template>
-  <div
-    class="relative mb-24 flex flex-col items-center justify-center projects"
-  >
+  <div class="relative mb-24 flex flex-col items-center justify-center projects">
     <BlocksPageHeader page="projects"></BlocksPageHeader>
     <!-- <div
       class="w-full flex items-center justify-center flex-col projects__totals"
@@ -92,8 +90,9 @@ const colors = ref([
     </div> -->
     <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Completed Projects" class="" />
-
-      <Map :items="locations" :colors="colors" collection="Projects" />
+      <client-only>
+        <Map :items="locations" :colors="colors" collection="Projects" />
+      </client-only>
     </div>
     <!-- <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Completed Projects" class="" />
@@ -101,11 +100,7 @@ const colors = ref([
       <MapTwo :items="locations" collection="Projects" />
     </div> -->
     <div class="w-full px-6 flex items-center justify-center flex-col my-20">
-      <ProjectsProjectCard
-        v-for="project in projects"
-        :key="project.id"
-        :project="project"
-      />
+      <ProjectsProjectCard v-for="project in projects" :key="project.id" :project="project" />
     </div>
   </div>
 </template>

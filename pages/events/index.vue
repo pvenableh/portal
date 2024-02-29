@@ -46,95 +46,50 @@ function changePanel(newPanel, key) {
 
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center events">
+    <EventsUpdateEvents :events="events" />
     <BlocksPageHeader page="events"></BlocksPageHeader>
     <!-- <h1 class="uppercase page__title">Events</h1>
         <h5 class="page__subtitle">Business / Economic Development / Arts + Cultural + Music / Athletic + Sports</h5>
         <p class="page__intro"><span class="font-bold py-1 px-2" style="background: var(--cyan2)">{{ events.length }}+</span> Regional Events from <span class="font-bold py-1 px-2" style="background: var(--cyan2)">4+</span> Partners</p> -->
 
     <div class="w-full mt-20 max-w-xl events__nav">
-      <div
-        @click.prevent="changePanel('calendar', 1)"
-        class="events__nav-item justify-start"
-        :class="{ active: panel === 'calendar' }"
-      >
+      <div @click.prevent="changePanel('calendar', 1)" class="events__nav-item justify-start"
+        :class="{ active: panel === 'calendar' }">
         <h5>Calendar</h5>
       </div>
-      <div
-        @click.prevent="changePanel('list', 2)"
-        class="events__nav-item justify-center"
-        :class="{ active: panel === 'list' }"
-      >
+      <div @click.prevent="changePanel('list', 2)" class="events__nav-item justify-center"
+        :class="{ active: panel === 'list' }">
         <h5>List</h5>
       </div>
     </div>
     <div class="events__container">
-      <transition
-        :name="animateName"
-        mode="out-in"
-        class="relative transition-container"
-      >
-        <div
-          v-if="panel === 'calendar'"
-          key="1"
-          class="w-full flex items-center justify-center flex-col"
-        >
+      <transition :name="animateName" mode="out-in" class="relative transition-container">
+        <div v-if="panel === 'calendar'" key="1" class="w-full flex items-center justify-center flex-col">
           <EventsCalendar :events="events" />
         </div>
-        <div
-          v-else-if="panel === 'list'"
-          key="2"
-          class="w-full flex items-center justify-center flex-col"
-        >
-          <div
-            v-for="(event, index) in events"
-            :key="index"
-            class="shadow-lg border-1 mb-12 p-4 w-full"
-          >
+        <div v-else-if="panel === 'list'" key="2" class="w-full flex items-center justify-center flex-col">
+          <div v-for="(event, index) in events" :key="index" class="shadow-lg border-1 mb-12 p-4 w-full">
             <h1 v-if="event.title" class="mb-4 uppercase leading-4">
               {{ event.title }}
             </h1>
             <h2 class="uppercase text-xs tracking-wide">
               {{ formatDate(event.date) }}
             </h2>
-            <h3
-              v-if="event.partner"
-              class="uppercase text-xs tracking-wide font-bold"
-            >
-              <span class="font-body opacity-50">Partner: </span
-              >{{ event.partner.partner }}
+            <h3 v-if="event.partner" class="uppercase text-xs tracking-wide font-bold">
+              <span class="font-body opacity-50">Partner: </span>{{ event.partner.partner }}
             </h3>
 
-            <div
-              v-if="event.content"
-              v-html="event.content.rendered"
-              class="text-xs my-2"
-            ></div>
-            <div
-              v-if="event.description"
-              v-html="event.description"
-              class="text-xs my-2"
-            ></div>
-            <div
-              v-if="event.registration_url || event.link"
-              class="flex items-center justify-center flex-row border-t pt-4 mt-4"
-            >
-              <a
-                v-if="event.link"
-                :href="event.link"
-                target="_blank"
-                class="flex-grow text-center uppercase text-xs tracking-wide"
-                >Event Details
+            <div v-if="event.content" v-html="event.content.rendered" class="text-xs my-2"></div>
+            <div v-if="event.description" v-html="event.description" class="text-xs my-2"></div>
+            <div v-if="event.registration_url || event.link"
+              class="flex items-center justify-center flex-row border-t pt-4 mt-4">
+              <a v-if="event.link" :href="event.link" target="_blank"
+                class="flex-grow text-center uppercase text-xs tracking-wide">Event Details
                 <UIcon name="i-mdi-light-information inline-block -mb-[2px]" />
               </a>
-              <a
-                v-if="event.registration_url"
-                :href="event.registration_url"
-                target="_blank"
-                class="flex-grow text-center uppercase text-xs tracking-wide"
-                >Register Online
-                <UIcon
-                  name="i-mdi-light-clipboard-plus inline-block -mb-[2px]"
-                />
+              <a v-if="event.registration_url" :href="event.registration_url" target="_blank"
+                class="flex-grow text-center uppercase text-xs tracking-wide">Register Online
+                <UIcon name="i-mdi-light-clipboard-plus inline-block -mb-[2px]" />
               </a>
             </div>
           </div>
@@ -228,11 +183,9 @@ function changePanel(newPanel, key) {
   &__container {
     @apply flex flex-col justify-center items-center w-full;
 
-    @media (min-width: theme('screens.md')) {
-    }
+    @media (min-width: theme('screens.md')) {}
 
-    @media (min-width: theme('screens.md')) {
-    }
+    @media (min-width: theme('screens.md')) {}
   }
 
   .transition-container {

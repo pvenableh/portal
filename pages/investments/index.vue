@@ -46,9 +46,7 @@ const realEstate = computed(() => {
 </script>
 
 <template>
-  <div
-    class="investments relative mb-24 flex flex-col items-center justify-center"
-  >
+  <div class="investments relative mb-24 flex flex-col items-center justify-center">
     <BlocksPageHeader page="investments"></BlocksPageHeader>
     <!-- <h1 class="my-20">Investment Opportunities</h1>
     <IconsNewYorkState /> -->
@@ -84,11 +82,7 @@ const realEstate = computed(() => {
     </p> -->
 
     <div class="flex flex-col items-center justify-center my-20">
-      <CardsPropertyCard
-        v-for="(property, index) in properties"
-        :key="index"
-        :property="property"
-      />
+      <CardsPropertyCard v-for="(property, index) in properties" :key="index" :property="property" />
     </div>
   </div>
 </template>
@@ -98,46 +92,54 @@ const realEstate = computed(() => {
     font-size: 5vw;
     color: var(--navy);
     @apply relative uppercase tracking-wider;
+
     @media (min-width: theme('screens.xl')) {
       font-size: 64px;
     }
   }
+
   h1::after {
     content: '';
     width: 70%;
     height: 2px;
-    background: var(--cyan2);
+    background: var(--cyan);
     bottom: -10px;
     left: 15%;
     @apply absolute;
+
     @media (min-width: theme('screens.xl')) {
       heigtht: 5px;
       left: 25%;
       width: 50%;
     }
   }
+
   .new-york-state {
     right: 10%;
     z-index: 0;
     margin-top: -110px;
     @apply absolute;
+
     @media (min-width: theme('screens.md')) {
       margin-top: -40px;
     }
+
     svg {
       height: auto;
       width: 160px;
+
       @media (min-width: theme('screens.md')) {
         width: 280px;
       }
     }
   }
+
   &__intro {
     z-index: 10;
+
     h3 {
       font-size: 14px;
       @apply tracking-wider;
     }
   }
-}
-</style>
+}</style>
