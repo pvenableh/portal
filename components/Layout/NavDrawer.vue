@@ -1,34 +1,25 @@
 <template>
-  <div
-    @click="closeNavDrawer"
-    id="nav-drawer"
-    class="flex items-center justify-center flex-col nav-drawer"
-    ref="navDrawerRef"
-  >
+  <div @click="closeNavDrawer" id="nav-drawer" class="flex items-center justify-center flex-col nav-drawer"
+    ref="navDrawerRef">
     <div class="nav-drawer__menu-box p-4 overflow-y-auto relative">
-      <XIcon class="cursor-pointer h-8 heroicon-sw-1.2 close-btn" />
-      <ul tabindex="0" class="nav-drawer__menu w-52">
-        <!-- <li>
-          <label tabindex="0" class="opacity-25">Shop</label>
 
-          <ul class="ml-6">
-            <li><nuxt-link to="/">Ring Shop</nuxt-link></li>
-            <li><nuxt-link to="/">Necklace Shop</nuxt-link></li>
-    
-          </ul>
-        </li> -->
-        <li><nuxt-link to="/" class="mr-4">About</nuxt-link></li>
+      <UIcon name="i-heroicons-x-mark" class="cursor-pointer h-8 heroicon-sw-1.2 close-btn" />
+      <ul tabindex="0" class="nav-drawer__menu">
+        <li><nuxt-link to="/" class="mr-4">Home</nuxt-link></li>
         <li>
-          <nuxt-link to="/" class="mr-4">Gemstone Guide</nuxt-link>
+          <nuxt-link to="/discover-southern-tier" class="mr-4">Discover</nuxt-link>
         </li>
-        <li><nuxt-link to="/" class="mr-4">Magazine</nuxt-link></li>
-        <li><nuxt-link to="/">Customize</nuxt-link></li>
+        <li><nuxt-link to="/industries" class="mr-4">Industry</nuxt-link></li>
+        <li><nuxt-link to="/partners">Partners</nuxt-link></li>
+        <li><nuxt-link to="/public-investments">Public Investments</nuxt-link></li>
+        <li><nuxt-link to="/development-opportunities">Development Opportunities</nuxt-link></li>
+        <li><nuxt-link to="/eventss">Events</nuxt-link></li>
+        <li><nuxt-link to="/news-stories">News/Stories</nuxt-link></li>
       </ul>
     </div>
   </div>
 </template>
 <script setup>
-import { XIcon } from '@heroicons/vue/outline'
 import { onClickOutside } from '@vueuse/core'
 import { closeScreen } from '~~/composables/useScreen'
 const navDrawerRef = ref(null)
@@ -46,36 +37,85 @@ onClickOutside(navDrawerRef, (event) => {
   min-height: 100vh;
   max-height: 100vh;
   position: fixed;
-  left: 0px;
+  right: 0%;
   top: 0px;
   z-index: 30;
   background: var(--white);
-  transform: translateX(-100%);
+  transform: translateX(100%);
   transition: 0.25s var(--curve);
+  width: 100%;
+  max-width: 500px;
   @apply shadow-lg;
+
   .close-btn {
     /* right: 0px;
     top: 0px;
     @apply absolute; */
   }
-  &__menu-box {
-  }
+
+  &__menu-box {}
+
   &__menu {
+    @apply overflow-hidden;
+
     li {
+      opacity: 0;
+      transform: translateX(30px);
+      transition: all 0.3s var(--curve);
       @apply my-1;
+
       a,
       label {
         font-size: 13px;
         letter-spacing: 0.3em;
-        @apply block uppercase  py-1;
+        @apply block uppercase py-1;
       }
     }
   }
 }
-#nav-drawer-toggle:checked ~ .nav-drawer {
+
+#nav-drawer-toggle:checked~.nav-drawer {
   transform: translateX(0%);
+
+  li {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+
+  li:nth-of-type(1) {
+    transition-delay: 0.015s;
+  }
+
+  li:nth-of-type(2) {
+    transition-delay: 0.03s;
+  }
+
+  li:nth-of-type(3) {
+    transition-delay: 0.045s;
+  }
+
+  li:nth-of-type(4) {
+    transition-delay: 0.06s;
+  }
+
+  li:nth-of-type(5) {
+    transition-delay: 0.075s;
+  }
+
+  li:nth-of-type(6) {
+    transition-delay: 0.09s;
+  }
+
+  li:nth-of-type(7) {
+    transition-delay: 0.105s;
+  }
+
+  li:nth-of-type(8) {
+    transition-delay: 0.12s;
+  }
 }
-#nav-drawer-toggle:checked ~ .page-content {
+
+#nav-drawer-toggle:checked~.page-content {
   /* transform: matrix(1, 0, 0, 1, 8, 0); */
   transform: translateX(8px);
   filter: blur(2px);

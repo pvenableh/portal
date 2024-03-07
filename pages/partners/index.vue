@@ -6,8 +6,8 @@ const { data: page } = await useAsyncData('page', () => {
     $readItems('pages', {
       fields: ['*, seo.*'],
       filter: {
-        page: {
-          _eq: 'partners',
+        url: {
+          _eq: route.name,
         },
       },
     })
@@ -81,6 +81,13 @@ const categoryTotals = computed(() => {
       label="Planners Organizations" />
     <PartnersSlider category="Tourism" :partners="partners" title="Entertainment" subtitle="Tourism Organizations"
       label="Tourism Organizations" />
+    <PartnersSlider category="Workforce" :partners="partners" title="Workforce Development"
+      subtitle="Workforce Development Organizations" label="Workforce Development Organizations" />
+    <PartnersSlider category="Municipality" :partners="partners" title="Municipalities" subtitle="Municipalities"
+      label="Municipalities" />
+
+    <!-- <PartnersSlider category="Regional" :partners="partners" title="Entertainment" subtitle="Organizations"
+      label="Organizations" /> -->
   </div>
 </template>
 <style lang="postcss"></style>

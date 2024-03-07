@@ -8,6 +8,7 @@
     "postinstall": "nuxt prepare"
   },
   "devDependencies": {
+    "@iconify/json": "^2.2.189",
     "@nuxt/devtools": "latest",
     "@nuxt/ui": "^2.14.2",
     "@nuxtjs/tailwindcss": "^6.11.4",
@@ -35,7 +36,6 @@
   "dependencies": {
     "@directus/sdk": "^15.0.2",
     "@iconify-json/mdi-light": "^1.1.10",
-    "@iconify/json": "^2.2.189",
     "@nuxtjs/color-mode": "^3.3.2",
     "@nuxtjs/plausible": "^0.2.4",
     "@sendgrid/mail": "^7.7.0",

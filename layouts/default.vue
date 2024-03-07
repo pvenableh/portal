@@ -1,14 +1,23 @@
+<script setup lang="ts">
+import { screen } from '~~/composables/useScreen';
+
+</script>
 <template>
   <div class="relative overflow-hidden bg-white transition duration-150 dark:bg-slate-900 lg:overflow-visible">
+    <input id="nav-drawer-toggle" type="checkbox" class="hidden" />
     <LayoutHeader />
     <div class="page-content">
       <slot />
     </div>
-
+    <LayoutMobileToolbar />
     <LayoutFooter />
+    <LayoutNavDrawer />
+    <transition name="screen">
+      <LayoutScreen v-if="screen" />
+    </transition>
   </div>
 </template>
-<script setup lang="ts"></script>
+
 <style>
 #page-icon {
   position: fixed;
@@ -34,7 +43,7 @@
 
 .screen-enter-active,
 .screen-leave-active {
-  transition: all 0.25s var(--curve);
+  transition: all .35s var(--curve);
 }
 
 .screen-enter,

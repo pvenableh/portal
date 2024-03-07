@@ -11,9 +11,6 @@ dependencies:
   '@iconify-json/mdi-light':
     specifier: ^1.1.10
     version: 1.1.10
-  '@iconify/json':
-    specifier: ^2.2.189
-    version: 2.2.189
   '@nuxtjs/color-mode':
     specifier: ^3.3.2
     version: 3.3.2
@@ -49,6 +46,9 @@ dependencies:
     version: 4.0.0-alpha4(vue@3.4.21)
 
 devDependencies:
+  '@iconify/json':
+    specifier: ^2.2.189
+    version: 2.2.189
   '@nuxt/devtools':
     specifier: latest
     version: 1.0.8(nuxt@3.10.3)(vite@5.1.5)
@@ -1236,7 +1236,7 @@ packages:
     dependencies:
       '@iconify/types': 2.0.0
       pathe: 1.1.2
-    dev: false
+    dev: true
 
   /@iconify/types@2.0.0:
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}

@@ -61,17 +61,21 @@ if (page.value[0].background_image) {
 </template>
 <style scoped>
 .page-header {
-  min-height: 400px;
+  min-height: 440px;
   background-image: v-bind(backgroundImage);
   background-color: rgba(0, 0, 0, 0.65);
   background-blend-mode: darken;
   color: var(--white);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+
   @apply bg-cover bg-center bg-no-repeat lg:bg-fixed flex flex-col items-center justify-center relative w-full p-6;
+
 
   @media (min-width: theme('screens.md')) {
     min-height: 600px;
   }
+
+  @media (min-width: theme('screens.lg')) {}
 
   &__title {
     font-size: 10vw;

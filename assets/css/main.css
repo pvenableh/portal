@@ -13,6 +13,7 @@ a {
 
 .page-enter-active,
 .page-leave-active {
+  opacity: 1;
   transition: all 0.2s var(--curve);
 }
 .page-enter,
@@ -25,7 +26,8 @@ a {
 
 .scale-enter-active,
 .scale-leave-active {
-  transition: all 0.2s var(--curve);
+  opacity: 1;
+  transition: all 0.3s var(--curve);
 }
 .scale-enter,
 .scale-leave-to {

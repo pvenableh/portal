@@ -7,7 +7,7 @@ const { data: projects } = await useAsyncData('projects', () => {
       fields: ['*'],
       filter: {
         status: {
-          _eq: 'published',
+          _neq: 'archived',
         },
       },
       limit: 3,
@@ -57,7 +57,7 @@ const { data: projects } = await useAsyncData('projects', () => {
         </p>
       </div>
       <div class="home__directory-item">
-        <h5><span class="font-bold">FIND</span> BUSINESESS</h5>
+        <h5><span class="font-bold">FIND</span> BUSINESSES</h5>
         <p>
           View our industry cluster live map and find the businesses that you
           are looking for.

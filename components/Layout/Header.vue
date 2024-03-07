@@ -1,8 +1,10 @@
 <template>
-  <header class="flex flex-row items-center justify-start mx-auto relative z-10 header">
+  <header class="flex flex-row items-center justify-center lg:justify-start mx-auto relative z-10 header">
     <nuxt-link to="/" class="header__logo">
       <IconsPortalLogo />
+
     </nuxt-link>
+    <div class="header__line"></div>
     <div class="relative header__nav">
       <nuxt-link to="/discover-southern-tier" class="mr-10 header__nav-link">Discover</nuxt-link>
       <nuxt-link to="/industries" class="mr-10 header__nav-link">Industry</nuxt-link>
@@ -24,11 +26,19 @@
 <script setup></script>
 <style>
 .header {
-  height: 80px;
-  width: 100%;
+  height: 70px;
+  position: fixed;
   /* max-width: 1600px; */
-  background: var(--white);
+
   z-index: 30;
+  /* background: linear-gradient(to right, #ffffff 20%, #f5f5f5 50%, #ffffff 80%); */
+
+  @media (min-width: theme('screens.lg')) {
+    position: relative;
+    background: var(--white);
+    height: 80px;
+    width: 100%;
+  }
 
   .site-search {
     &__input {
@@ -38,15 +48,42 @@
     }
   }
 
+  &__line {
+    width: 70%;
+    height: 4px;
+    /* background-color: var(--white); */
+    background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, #ffffff 50%, rgba(255, 255, 255, 0) 100%);
+    @apply absolute mt-[4px] hidden;
+
+  }
+
   &__logo {
-    background: var(--cyan2);
-    height: 80px;
+
+    height: 70px;
+
     @apply flex items-center justify-center px-4;
+    background: var(--cyan2);
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.15), -2px -2px 10px rgba(0, 0, 0, 0.15);
+
+    @media (min-width: theme('screens.sm')) {
+      transform: scale(1);
+    }
+
+    @media (min-width: theme('screens.lg')) {
+      background: var(--cyan2);
+      height: 80px;
+    }
 
     svg {
       width: auto;
-      height: 50px;
+      height: 40px;
+
+      @media (min-width: theme('screens.lg')) {
+        height: 50px;
+      }
     }
+
+
   }
 
   a:hover {

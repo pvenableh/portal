@@ -25,9 +25,11 @@ function sideMenuToggle() {
   text-align: center;
   cursor: pointer;
   transition: 0.25s var(--curve);
+
   @media (min-width: theme('screens.lg')) {
     display: none;
   }
+
   #nav-icon {
     width: 45px;
     height: 30px;
@@ -35,6 +37,7 @@ function sideMenuToggle() {
     margin: 4px auto 6px;
     transform: rotate(0deg);
     cursor: pointer;
+
     @media (min-width: theme('screens.lg')) {
       margin: 16px auto;
       width: 50px;
@@ -44,18 +47,23 @@ function sideMenuToggle() {
       display: block;
       position: absolute;
       height: 1px;
-      width: 100%;
+      width: 90%;
       background: var(--purple);
       border-radius: 1px;
       opacity: 1;
       left: 0;
       transform: rotate(0deg);
       transition: 0.25s var(--curve);
+
+      @media (min-width: theme('screens.sm')) {
+        width: 100%;
+      }
     }
 
     span:nth-child(1) {
       top: 11px;
       transform-origin: left center;
+
       @media (min-width: theme('screens.lg')) {
         top: 9px;
       }
@@ -70,16 +78,18 @@ function sideMenuToggle() {
     span:nth-child(3) {
       top: 20px;
       transform-origin: left center;
+
       @media (min-width: theme('screens.lg')) {
         top: 22px;
       }
     }
   }
 }
+
 #nav-btn.open {
   bottom: calc(100% - 70px);
-  @media (min-width: theme('screens.lg')) {
-  }
+
+  @media (min-width: theme('screens.lg')) {}
 
   #nav-icon {
     width: 55px;
@@ -93,6 +103,7 @@ function sideMenuToggle() {
       top: 1px;
       left: 8px;
       width: 80%;
+
       @media (min-width: theme('screens.lg')) {
         top: 0;
         width: 100%;
@@ -109,6 +120,7 @@ function sideMenuToggle() {
       top: 32px;
       left: 8px;
       width: 80%;
+
       @media (min-width: theme('screens.lg')) {
         top: 35px;
         width: 100%;
