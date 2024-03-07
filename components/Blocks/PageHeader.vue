@@ -1,6 +1,6 @@
 <script setup>
 const props = defineProps({
-  page: {
+  path: {
     type: String,
     default: null,
   },
@@ -15,8 +15,8 @@ const { data: page } = await useAsyncData('page', () => {
     $readItems('pages', {
       fields: ['*, seo.*'],
       filter: {
-        page: {
-          _eq: props.page,
+        url: {
+          _eq: props.path,
         },
       },
     })
@@ -46,17 +46,12 @@ if (page.value[0].background_image) {
 </script>
 <template>
   <div class="page-header">
-    <h2 v-if="word" class="page-header__title"><BlocksSo /> {{ word }}</h2>
-    <div
-      v-if="stats && filteredStats"
-      class="w-full flex flex-row items-center justify-center"
-    >
-      <BlocksStatisticsText
-        v-for="(stat, index) in filteredStats"
-        :key="index"
-        :number="stat.number"
-        :text="stat.text"
-      />
+    <h2 v-if="word" class="page-header__title">
+      <BlocksSo /> {{ word }}
+    </h2>
+    <div v-if="stats && filteredStats" class="w-full flex flex-row items-center justify-center">
+      <BlocksStatisticsText v-for="(stat, index) in filteredStats" :key="index" :number="stat.number"
+        :text="stat.text" />
     </div>
     <div v-if="caption" class="page-header__caption" v-html="caption"></div>
     <h5 v-if="word" class="page-header__closing">
@@ -73,22 +68,28 @@ if (page.value[0].background_image) {
   color: var(--white);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
   @apply bg-cover bg-center bg-no-repeat lg:bg-fixed flex flex-col items-center justify-center relative w-full p-6;
+
   @media (min-width: theme('screens.md')) {
     min-height: 600px;
   }
+
   &__title {
     font-size: 10vw;
     @apply uppercase;
+
     @media (min-width: theme('screens.sm')) {
       font-size: 8vw;
     }
+
     .so {
       @apply font-bold;
     }
   }
+
   &__caption {
     @apply text-left w-full max-w-4xl mt-4;
   }
+
   &__closing {
     @apply text-left w-full max-w-4xl mt-4 font-bold;
   }

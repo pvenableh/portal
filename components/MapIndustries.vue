@@ -55,8 +55,8 @@ function clearCategory() {
     }">
       <MapMarkerIndustries v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
         :options="{
-          lnglat: marker.location.coordinates,
-        }" :lnglat="marker.location.coordinates">
+      lnglat: marker.location.coordinates,
+    }" :lnglat="marker.location.coordinates">
         <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
           <h3>{{ marker.industry.name }}</h3>
           <h1 class="uppercase font-bold leading-4">
@@ -100,31 +100,31 @@ function clearCategory() {
       </MapboxDefaultMarker> -->
 
       <MapboxSource source-id="ST8" :source="{
-        type: 'geojson',
-        data: '/json/southerntier8.geojson',
-      }" />
+      type: 'geojson',
+      data: '/json/southerntier8.geojson',
+    }" />
       <MapboxLayer :layer="{
-        source: 'ST8',
-        id: 'geojson-layer',
-        type: 'line',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
-        paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
-      }" />
+      source: 'ST8',
+      id: 'geojson-layer',
+      type: 'line',
+      layout: {
+        'line-join': 'round',
+        'line-cap': 'round',
+      },
+      paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
+    }" />
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
       class="absolute left-[0px] top-[0px] pl-[10px] pt-[60px] h-full backdrop-blur-md map-stats__directory">
       <h3 v-for="(category, index) in categories" :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item" :class="{
-          'text-[var(--red)]':
-            selectedCategory === category.items[0].industry.name,
-        }" @click="selectCategory(category)">
-        <span class="font-bold p-2" style="background: var(--cyan2)">{{
-          category.items.length
-        }}</span>
+      'text-[var(--red)]':
+        selectedCategory === category.items[0].industry.name,
+    }" @click="selectCategory(category)">
+        <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{
+      category.items.length
+    }}</span>
         {{ category.items[0].industry.name }}
 
         <span class="h-4 w-4 rounded-full inline-block"

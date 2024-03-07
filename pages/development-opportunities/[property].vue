@@ -4,7 +4,7 @@ const route = useRoute()
 
 const { data: properties } = await useAsyncData('properties', () => {
   return $directus.request(
-    $readItems('investments', {
+    $readItems('development_opportunities', {
       filter: {
         url: {
           _eq: route.params.property,
@@ -25,7 +25,7 @@ const imageOne = ref('')
 if (property.value.images.length) {
   imageOne.value = property.value.images[0].directus_files_id
 }
-const partner = ref({ partner: '', email: '', phone: ''})
+const partner = ref({ partner: '', email: '', phone: '' })
 
 if (property.value.partners.length && property.value.partners[0].partners_id) {
 
@@ -74,8 +74,8 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
         <h3 class="investment__content-field border-t">
           Contact Email:
           <span v-if="partner.email"><a :href="'mailto:' + partner.email" target="_blank">{{
-            partner.email
-          }}</a></span><span v-else>N/A</span>
+        partner.email
+      }}</a></span><span v-else>N/A</span>
         </h3>
         <h3 class="investment__content-field border-t border-b">
           Contact Phone:
@@ -111,8 +111,8 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
         <h3 class="investment__content-field border-t md:border-l">
           Current Project Status:
           <span v-if="property.current_status">{{
-            property.current_status
-          }}</span><span v-else class="px-2 pb-6">N/A</span>
+        property.current_status
+      }}</span><span v-else class="px-2 pb-6">N/A</span>
         </h3>
         <h3 class="investment__content-field border-t md:border-l">
           Current Land Control Status:
@@ -133,7 +133,8 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
           <h3 v-else class="px-2 pb-6">N/A</h3>
         </div>
       </div>
-      <div class="investment__content-col flex w-full flex-col items-start justify-center border-t md:w-1/2 md:border-l">
+      <div
+        class="investment__content-col flex w-full flex-col items-start justify-center border-t md:w-1/2 md:border-l">
         <h3 class="investment__content-field">
           Economic / Social / Environmental Impact:
         </h3>

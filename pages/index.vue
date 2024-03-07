@@ -1,5 +1,6 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
+const route = useRoute()
 const { data: projects } = await useAsyncData('projects', () => {
   return $directus.request(
     $readItems('projects', {
@@ -18,9 +19,7 @@ const { data: projects } = await useAsyncData('projects', () => {
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center home">
     <div class="w-full text-white home__intro">
-      <div
-        class="w-full flex items-center flex-col md:flex-row justify-center home__intro-welcome"
-      >
+      <div class="w-full flex items-center flex-col md:flex-row justify-center home__intro-welcome">
         <h1>Welcome to</h1>
         <IconsPortalLogo />
       </div>
@@ -46,9 +45,7 @@ const { data: projects } = await useAsyncData('projects', () => {
         </div>
       </div>
     </div>
-    <div
-      class="w-full flex items-center justify-center flex-col home__directory"
-    >
+    <div class="w-full flex items-center justify-center flex-col home__directory">
       <h2 class="cyan-txt uppercase font-bold tracking-wide w-full">
         I Want To
       </h2>
@@ -104,68 +101,39 @@ const { data: projects } = await useAsyncData('projects', () => {
     </div>
     <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 home__callout-one">
       <div class="flex items-center justify-center">
-        <CardsCalloutCard
-          title="Events"
-          text="total of 100 events"
-          image="8578cbf0-1766-4a91-a4f7-099d379db6dd"
-        />
+        <CardsCalloutCard title="Events" text="total of 100 events" image="8578cbf0-1766-4a91-a4f7-099d379db6dd" />
       </div>
       <div class="flex items-center justify-center">
-        <CardsCalloutCard
-          title="Businesses"
-          text="total of 2100+ businesses"
-          image="405e87f3-65b9-476a-948a-a05c6abb75de"
-        />
+        <CardsCalloutCard title="Businesses" text="total of 2100+ businesses"
+          image="405e87f3-65b9-476a-948a-a05c6abb75de" />
       </div>
       <div class="flex items-center justify-center">
-        <CardsCalloutCard
-          title="Region"
-          text="See Assets"
-          image="902b2028-8e01-475a-8655-b6acf3dd8a2f"
-        />
+        <CardsCalloutCard title="Region" text="See Assets" image="902b2028-8e01-475a-8655-b6acf3dd8a2f" />
       </div>
     </div>
-    <div
-      class="w-full flex items-center justify-center flex-col my-20 home__map"
-    >
-      <BlocksPageHeadingOne
-        title="Be in the Center of Growth"
-        class="w-full mb-6"
-      />
+    <div class="w-full flex items-center justify-center flex-col my-20 home__map">
+      <BlocksPageHeadingOne title="Be in the Center of Growth" class="w-full mb-6" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> ACCESSIBLE - LOCATION IS EVERYTHING
       </h2>
       <IconsRegionalMap />
     </div>
 
-    <div
-      class="w-full flex items-center justify-center flex-col home__callout-two"
-    >
+    <div class="w-full flex items-center justify-center flex-col home__callout-two">
       <BlocksPageHeadingOne title="Discover New Places" class="w-full mb-6" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> <strong>AUTHENTIC</strong> / REGIONAL ASSETS
       </h2>
       <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="flex items-center justify-center">
-          <CardsCalloutCard
-            title="Nature"
-            text="782+ Parks / Campgrounds /Trails"
-            image="c2687378-a3d4-43aa-89a9-ae690d7d582a"
-          />
+          <CardsCalloutCard title="Nature" text="782+ Parks / Campgrounds /Trails"
+            image="c2687378-a3d4-43aa-89a9-ae690d7d582a" />
         </div>
         <div class="flex items-center justify-center">
-          <CardsCalloutCard
-            title="Fun"
-            text="8 HISTORIC CAROUSELS"
-            image="9f85e15e-f667-4720-bedd-ea61e047a04e"
-          />
+          <CardsCalloutCard title="Fun" text="8 HISTORIC CAROUSELS" image="9f85e15e-f667-4720-bedd-ea61e047a04e" />
         </div>
         <div class="flex items-center justify-center">
-          <CardsCalloutCard
-            title="Taste"
-            text=" 55+ Craft Beverages"
-            image="b6d225ea-251d-4b18-a529-098e687cb44b"
-          />
+          <CardsCalloutCard title="Taste" text=" 55+ Craft Beverages" image="b6d225ea-251d-4b18-a529-098e687cb44b" />
         </div>
       </div>
     </div>
@@ -175,9 +143,7 @@ const { data: projects } = await useAsyncData('projects', () => {
         <BlocksSo height="2px" /> <strong>RESOURCEFUL</strong> / BUSINESS TOOLS
         &amp; PARTNERS
       </h2>
-      <div
-        class="w-full bg-cover bg-center bg-no-repeat bg-blend-darken home__callout-four"
-      >
+      <div class="w-full bg-cover bg-center bg-no-repeat bg-blend-darken home__callout-four">
         <div class="text-white font-bold">
           <h3>GROW <span class="cyan-txt">YOUR BUSINESS</span></h3>
           <h3 class="uppercase">
@@ -195,30 +161,18 @@ const { data: projects } = await useAsyncData('projects', () => {
         </div>
       </div>
     </div>
-    <div
-      class="w-full flex items-center justify-center flex-col home__callout-three"
-    >
+    <div class="w-full flex items-center justify-center flex-col home__callout-three">
       <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="flex items-center justify-center">
-          <CardsCalloutCard
-            title="Begin"
-            text="6 START UP AGENCIES/HUBS"
-            image="6f40eee5-d591-4b0f-bb98-4875a6063606"
-          />
+          <CardsCalloutCard title="Begin" text="6 START UP AGENCIES/HUBS"
+            image="6f40eee5-d591-4b0f-bb98-4875a6063606" />
         </div>
         <div class="flex items-center justify-center">
-          <CardsCalloutCard
-            title="Invest"
-            text="12 PLANNING ORGANIZATIONS"
-            image="bb182323-6241-4340-bbd6-cccb8442f0bd"
-          />
+          <CardsCalloutCard title="Invest" text="12 PLANNING ORGANIZATIONS"
+            image="bb182323-6241-4340-bbd6-cccb8442f0bd" />
         </div>
         <div class="flex items-center justify-center">
-          <CardsCalloutCard
-            title="Grow"
-            text="8 CHAMBERs OF COMMERCE"
-            image="c05d245e-318b-4c7b-a206-aeebd453a6d4"
-          />
+          <CardsCalloutCard title="Grow" text="8 CHAMBERs OF COMMERCE" image="c05d245e-318b-4c7b-a206-aeebd453a6d4" />
         </div>
       </div>
     </div>
@@ -239,11 +193,7 @@ const { data: projects } = await useAsyncData('projects', () => {
         PROJECTS
       </h2>
       <div class="w-full px-6 flex items-center justify-center flex-col my-20">
-        <ProjectsProjectCard
-          v-for="project in projects"
-          :key="project.id"
-          :project="project"
-        />
+        <ProjectsProjectCard v-for="project in projects" :key="project.id" :project="project" />
       </div>
     </div>
     <!-- <div class="w-full flex items-center justify-center flex-col">
@@ -264,45 +214,59 @@ const { data: projects } = await useAsyncData('projects', () => {
     background-image: url('https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61');
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
     @apply lg:bg-fixed bg-center bg-cover bg-no-repeat flex flex-col items-center justify-center relative w-full px-6 py-20 mb-20;
+
     &-welcome {
       @apply uppercase text-white;
+
       h1 {
         font-size: 20px;
+
         @media (min-width: theme('screens.md')) {
           font-size: 10vw;
         }
+
         @media (min-width: theme('screens.xl')) {
           font-size: 120px;
         }
+
         @apply mb-6 md:mb-0 md:mr-10 tracking-wider md:tracking-wide;
       }
+
       #portal-logo {
         width: auto;
         height: 150px;
+
         @media (min-width: theme('screens.md')) {
           height: 90px;
         }
+
         .cls-2 {
           fill: var(--cyan2);
         }
+
         .cls-3 {
           fill: var(--white);
         }
       }
     }
+
     &-caption {
       width: 90%;
+
       @media (min-width: theme('screens.lg')) {
         width: 700px;
       }
+
       @media (min-width: theme('screens.xl')) {
         width: 820px;
       }
     }
+
     .new-york-state {
       .cls-2 {
         opacity: 0.4;
       }
+
       .cls-1 {
         stroke: var(--navy);
         fill: var(--cyan2);
@@ -310,6 +274,7 @@ const { data: projects } = await useAsyncData('projects', () => {
         transform-origin: center;
         z-index: 1;
         animation: backgroundFade 7s infinite;
+
         &:hover {
           fill: var(--red);
           transform: scale(1.03);
@@ -318,60 +283,78 @@ const { data: projects } = await useAsyncData('projects', () => {
           z-index: 10;
         }
       }
+
       #tompkins {
         animation-delay: 0s;
       }
+
       #tioga {
         animation-delay: 0.5s;
       }
+
       #cortland {
         animation-delay: 1s;
       }
+
       #broome {
         animation-delay: 1.5s;
       }
+
       #chenango {
         animation-delay: 2s;
       }
+
       #delaware {
         animation-delay: 2.5s;
       }
+
       #otsego {
         animation-delay: 3s;
       }
+
       #schoharie {
         animation-delay: 3.5s;
       }
     }
   }
+
   &__directory {
     @apply my-20;
+
     h2 {
       width: 100%;
       font-size: 54px;
       @apply text-left mb-8 leading-3;
+
       @media (min-width: theme('screens.md')) {
         width: 900px;
       }
+
       @media (min-width: theme('screens.xl')) {
         width: 1020px;
       }
     }
+
     &-item {
       width: 100%;
       @apply flex flex-col md:flex-row items-center justify-center text-left mb-4;
+
       @media (min-width: theme('screens.md')) {
         width: 900px;
       }
+
       @media (min-width: theme('screens.xl')) {
         width: 1020px;
       }
+
       h5 {
         @apply uppercase tracking-wide relative;
+
         @media (min-width: theme('screens.md')) {
           width: 350px;
         }
       }
+
       h5::after {
         @media (min-width: theme('screens.md')) {
           content: '';
@@ -383,43 +366,55 @@ const { data: projects } = await useAsyncData('projects', () => {
           background: var(--cyan2);
         }
       }
+
       p {
         font-size: 12px;
         @apply mt-2 md:mt-0 md:ml-6;
+
         @media (min-width: theme('screens.md')) {
           width: 550px;
         }
+
         @media (min-width: theme('screens.xl')) {
           width: 670px;
         }
       }
     }
   }
+
   &__callout-one,
   &__callout-two,
   &__callout-three {
     @apply my-20;
+
     @media (min-width: theme('screens.md')) {
       width: 900px;
     }
+
     @media (min-width: theme('screens.lg')) {
       width: 1200px;
     }
+
     @media (min-width: theme('screens.xl')) {
       width: 1400px;
     }
   }
+
   &__map {
     @apply my-20 px-12;
+
     @media (min-width: theme('screens.md')) {
       width: 900px;
     }
+
     @media (min-width: theme('screens.lg')) {
       width: 1200px;
     }
+
     @media (min-width: theme('screens.xl')) {
       width: 1400px;
     }
+
     svg {
       width: 100%;
       height: auto;
@@ -427,10 +422,12 @@ const { data: projects } = await useAsyncData('projects', () => {
       filter: drop-shadow(4px 4px 5px rgba(0, 0, 0, 0.15));
     }
   }
+
   &__callout-four {
     background-color: rgba(0, 0, 0, 0.65);
     background-image: url('https://manage.so-tier.com/assets/492d6037-41f9-48f6-a7e9-b64f00141744');
     @apply flex items-center justify-center py-32 my-6 bg-top bg-cover bg-no-repeat bg-blend-darken relative;
+
     div {
       @apply w-full;
       max-width: 1020px;
@@ -438,17 +435,20 @@ const { data: projects } = await useAsyncData('projects', () => {
     }
   }
 }
+
 @keyframes backgroundFade {
   0% {
     opacity: 0.75;
     transform: scale(1);
     fill: var(--cyan2);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.02);
     fill: var(--navy);
   }
+
   100% {
     opacity: 0.75;
     transform: scale(1);

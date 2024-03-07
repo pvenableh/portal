@@ -7,8 +7,8 @@
       <nuxt-link to="/discover-southern-tier" class="mr-10 header__nav-link">Discover</nuxt-link>
       <nuxt-link to="/industries" class="mr-10 header__nav-link">Industry</nuxt-link>
       <nuxt-link to="/partners" class="mr-10 header__nav-link">Partners</nuxt-link>
-      <nuxt-link to="/projects" class="mr-10 header__nav-link">Projects</nuxt-link>
-      <nuxt-link to="/investments" class="mr-10 header__nav-link">Investments</nuxt-link>
+      <nuxt-link to="/public-investments" class="mr-10 header__nav-link">Public Investments</nuxt-link>
+      <nuxt-link to="/development-opportunities" class="mr-10 header__nav-link">Development Opportunities</nuxt-link>
       <nuxt-link to="/events" class="mr-10 header__nav-link">Events</nuxt-link>
       <nuxt-link to="/news-stories" class="header__nav-link">News/Stories</nuxt-link>
       <!-- <div class="header-indicator">
@@ -70,8 +70,8 @@
       @apply uppercase tracking-wider cursor-pointer;
 
       @media (min-width: theme('screens.lg')) {
-        font-size: 12px;
-        letter-spacing: 0.25em;
+        font-size: 10px;
+        letter-spacing: 0.15em;
       }
 
       @media (min-width: theme('screens.xl')) {

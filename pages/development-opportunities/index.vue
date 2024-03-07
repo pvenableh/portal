@@ -1,5 +1,6 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
+const route = useRoute()
 const { data: page } = await useAsyncData('page', () => {
   return $directus.request(
     $readItems('pages', {
@@ -14,7 +15,7 @@ const { data: page } = await useAsyncData('page', () => {
 })
 const { data: properties } = await useAsyncData('properties', () => {
   return $directus.request(
-    $readItems('investments', {
+    $readItems('development_opportunities', {
       fields: [
         '*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner',
       ],
@@ -47,7 +48,7 @@ const realEstate = computed(() => {
 
 <template>
   <div class="investments relative mb-24 flex flex-col items-center justify-center">
-    <BlocksPageHeader page="investments"></BlocksPageHeader>
+    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
     <!-- <h1 class="my-20">Investment Opportunities</h1>
     <IconsNewYorkState /> -->
     <!-- <div
@@ -142,4 +143,5 @@ const realEstate = computed(() => {
       @apply tracking-wider;
     }
   }
-}</style>
+}
+</style>

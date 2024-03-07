@@ -1,5 +1,6 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
+const route = useRoute()
 const { data: page } = await useAsyncData('page', () => {
   return $directus.request(
     $readItems('pages', {
@@ -69,39 +70,17 @@ const categoryTotals = computed(() => {
 </script>
 
 <template>
-  <div
-    class="relative mb-24 flex flex-col items-center justify-center partners"
-  >
-    <BlocksPageHeader page="partners"></BlocksPageHeader>
+  <div class="relative mb-24 flex flex-col items-center justify-center partners">
+    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
 
-    <PartnersSlider
-      category="Economic Developer"
-      :partners="partners"
-      title="Investment / Development"
-      subtitle="Community & Economic Development Organizations"
-      label="Economic Development Agencies"
-    />
-    <PartnersSlider
-      category="Chamber"
-      :partners="partners"
-      title="Business Growth"
-      subtitle="Chambers of Commerce / Business Development Organizations"
-      label="Chambers of Commerce"
-    />
-    <PartnersSlider
-      category="Planner"
-      :partners="partners"
-      title="Statistics & Planning"
-      subtitle="County Planners"
-      label="Planners Organizations"
-    />
-    <PartnersSlider
-      category="Tourism"
-      :partners="partners"
-      title="Entertainment"
-      subtitle="Tourism Organizations"
-      label="Tourism Organizations"
-    />
+    <PartnersSlider category="Economic Developer" :partners="partners" title="Investment / Development"
+      subtitle="Community & Economic Development Organizations" label="Economic Development Agencies" />
+    <PartnersSlider category="Chamber" :partners="partners" title="Business Growth"
+      subtitle="Chambers of Commerce / Business Development Organizations" label="Chambers of Commerce" />
+    <PartnersSlider category="Planner" :partners="partners" title="Statistics & Planning" subtitle="County Planners"
+      label="Planners Organizations" />
+    <PartnersSlider category="Tourism" :partners="partners" title="Entertainment" subtitle="Tourism Organizations"
+      label="Tourism Organizations" />
   </div>
 </template>
 <style lang="postcss"></style>

@@ -1,6 +1,6 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
-
+const route = useRoute()
 const { data: events } = await useAsyncData('events', () => {
   return $directus.request(
     $readItems('events', {
@@ -47,7 +47,7 @@ function changePanel(newPanel, key) {
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center events">
     <!-- <EventsUpdateEvents :events="events" /> -->
-    <BlocksPageHeader page="events"></BlocksPageHeader>
+    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
     <!-- <h1 class="uppercase page__title">Events</h1>
         <h5 class="page__subtitle">Business / Economic Development / Arts + Cultural + Music / Athletic + Sports</h5>
         <p class="page__intro"><span class="font-bold py-1 px-2" style="background: var(--cyan2)">{{ events.length }}+</span> Regional Events from <span class="font-bold py-1 px-2" style="background: var(--cyan2)">4+</span> Partners</p> -->

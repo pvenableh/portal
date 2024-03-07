@@ -1,12 +1,13 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
+const route = useRoute()
 const { data: projects } = await useAsyncData('projects', () => {
   return $directus.request(
     $readItems('projects', {
       fields: ['*,counties.counties_id.county'],
       filter: {
         status: {
-          _eq: 'published',
+          _neq: 'archived',
         },
       },
     })
@@ -73,7 +74,7 @@ const colors = ref([
 </script>
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center projects">
-    <BlocksPageHeader page="projects"></BlocksPageHeader>
+    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
     <!-- <div
       class="w-full flex items-center justify-center flex-col projects__totals"
     >

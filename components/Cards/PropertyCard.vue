@@ -7,7 +7,7 @@ const props = defineProps({
 })
 let link
 if (props.property.url) {
-  link = '/investments/' + props.property.url
+  link = '/development-opportunities/' + props.property.url
 } else {
   link = '/investments'
 }
@@ -26,11 +26,12 @@ function truncate(data, num) {
 </script>
 <template>
   <nuxt-link :to="link" class="flex items-center justify-center flex-col md:flex-row property-card">
-    <div class="flex items-center justify-center flex-col bg-center bg-no-repeat bg-cover bg-center property-card__header"
+    <div
+      class="flex items-center justify-center flex-col bg-center bg-no-repeat bg-cover bg-center property-card__header"
       :style="'background-image:url(https://manage.so-tier.com/assets/' +
-        imageOne +
-        '?key=small)'
-        ">
+    imageOne +
+    '?key=small)'
+    ">
       <h1 v-if="property.title">{{ property.title }}</h1>
       <h5 v-if="property.type">{{ property.type }}</h5>
       <h3 v-if="property.size">Project Size</h3>
@@ -42,7 +43,7 @@ function truncate(data, num) {
       <h3 v-if="property.partners.length">Partners</h3>
       <h4 v-if="property.partners.length">
         <span v-for="(partner, index) in property.partners" :key="index" class="block uppercase">{{
-          partner.partners_id.partner }}</span>
+    partner.partners_id.partner }}</span>
       </h4>
       <h3 class="hidden">Sponsor</h3>
     </div>
