@@ -29,7 +29,7 @@
   bottom: 0px;
   left: 0px;
   width: 100%;
-  height: 45px;
+  height: 56px;
   background: var(--white);
   /* border-top: solid 1px rgba(55, 55, 55, 0.25); */
   padding-right: 20%;

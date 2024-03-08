@@ -3,7 +3,8 @@
     ref="navDrawerRef">
     <div class="nav-drawer__menu-box p-4 overflow-y-auto relative">
 
-      <UIcon name="i-heroicons-x-mark" class="cursor-pointer h-8 heroicon-sw-1.2 close-btn" />
+      <UIcon name="i-heroicons-x-mark"
+        class="cursor-pointer h-6 w-6 -ml-[5px] -mt-[10px] mb-[10px] heroicon-sw-1.2 close-btn" />
       <ul tabindex="0" class="nav-drawer__menu">
         <li><nuxt-link to="/" class="mr-4">Home</nuxt-link></li>
         <li>

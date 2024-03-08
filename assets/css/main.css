@@ -3,6 +3,10 @@
 @import './variables.css';
 @import './classes.css';
 @import './layout/page.css';
+body {
+  padding-bottom: 20px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
 a {
   transition: all 0.3s var(--curve);
 }
