@@ -30,12 +30,13 @@
   left: 0px;
   width: 100%;
   height: 56px;
-  background: var(--white);
-  /* border-top: solid 1px rgba(55, 55, 55, 0.25); */
+  background: rgba(255, 255, 255, 0.75);
+  border-top: solid 1px rgba(145, 145, 145, 0.05);
   padding-right: 20%;
   overflow: hidden;
-  box-shadow: -1px 2px 6px rgba(0, 0, 0, 0.15);
+  box-shadow: -1px 2px 12px rgba(0, 0, 0, 0.05);
   z-index: 20;
+  backdrop-filter: blur(10px);
 
   @media (min-width: theme('screens.lg')) {
     display: none;
@@ -43,7 +44,10 @@
 
   a {
     width: 25%;
-    height: 50px;
+    height: 30px;
+    color: var(--navy);
+    border-right: thin solid rgba(145, 145, 145, 0.25);
+
     @apply relative flex flex-col items-center justify-center;
 
     svg {
@@ -66,9 +70,11 @@
   }
 
   a.router-link-exact-active {
+    color: var(--cyan2);
+
     svg {
       path {
-        fill: var(--purple) !important;
+        fill: var(--cyan2) !important;
       }
     }
   }

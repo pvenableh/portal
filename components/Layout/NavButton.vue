@@ -34,7 +34,7 @@ function sideMenuToggle() {
     width: 45px;
     height: 30px;
     position: relative;
-    margin: 4px auto 6px;
+    margin: 8px auto 10px;
     transform: rotate(0deg);
     cursor: pointer;
 
@@ -48,7 +48,7 @@ function sideMenuToggle() {
       position: absolute;
       height: 1px;
       width: 90%;
-      background: var(--purple);
+      background: var(--navy);
       border-radius: 1px;
       opacity: 1;
       left: 0;
