@@ -38,7 +38,7 @@ const locations = computed(() => {
   <div class="relative mb-24 flex flex-col items-center justify-center industries">
     <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
     <div class="w-full flex items-center justify-center flex-col mt-8 xl:mt-20">
-      <BlocksPageHeadingOne :title="industries.length + ' Major Industries'" class="" />
+      <BlocksPageHeadingOne :title="(industries.length + 1) + ' Major Industries'" class="" />
       <div class="w-full flex items-center justify-center flex-col mt-6">
         <div class="w-full flex items-center justify-center flex-row flex-wrap px-8">
           <div v-for="item in industries" :key="item.id"

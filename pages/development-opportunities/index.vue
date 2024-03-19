@@ -103,7 +103,7 @@ const realEstate = computed(() => {
     content: '';
     width: 70%;
     height: 2px;
-    background: var(--cyan);
+    background: var(--cyan2);
     bottom: -10px;
     left: 15%;
     @apply absolute;

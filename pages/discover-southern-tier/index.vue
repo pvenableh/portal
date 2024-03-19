@@ -93,15 +93,21 @@ const colors = ref([
     category: 'Workforce / Education Development',
   },
 ])
+
+const center = ref({ lat: 51.093048, lng: 6.842120 });
+const markers = ref([
+  {
+    position: {
+      lat: 51.093048, lng: 6.842120
+    },
+  }
+
+])
 </script>
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center assets">
     <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
-    <div class="w-full">
-      <client-only>
-        <MapAssets :items="locations" :colors="colors" collection="Assets" />
-      </client-only>
-    </div>
+
     <div class="w-full flex flex-col assets__stats">
       <h2 class="w-full cyan-txt uppercase tracking-wider font-bold">
         So-tier has

@@ -43,7 +43,7 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
         ">
       <div class="investment__intro-caption flex w-full flex-col items-start justify-end md:w-1/2">
         <h1>{{ property.title }}</h1>
-        <h3>{{ property.location }}, NY / {{ property.type }} Opportunity</h3>
+        <h3>{{ property.city }}, NY / {{ property.type }} Opportunity</h3>
       </div>
     </div>
     <h2 class="investment__opportunity my-12 w-full px-2 text-center font-bold uppercase">
@@ -89,8 +89,8 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
     </div>
     <div class="investment__callout flex w-full flex-col items-start justify-center pt-12 pb-4">
       <h4 class="py-6 font-bold uppercase">
-        <span class="green-txt">Why </span>{{ property.title }}
-        <span class="green-txt">is a</span> Great Opportunity.
+        <span class="cyan-txt">Why </span>{{ property.title }}
+        <span class="cyan-txt">is a</span> Great Opportunity.
       </h4>
       <div v-html="property.description"></div>
     </div>
@@ -191,7 +191,7 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
     content: '';
     width: 70%;
     height: 3px;
-    background: var(--green);
+    background: var(--cyan2);
     bottom: -10px;
     left: 15%;
     @apply absolute;
@@ -209,12 +209,13 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
     @apply w-full;
 
     &-field {
-      color: var(--green);
+      color: rgba(0, 0, 0, 0.25);
       /* border-color: rgba(0, 0, 0, 0.25); */
-      @apply w-full px-2 py-6 uppercase;
+      @apply w-full px-2 py-6 uppercase font-bold;
 
       span {
         color: var(--black);
+        @apply font-bold;
       }
     }
 
@@ -240,7 +241,7 @@ if (property.value.partners.length && property.value.partners[0].partners_id) {
     }
 
     h5 {
-      color: var(--green);
+      color: var(--lightGrey);
     }
   }
 }

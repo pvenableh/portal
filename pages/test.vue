@@ -1,128 +1,52 @@
 <template>
-    <!-- <div>
-        <button @click="showAlert">click me!</button>
-      </div> -->
-    <div>
-        <div class="w-full inline-block relative" style="height: 800px;">
-      <MapboxMap
-        map-id="map2"
-     
-        style="top: 0px;height: 800px;"
-        :options="{
-          style: 'mapbox://styles/mapbox/streets-v12', // style URL
-          center: [-75.6048192, 42.231065], // starting position [lng, lat]
-          zoom: 9, // starting zoom
-        }"
-        @load="showAlert"
-      >
-        <MapboxLayer
-          v-if="enabled"
-          :layer="{
-            source: 'geojson',
-            id: 'geojson-layer',
-            type: 'fill',
-          }"
-          @click="showAlert"
-        />
-        <MapboxSource
-          v-if="enabled"
-          source-id="geojson"
-          :source="source"
-        />
-        <MapboxDefaultMarker
-          marker-id="marker1"
-          :options="{}"
-          :lnglat="lnglat"
-        >
-          <MapboxDefaultPopup
-            popup-id="popup1"
-            :lnglat="[0, 0]"
+  <div class="w-full h-screen">
+    <client-only>
+      <google-map api-key="AIzaSyB1D-WWH7iRloGgME3afABm9s5EYGSSquQ" ref="mapRef" :center="center" :zoom="5"
+        map-type-id="satellite" style="width: 100%; height: 500px">
+        <!-- <marker-cluster>
+          <custom-marker
+            v-for="marker in asyncMarkers"
+            :key="marker.id"
             :options="{
-              closeOnClick: false,
+              position: {
+                lat: marker.latitude,
+                lng: marker.longitude,
+              },
+              anchorPoint: 'BOTTOM_CENTER',
             }"
           >
-            <div>
-              <button @click="showAlert">
-                click me!
-              </button>
-            </div>
-            <h1 class="test">
-              Hello World!
-            </h1>
-          </MapboxDefaultPopup>
-        </MapboxDefaultMarker>
-        <TestMarker
-          marker-id="marker2"
-          :options="{}"
-        />
-        <TestControl />
-        <MapboxGeolocateControl position="top-left" />
-      </MapboxMap>
-      </div>
-      <div class="w-full text-center">
-      <NuxtLink to="/test">
-        TEST
-      </NuxtLink>
-      <a @click="enabled = !enabled">Toggle Data</a>
-      <a @click="changeData">Change Data</a>
-      <a @click="changeLngLat">Move Marker</a>
-    </div>
-    </div>
-  </template>
-    
-    <script setup>
-    import { ref } from '#imports';
-    function showAlert() {
-      alert('Wow');
-    }
-    
-    const source = ref({
-      type: 'geojson',
-      data: '/test.geojson',
-    });
-    
-    const enabled = ref(true);
-    const height = ref(800);
-    function changeData() {
-      source.value = {
-        type: 'geojson',
-        data: {
-          type: 'Feature',
-          geometry: {
-            type: 'Polygon',
-            // These coordinates outline Maine.
-            coordinates: [
-              [
-                [-67.13734, 45.13745],
-                [-66.96466, 44.8097],
-                [-68.03252, 44.3252],
-                [-69.06, 43.98],
-                [-70.11617, 43.68405],
-                [-70.64573, 43.09008],
-                [-70.75102, 43.08003],
-                [-70.79761, 43.21973],
-                [-70.98176, 43.36789],
-                [-70.94416, 43.46633],
-                [-71.08482, 45.30524],
-                [-70.66002, 45.46022],
-                [-70.30495, 45.91479],
-                [-70.00014, 46.69317],
-                [-69.23708, 47.44777],
-                [-68.90478, 47.18479],
-                [-68.2343, 47.35462],
-                [-67.79035, 47.06624],
-                [-67.79141, 45.70258],
-                [-67.13734, 45.13745],
-              ],
-            ],
-          },
-        },
-      };
-    }
-    
-    const lnglat = ref([90, 0]);
-    function changeLngLat() {
-      lnglat.value = [lnglat.value[0] + 1, lnglat.value[1] + 1];
-    }
-    </script>
-    
+            <img
+              src="https://vuejs.org/images/logo.png"
+              width="50"
+              height="50"
+            />
+          </custom-marker>
+        </marker-cluster> -->
+      </google-map>
+    </client-only>
+  </div>
+</template>
+
+<script setup>
+// import {
+//   CustomMarker,
+//   GoogleMap,
+//   Marker,
+//   MarkerCluster,
+// } from 'vue3-google-map';
+import { GoogleMap, Marker } from 'vue3-google-map'
+const center = ref({
+  lat: 42.3673604, lng: -74.044502 - 76.3667233
+});
+
+const mapRef = ref();
+
+// const errors = ref();
+// const asyncMarkers = ref([]);
+</script>
+
+<style>
+body {
+  margin: 0;
+}
+</style>

@@ -41,12 +41,14 @@
     "@sendgrid/mail": "^7.7.0",
     "@vee-validate/rules": "^4.12.5",
     "gsap": "^3.12.5",
+    "install": "^0.13.0",
     "nuxt-og-image": "3.0.0-rc.38",
     "nuxt-swiper": "^1.2.2",
     "qrcode.vue": "^3.4.1",
     "v-calendar": "^3.1.2",
     "vee-validate": "^4.12.5",
-    "vue-social-sharing": "4.0.0-alpha4"
+    "vue-social-sharing": "4.0.0-alpha4",
+    "vue3-google-map": "^0.19.0"
   },
   "overrides": {
     "vue": "latest"

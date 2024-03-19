@@ -83,8 +83,9 @@ const categoryTotals = computed(() => {
       label="Tourism Organizations" />
     <PartnersSlider category="Workforce" :partners="partners" title="Workforce Development"
       subtitle="Workforce Development Organizations" label="Workforce Development Organizations" />
-    <PartnersSlider category="Municipality" :partners="partners" title="Municipalities" subtitle="Municipalities"
-      label="Municipalities" />
+    <PartnersSlider category="Start Up Assistance" :partners="partners" title="Get Started"
+      subtitle="Incubators / Start Up Assistance / CCE / Young Professional Organizations"
+      label="Entrepreneurial Organizations" />
 
     <!-- <PartnersSlider category="Regional" :partners="partners" title="Entertainment" subtitle="Organizations"
       label="Organizations" /> -->

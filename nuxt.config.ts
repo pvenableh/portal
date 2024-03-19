@@ -46,6 +46,7 @@ export default defineNuxtConfig({
     viewer: true,
   },
   publicRuntimeConfig: {
+    googleMapsApiKey: 'AIzaSyB1D-WWH7iRloGgME3afABm9s5EYGSSquQ',
     directusUrl: process.env.DIRECTUS_URL,
     assetsUrl: process.env.ASSETS_URL,
     public: {
@@ -69,6 +70,7 @@ export default defineNuxtConfig({
       '@vueuse/core',
       '@sendgrid/mail',
       '@vee-validate/rules',
+      'vue3-google-maps',
     ],
   },
   vite: {

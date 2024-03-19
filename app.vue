@@ -156,10 +156,8 @@ useHead({
 <template>
   <div>
     <NuxtLayout>
-      <NuxtLoadingIndicator
-        color="repeating-linear-gradient(to right,#00ffff
-    0%, #e8fc00 100%)"
-      />
+      <NuxtLoadingIndicator color="repeating-linear-gradient(to right,#00ffff
+    0%, #e8fc00 100%)" />
       <NuxtPage />
     </NuxtLayout>
   </div>

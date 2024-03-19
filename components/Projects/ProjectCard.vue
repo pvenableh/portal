@@ -35,7 +35,7 @@ if (props.project.image) {
         project.businesses_served ||
         project.jobs_created
         ">
-        Impact:
+        Impact
       </h4>
       <h5 v-if="project.workforce_served">
         Workforce Served:
@@ -53,11 +53,12 @@ if (props.project.image) {
 </template>
 <style scoped>
 .project-card {
-  max-width: 1024px;
+  max-width: 375px;
   @apply flex flex-col md:flex-row w-full shadow-lg justify-between mb-12 rounded overflow-hidden;
 
   @media (min-width: theme('screens.md')) {
     height: 250px;
+    max-width: 1024px;
   }
 
   h3 {
@@ -78,10 +79,11 @@ if (props.project.image) {
     background-image: v-bind(image);
     color: var(--white);
     width: 100%;
+    height: 250px;
     @apply bg-cover bg-no-repeat bg-center uppercase flex items-center justify-center flex-col text-center p-6;
 
     @media (min-width: theme('screens.md')) {
-      width: 250px;
+      width: 295px;
     }
 
     h2 {

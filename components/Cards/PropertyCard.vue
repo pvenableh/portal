@@ -42,13 +42,14 @@ function truncate(data, num) {
       <h4 v-if="property.address">{{ property.address }} {{ property.city }}, {{ property.state }}</h4>
       <h3 v-if="property.partners.length">Partners</h3>
       <h4 v-if="property.partners.length">
+
         <span v-for="(partner, index) in property.partners" :key="index" class="block uppercase">{{
     partner.partners_id.partner }}</span>
       </h4>
       <h3 class="hidden">Sponsor</h3>
     </div>
     <div class="flex items-center justify-center flex-col property-card__footer">
-      <div v-if="property.description" v-html="truncate(property.description, 220)"></div>
+      <div v-if="property.description" v-html="truncate(property.description, 220) "></div>
       <p class="more-btn">
         Learn More
         <UIcon name="i-heroicons-arrow-right inline-block heroicon-sw-1" />
@@ -99,9 +100,13 @@ function truncate(data, num) {
       }
     }
 
+    h1::after {
+      background: var(--white);
+    }
+
     h5 {
       font-size: 12px;
-      color: var(--cyan);
+      color: var(--cyan2);
       @apply tracking-wider font-bold uppercase mb-4;
     }
 
@@ -112,7 +117,7 @@ function truncate(data, num) {
 
     h4 {
       font-size: 12px;
-      color: var(--cyan);
+      color: var(--cyan2);
       @apply tracking-wider font-bold uppercase mb-4;
     }
   }
@@ -133,13 +138,13 @@ function truncate(data, num) {
 
     h3 {
       font-size: 12px;
-      color: var(--cyan);
+      color: var(--lightGrey);
       @apply tracking-wider font-bold uppercase mt-4;
     }
 
     h4 {
       font-size: 12px;
-      color: var(--grey);
+      /* color: var(--grey); */
       @apply tracking-wider font-bold uppercase mb-4;
     }
   }
@@ -161,7 +166,7 @@ function truncate(data, num) {
     @apply p-6;
 
     .more-btn {
-      color: var(--cyan);
+      /* color: var(--cyan2); */
       @apply uppercase font-bold tracking-wide mt-8;
 
       .heroicon-sw-1 {
