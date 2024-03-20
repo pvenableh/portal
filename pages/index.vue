@@ -45,8 +45,8 @@ const { data: projects } = await useAsyncData('projects', () => {
         </div>
       </div>
     </div>
-    <div class="w-full flex items-center justify-center flex-col home__directory">
-      <h2 class="cyan-txt uppercase font-bold tracking-wide w-full">
+    <div class="w-full flex items-center justify-center flex-col px-6 home__directory">
+      <h2 class="cyan-txt uppercase font-bold tracking-wide w-full text-center lg:text-left">
         I Want To
       </h2>
       <nuxt-link to="/discover-southern-tier" class="home__directory-item">
@@ -119,7 +119,7 @@ const { data: projects } = await useAsyncData('projects', () => {
       </div>
     </div>
     <div class="w-full flex items-center justify-center flex-col my-20 home__map">
-      <BlocksPageHeadingOne title="Be in the Center of Growth" class="w-full mb-6" />
+      <BlocksPageHeadingOne title="Be in the Center of Growth" class="text-center w-full lg:mb-6" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> ACCESSIBLE - LOCATION IS EVERYTHING
       </h2>
@@ -127,7 +127,7 @@ const { data: projects } = await useAsyncData('projects', () => {
     </div>
 
     <div class="w-full flex items-center justify-center flex-col home__callout-two">
-      <BlocksPageHeadingOne title="Discover New Places" class="w-full mb-6" />
+      <BlocksPageHeadingOne title="Discover New Places" class="w-full lg:mb-6" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> <strong>AUTHENTIC</strong> / REGIONAL ASSETS
       </h2>
@@ -326,12 +326,12 @@ const { data: projects } = await useAsyncData('projects', () => {
   }
 
   &__directory {
-    @apply my-20;
+    @apply my-8 lg:my-20;
 
     h2 {
       width: 100%;
       font-size: 54px;
-      @apply text-left mb-8 leading-3;
+      @apply mb-8 leading-3;
 
       @media (min-width: theme('screens.md')) {
         width: 900px;
@@ -392,7 +392,7 @@ const { data: projects } = await useAsyncData('projects', () => {
   &__callout-one,
   &__callout-two,
   &__callout-three {
-    @apply my-20;
+    @apply my-8 lg:my-20;
 
     @media (min-width: theme('screens.md')) {
       width: 900px;
@@ -426,7 +426,7 @@ const { data: projects } = await useAsyncData('projects', () => {
       width: 100%;
       height: auto;
       max-width: 1000px;
-      filter: drop-shadow(4px 4px 5px rgba(0, 0, 0, 0.15));
+      filter: drop-shadow(4px 4px 5px rgba(0, 0, 0, 0.05));
     }
   }
 
@@ -436,9 +436,13 @@ const { data: projects } = await useAsyncData('projects', () => {
     @apply flex items-center justify-center py-32 my-6 bg-top bg-cover bg-no-repeat bg-blend-darken relative;
 
     div {
-      @apply w-full;
+      @apply w-full px-6;
       max-width: 1020px;
-      font-size: 32px;
+      font-size: 22px;
+
+      @media (min-width: theme('screens.lg')) {
+        font-size: 32px;
+      }
     }
   }
 }
