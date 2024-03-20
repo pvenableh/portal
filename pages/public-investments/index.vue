@@ -90,7 +90,7 @@ const colors = ref([
       </h2> 
     </div> -->
     <div class="w-full flex items-center justify-center flex-col my-12">
-      <BlocksPageHeadingOne title="Completed Projects" class="" />
+      <BlocksPageHeadingOne title="Public Projects" class="" />
       <client-only>
         <Map :items="locations" :colors="colors" collection="Projects" />
       </client-only>
