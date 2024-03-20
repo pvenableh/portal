@@ -90,9 +90,9 @@ const amountAwardedCategory = computed(() => {
       zoom: 8, // starting zoom
     }">
       <MapMarker v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker" :options="{
-        color: '#ff0000',
-        lnglat: marker.location.coordinates,
-      }" :lnglat="marker.location.coordinates">
+      color: '#ff0000',
+      lnglat: marker.location.coordinates,
+    }" :lnglat="marker.location.coordinates">
         <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
           <h1 class="uppercase font-bold leading-4">
             <span class="font-body opacity-50">Project:</span>
@@ -137,30 +137,30 @@ const amountAwardedCategory = computed(() => {
       </MapboxDefaultMarker> -->
 
       <MapboxSource source-id="ST82" :source="{
-        type: 'geojson',
-        data: '/json/southerntier8.geojson',
-      }" />
+      type: 'geojson',
+      data: '/json/southerntier8.geojson',
+    }" />
       <MapboxLayer :layer="{
-        source: 'ST82',
-        id: 'geojson-layer-2',
-        type: 'line',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
-        paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
-      }" />
+      source: 'ST82',
+      id: 'geojson-layer-2',
+      type: 'line',
+      layout: {
+        'line-join': 'round',
+        'line-cap': 'round',
+      },
+      paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
+    }" />
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
-      class="absolute left-[0px] top-[0px] pl-[10px] pt-[60px] h-full backdrop-blur-md map-stats__directory">
+      class="lg:absolute lg:left-[0px] lg:top-[0px] pl-[10px] lg:pt-[60px] h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col hidden lg:flex map-stats__directory">
       <h3 v-for="(category, index) in categories" :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item" :class="{
-          'text-[var(--red)]': selectedCategory === category.items[0].category,
-        }" @click="selectCategory(category)">
+      'text-[var(--red)]': selectedCategory === category.items[0].category,
+    }" @click="selectCategory(category)">
         <span class="font-bold p-2" style="background: var(--cyan2)">{{
-          category.items.length
-        }}</span>
+      category.items.length
+    }}</span>
         {{ category.items[0].category }}
 
         <span class="h-4 w-4 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
