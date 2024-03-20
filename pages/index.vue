@@ -108,14 +108,16 @@ const { data: projects } = await useAsyncData('projects', () => {
     </div>
     <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 home__callout-one">
       <div class="flex items-center justify-center">
-        <CardsCalloutCard title="Events" text="total of 100 events" image="8578cbf0-1766-4a91-a4f7-099d379db6dd" />
+        <CardsCalloutCard title="Events" text="total of 100 events" image="8578cbf0-1766-4a91-a4f7-099d379db6dd"
+          :link="{ url: '/events', text: 'View All Events' }" />
       </div>
       <div class="flex items-center justify-center">
         <CardsCalloutCard title="Businesses" text="total of 2100+ businesses"
-          image="405e87f3-65b9-476a-948a-a05c6abb75de" />
+          image="405e87f3-65b9-476a-948a-a05c6abb75de" :link="{ url: '/industries', text: 'View All Businesses' }" />
       </div>
       <div class="flex items-center justify-center">
-        <CardsCalloutCard title="Region" text="See Assets" image="902b2028-8e01-475a-8655-b6acf3dd8a2f" />
+        <CardsCalloutCard title="Region" text="See Assets" image="902b2028-8e01-475a-8655-b6acf3dd8a2f"
+          :link="{ url: '/discover-southern-tier', text: 'View All Assets' }" />
       </div>
     </div>
     <div class="w-full flex items-center justify-center flex-col my-20 home__map">
