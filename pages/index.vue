@@ -49,55 +49,62 @@ const { data: projects } = await useAsyncData('projects', () => {
       <h2 class="cyan-txt uppercase font-bold tracking-wide w-full">
         I Want To
       </h2>
-      <div class="home__directory-item">
+      <nuxt-link to="/discover-southern-tier" class="home__directory-item">
         <h5><span class="font-bold">DISCOVER</span> NEW PLACES</h5>
         <p>
           Travel through the region with our live map and discover all the
-          region has offer for fun, action, education, and more.
+          region has to offer for fun, action, education, and more.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
-      <div class="home__directory-item">
+      </nuxt-link>
+      <nuxt-link to="/industries" class="home__directory-item">
         <h5><span class="font-bold">FIND</span> BUSINESSES</h5>
         <p>
           View our industry cluster live map and find the businesses that you
           are looking for.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
-      <div class="home__directory-item">
+      </nuxt-link>
+      <nuxt-link to="/partners" class="home__directory-item">
         <h5><span class="font-bold">GROW</span> MY BUSINESS</h5>
         <p>
           Get to know all the tools, partners, and resources to help your
           business and project grow in the Southern Tier.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
-      <div class="home__directory-item">
+      </nuxt-link>
+      <nuxt-link to="/public-investments" class="home__directory-item">
         <h5><span class="font-bold">SEE</span> GROWTH</h5>
         <p>
           View the completed projects in the Southern Tier that are contributing
           to the growth and success of our region.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
-      <div class="home__directory-item">
+      </nuxt-link>
+      <nuxt-link to="/development-opportunities" class="home__directory-item">
         <h5><span class="font-bold">INVESTMENT</span> OPPORTUNITIES</h5>
         <p>
           Find the right properties that are available now to relocate/expand
           your business in the region.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
-      <div class="home__directory-item">
+      </nuxt-link>
+      <nuxt-link to="/events" class="home__directory-item">
         <h5><span class="font-bold">NETWORK</span> AND HAVE FUN</h5>
         <p>
           Find business events to help you network and fun events to enjoy and
           relax throughout the region.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
-      <div class="home__directory-item">
+      </nuxt-link>
+      <nuxt-link to="/news-stories" class="home__directory-item">
         <h5><span class="font-bold">BE</span> INSPIRED</h5>
         <p>
           Read about the success stories, industry and project news that are
           shaping the Southern Tier.
+          <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
         </p>
-      </div>
+      </nuxt-link>
     </div>
     <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 home__callout-one">
       <div class="flex items-center justify-center">
