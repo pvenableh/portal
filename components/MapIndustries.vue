@@ -47,7 +47,7 @@ function clearCategory() {
 }
 </script>
 <template>
-  <div class="relative overflow-hidden map-stats">
+  <div class="relative overflow-hidden map-stats ">
     <MapboxMap map-id="map-stats__map" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL ,
       center: [-76.3667233, 42.3673604], // starting position
@@ -116,9 +116,10 @@ function clearCategory() {
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
-      class="absolute left-[0px] top-[0px] pl-[10px] pt-[60px] h-full backdrop-blur-md map-stats__directory">
+      class="lg:absolute lg:left-[0px] lg:top-[0px] pl-[10px] lg:pt-[60px] h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col hidden lg:flex map-stats__directory">
       <h3 v-for="(category, index) in categories" :key="index"
-        class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item" :class="{
+        class="uppercase tracking-wide font-bold cursor-pointer mb-6 text-[10px] lg:text-[16px] map-stats__directory-item"
+        :class="{
       'text-[var(--red)]':
         selectedCategory === category.items[0].industry.name,
     }" @click="selectCategory(category)">
