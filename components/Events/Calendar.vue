@@ -61,8 +61,9 @@ function dayClicked(day) {
     console.log(day)
   }
   console.log("Peter")
-  console.log(date)
-  selectedDay.value = date
+  console.log(date.attributes)
+  selectedDay.value = date.attributes
+
 }
 const currentDate = new Date();
 const startDate = computed(() => ({
@@ -74,7 +75,7 @@ const date = ref(currentDate);
 <template>
   <client-only>
     <VCalendar :model-value="date" :attributes="attrs" class="flex flex-col items-center justify-center"
-      :events="events" is-expanded :from-page="startDate" @update:model-value="date = $event" @click="dayClicked" />
+      :events="events" is-expanded :from-page="startDate" @update:model-value="date = $event" @dayclick="dayClicked" />
   </client-only>
 </template>
 <style lang="postcss">
