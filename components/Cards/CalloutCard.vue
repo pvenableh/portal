@@ -69,7 +69,11 @@ if (props.image) {
   }
 
   a {
-    transform: translateY(100px);
+
+    @media (min-width: theme('screens.lg')) {
+      transform: translateY(100px);
+    }
+
     @apply uppercase text-xs tracking-wide font-bold absolute bottom-[20px];
   }
 }
@@ -81,11 +85,16 @@ if (props.image) {
   }
 
   .callout-card__title {
-    transform: translateY(-15px);
+    @media (min-width: theme('screens.lg')) {
+      transform: translateY(-15px);
+    }
+
   }
 
   .callout-card__text {
-    transform: translateY(-20px);
+    @media (min-width: theme('screens.lg')) {
+      transform: translateY(-20px);
+    }
 
   }
 

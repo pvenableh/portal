@@ -184,6 +184,10 @@ const { data: projects } = await useAsyncData('projects', () => {
           <CardsCalloutCard title="Grow" text="8 CHAMBERs OF COMMERCE" image="c05d245e-318b-4c7b-a206-aeebd453a6d4" />
         </div>
       </div>
+      <nuxt-link to="/partners" class="uppercase text-xs tracking-wide font-bold">
+        View All Partners
+        <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
+      </nuxt-link>
     </div>
     <!-- <div class="w-full flex items-center justify-center flex-col">
       <BlocksPageHeadingOne
@@ -201,9 +205,13 @@ const { data: projects } = await useAsyncData('projects', () => {
         <BlocksSo height="2px" /> <strong> IMPACTFUL</strong> / COMPLETED
         PROJECTS
       </h2>
-      <div class="w-full px-6 flex items-center justify-center flex-col my-20">
+      <div class="w-full px-6 flex items-center justify-center flex-col my-6">
         <ProjectsProjectCard v-for="project in projects" :key="project.id" :project="project" />
       </div>
+      <nuxt-link to="/public-investments" class="uppercase text-xs tracking-wide font-bold">
+        View Public Investments
+        <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
+      </nuxt-link>
     </div>
     <!-- <div class="w-full flex items-center justify-center flex-col">
       <BlocksPageHeadingOne title="Be Inspired" class="w-full mb-6" />
@@ -434,7 +442,8 @@ const { data: projects } = await useAsyncData('projects', () => {
 
   &__callout-four {
     background-color: rgba(0, 0, 0, 0.65);
-    background-image: url('https://manage.so-tier.com/assets/492d6037-41f9-48f6-a7e9-b64f00141744');
+    background-image: url('https://manage.so-tier.com/assets/492d6037-41f9-48f6-a7e9-b64f00141744?key=medium');
+    backdrop-filter: blur(15px);
     @apply flex items-center justify-center py-32 my-6 bg-top bg-cover bg-no-repeat bg-blend-darken relative;
 
     div {
