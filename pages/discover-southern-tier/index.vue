@@ -71,6 +71,7 @@ const locations = computed(() => {
     (item) => item.location && item.location.coordinates
   )
 })
+console.log(locations.value)
 const colors = ref([
   {
     color: '#7a524b',
@@ -86,28 +87,63 @@ const colors = ref([
   },
   {
     color: '#49a57e',
-    category: 'Shared Services / Planning',
+    category: 'Golf',
   },
   {
     color: '#ba5543;',
-    category: 'Workforce / Education Development',
+    category: 'Carousel',
+  },
+  {
+    color: '#ba5543;',
+    category: 'Museum / Library / Cultural Center',
+  },
+  {
+    color: '#ba5543;',
+    category: 'Caves',
+  },
+  {
+    color: '#ba5543;',
+    category: 'Craft Beverages',
+  },
+  {
+    color: '#ba5543;',
+    category: 'Ski Resort',
+  },
+  {
+    color: '#502989;',
+    category: 'Arts & Entertainment',
+  },
+  {
+    color: '#ba5543;',
+    category: 'Racing',
+  },
+  {
+    color: '#00bfff;',
+    category: 'Family Fun/Amusement',
+  },
+  {
+    color: 'ff00cc;',
+    category: 'Outdoor Fun & Sports',
+  },
+  {
+    color: '#e8fc00;',
+    category: 'Indoor Fun & Sports',
   },
 ])
 
-const center = ref({ lat: 51.093048, lng: 6.842120 });
-const markers = ref([
-  {
-    position: {
-      lat: 51.093048, lng: 6.842120
-    },
-  }
 
-])
 </script>
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center assets">
     <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
-
+    <div class="w-full flex items-center justify-center flex-col my-12">
+      <BlocksPageHeadingOne title="Discover" class="" />
+      <div class="w-full min-h-[400px]">
+        <client-only>
+          <MapAssets :items="locations" :colors="colors" collection="Assets" />
+        </client-only>
+      </div>
+    </div>
     <div class="w-full flex flex-col assets__stats">
       <h2 class="w-full cyan-txt uppercase tracking-wider font-bold">
         So-tier has
@@ -126,7 +162,7 @@ const markers = ref([
         lands & forests
       </h5>
     </div>
-    <div class="w-full flex flex-col justify-center items-center my-20">
+    <div class="w-full flex flex-col justify-center items-center my-20 hidden">
       <BlocksPageHeadingOne title="Elevate Your Mind" class="w-full mb-6" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> Academic / Higher Education

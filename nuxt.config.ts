@@ -19,7 +19,6 @@ export default defineNuxtConfig({
     '@vueuse/motion/nuxt', // https://motion.vueuse.org/nuxt.html
     '@vueuse/nuxt',
     // '@nuxtjs/tailwindcss',
-    '@pinia/nuxt',
     '@samk-dev/nuxt-vcalendar',
     'nuxt-mapbox',
     'nuxt-swiper',
@@ -70,7 +69,6 @@ export default defineNuxtConfig({
       '@vueuse/core',
       '@sendgrid/mail',
       '@vee-validate/rules',
-      'vue3-google-maps',
     ],
   },
   vite: {

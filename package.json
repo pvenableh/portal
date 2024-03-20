@@ -8,11 +8,10 @@
     "postinstall": "nuxt prepare"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.189",
+    "@iconify/json": "^2.2.194",
     "@nuxt/devtools": "latest",
     "@nuxt/ui": "^2.14.2",
     "@nuxtjs/tailwindcss": "^6.11.4",
-    "@pinia/nuxt": "^0.4.11",
     "@samk-dev/nuxt-vcalendar": "^1.0.2",
     "@tailwindcss/aspect-ratio": "0.4.2",
     "@tailwindcss/forms": "0.5.3",
@@ -25,30 +24,28 @@
     "eslint-config-prettier": "^8.10.0",
     "eslint-plugin-prettier": "^4.2.1",
     "mapbox-gl": "^2.15.0",
-    "nuxt": "^3.10.3",
+    "nuxt": "^3.11.1",
     "nuxt-mapbox": "^1.5.9",
     "nuxt-schema-org": "3.3.2",
-    "pinia": "^2.1.7",
-    "postcss": "^8.4.35",
+    "postcss": "^8.4.37",
     "prettier": "^2.8.8",
     "uuid": "^9.0.1"
   },
   "dependencies": {
-    "@directus/sdk": "^15.0.2",
+    "@directus/sdk": "^15.0.3",
     "@iconify-json/mdi-light": "^1.1.10",
-    "@nuxtjs/color-mode": "^3.3.2",
+    "@nuxtjs/color-mode": "^3.3.3",
     "@nuxtjs/plausible": "^0.2.4",
     "@sendgrid/mail": "^7.7.0",
-    "@vee-validate/rules": "^4.12.5",
+    "@vee-validate/rules": "^4.12.6",
     "gsap": "^3.12.5",
     "install": "^0.13.0",
     "nuxt-og-image": "3.0.0-rc.38",
     "nuxt-swiper": "^1.2.2",
     "qrcode.vue": "^3.4.1",
     "v-calendar": "^3.1.2",
-    "vee-validate": "^4.12.5",
-    "vue-social-sharing": "4.0.0-alpha4",
-    "vue3-google-map": "^0.19.0"
+    "vee-validate": "^4.12.6",
+    "vue-social-sharing": "4.0.0-alpha4"
   },
   "overrides": {
     "vue": "latest"

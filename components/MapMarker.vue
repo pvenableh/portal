@@ -28,15 +28,11 @@ onClickOutside(() => {
 
 <template>
   <div>
-    <div
-      ref="markerRef"
-      @click="show = !show"
-      class="marker rounded-full relative"
-      :class="slugify(item.category) + '-marker'"
-    >
+    <div ref="markerRef" @click="show = !show" class="marker rounded-full relative"
+      :class="slugify(item.category) + '-marker'">
       <transition name="scale">
         <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
-          <h4 class="marker-popup__subheading mb-4">{{ item.category }}:</h4>
+          <h4 class="marker-popup__subheading mb-4">{{ item.category }}</h4>
           <h1 class="uppercase font-bold leading-4 marker-popup__heading">
             <span class="font-body opacity-50">Project:</span> {{ item.name }}
           </h1>
@@ -48,11 +44,7 @@ onClickOutside(() => {
             <h4 class="w-full font-body opacity-50 marker-popup__subheading">
               Counties served:
             </h4>
-            <h5
-              v-for="(county, index) in item.counties"
-              :key="index"
-              class="marker-popup__badge"
-            >
+            <h5 v-for="(county, index) in item.counties" :key="index" class="marker-popup__badge">
               {{ county.counties_id.county }}
             </h5>
           </div>
@@ -70,26 +62,32 @@ onClickOutside(() => {
   width: 14px;
   height: 14px;
 }
+
 .economic-development-marker {
   border-color: #1bfa9b;
   background: #1bfa9b;
 }
+
 .workforce-education-development-marker {
   border-color: #ba5543;
   background: #ba5543;
 }
+
 .asset-infrastructure-development-marker {
   border-color: #fa3d1b;
   background: #fa3d1b;
 }
+
 .shared-services-planning-marker {
   border-color: #49a57e;
   background: #49a57e;
 }
+
 .community-development-marker {
   border-color: #7a524b;
   background: #7a524b;
 }
+
 .marker-popup {
   width: 250px;
   background: rgba(255, 255, 255, 0.95);
@@ -101,13 +99,14 @@ onClickOutside(() => {
     font-size: 8px;
     @apply uppercase font-bold leading-4;
   }
+
   &__badge {
     font-size: 8px;
     background: #eeeeee;
-    @apply uppercase font-bold leading-4 rounded shadow px-2
-      mr-2 mb-2;
+    @apply uppercase font-bold leading-4 rounded shadow px-2 mr-2 mb-2;
   }
 }
+
 .marker-popup::after {
   width: 0px;
   height: 0px;
