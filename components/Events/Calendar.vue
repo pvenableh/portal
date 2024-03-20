@@ -44,7 +44,6 @@ const attrs = computed(() => {
     customData: t,
   }))
 })
-const date = ref(new Date())
 const todaysEvents = ref([])
 const selectedDay = ref(null)
 
@@ -61,19 +60,21 @@ function dayClicked(day) {
     date = day
     console.log(day)
   }
-
+  console.log("Peter")
   console.log(date)
   selectedDay.value = date
 }
-const startDate = ref(new Date())
-onMounted(() => {
-
-})
+const currentDate = new Date();
+const startDate = computed(() => ({
+  month: currentDate.getMonth() + 1, // JavaScript months are 0-based
+  year: currentDate.getFullYear(),
+}));
+const date = ref(currentDate);
 </script>
 <template>
   <client-only>
-    <VCalendar v-model="date" :attributes="attrs" class="flex flex-col items-center justify-center" :events="events"
-      is-expanded :from-page="startDate" />
+    <VCalendar :model-value="date" :attributes="attrs" class="flex flex-col items-center justify-center"
+      :events="events" is-expanded :from-page="startDate" @update:model-value="date = $event" @click="dayClicked" />
   </client-only>
 </template>
 <style lang="postcss">

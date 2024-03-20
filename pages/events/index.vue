@@ -1,6 +1,10 @@
 <script setup>
 const { $directus, $readItems } = useNuxtApp()
 const route = useRoute()
+const currentDate = new Date();
+const currentYear = currentDate.getFullYear();
+const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0'); // Add 1 because getMonth() is zero-based; padStart to ensure two digits
+const firstDayOfMonth = `${currentYear}-${currentMonth}-01`;
 const { data: events } = await useAsyncData('events', () => {
   return $directus.request(
     $readItems('events', {
@@ -9,9 +13,9 @@ const { data: events } = await useAsyncData('events', () => {
         status: {
           _eq: 'published',
         },
-        // date: {
-        //     _gte: new Date().toISOString().split('T')[0],
-        // },
+        date: {
+          _gte: firstDayOfMonth,
+        },
       },
       sort: ['start'],
       limit: 500,
