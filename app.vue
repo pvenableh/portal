@@ -157,7 +157,7 @@ onMounted(() => {
   toast.add({
     icon: 'i-heroicons-exclamation-triangle',
     title: 'So-Tier Beta Release',
-    description: 'This is a beta release of the So-Tier Portal.  We will be adding more data and functionality as we progress.  Feel free to email us any thoughts!  We apprecite your support!',
+    description: 'This is a beta release of the So-Tier Portal.  We will be adding more data and functionality as we progress.  Feel free to email us any thoughts!  We appreciate your support!',
     timeout: 0,
     color: 'cyan',
     closeButton: { icon: 'i-heroicons-x-mark', color: 'cyan', variant: 'solid', padded: true, size: '2xs', ui: { rounded: 'rounded-full' } },
