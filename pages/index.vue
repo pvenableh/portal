@@ -119,7 +119,7 @@ const { data: projects } = await useAsyncData('projects', () => {
       </div>
     </div>
     <div class="w-full flex items-center justify-center flex-col my-20 home__map">
-      <BlocksPageHeadingOne title="Be in the Center of Growth" class="text-center w-full lg:mb-6" />
+      <BlocksPageHeadingOne title="Be in the Center of Growth" class="text-center w-full" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> ACCESSIBLE - LOCATION IS EVERYTHING
       </h2>
@@ -127,7 +127,7 @@ const { data: projects } = await useAsyncData('projects', () => {
     </div>
 
     <div class="w-full flex items-center justify-center flex-col home__callout-two">
-      <BlocksPageHeadingOne title="Discover New Places" class="w-full lg:mb-6" />
+      <BlocksPageHeadingOne title="Discover New Places" class="w-full" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> <strong>AUTHENTIC</strong> / REGIONAL ASSETS
       </h2>
@@ -145,7 +145,7 @@ const { data: projects } = await useAsyncData('projects', () => {
       </div>
     </div>
     <div class="w-full flex items-center justify-center flex-col">
-      <BlocksPageHeadingOne title="Grow Here" class="w-full mb-6" />
+      <BlocksPageHeadingOne title="Grow Here" class="w-full" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> <strong>RESOURCEFUL</strong> / BUSINESS TOOLS
         &amp; PARTNERS
@@ -194,7 +194,7 @@ const { data: projects } = await useAsyncData('projects', () => {
       </h2>
     </div> -->
     <div class="w-full flex items-center justify-center flex-col">
-      <BlocksPageHeadingOne title="See Growth" class="w-full mb-6" />
+      <BlocksPageHeadingOne title="See Growth" class="w-full" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> <strong> IMPACTFUL</strong> / COMPLETED
         PROJECTS
@@ -399,11 +399,11 @@ const { data: projects } = await useAsyncData('projects', () => {
     }
 
     @media (min-width: theme('screens.lg')) {
-      width: 1200px;
+      width: 1024px;
     }
 
     @media (min-width: theme('screens.xl')) {
-      width: 1400px;
+      width: 1250px;
     }
   }
 
@@ -415,11 +415,11 @@ const { data: projects } = await useAsyncData('projects', () => {
     }
 
     @media (min-width: theme('screens.lg')) {
-      width: 1200px;
+      width: 1024px;
     }
 
     @media (min-width: theme('screens.xl')) {
-      width: 1400px;
+      width: 1250px;
     }
 
     svg {
