@@ -63,7 +63,7 @@ const locations = computed(() => {
     (item) => item.location && item.location.coordinates
   )
 })
-console.log(locations.value)
+
 const colors = ref([
   {
     color: '#12efff',
