@@ -1,18 +1,16 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
-const route = useRoute()
-const { data: news } = await useAsyncData('news', () => {
-  return $directus.request(
-    $readItems('news', {
-      fields: ['*'],
-      filter: {
-        status: {
-          _eq: 'published',
-        },
-      },
-    })
-  )
-})
+const route = useRoute();
+
+const { readItems } = useDirectusItems();
+const news = await readItems('news', {
+  fields: ['*'],
+  filter: {
+    status: {
+      _eq: 'published',
+    },
+  },
+});
+
 </script>
 
 <template>

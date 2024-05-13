@@ -1,26 +1,18 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
 const route = useRoute()
-const {
-  data: assets,
-  pending,
-  error,
-} = await useAsyncData('assets', () => {
-  return $directus.request(
-    $readItems('assets', {
-      fields: ['*'],
-      filter: {
-        status: {
-          _eq: 'published',
-        },
-      },
-      limit: 1000,
-    })
-  )
+const { readItems } = useDirectusItems();
+const assets = await readItems('assets', {
+  fields: ['*'],
+  filter: {
+    status: {
+      _eq: 'published',
+    },
+  },
+  limit: 1000,
 })
 
 const assetTotals = computed(() => {
-  const counts = assets.value.reduce((accumulator, item) => {
+  const counts = assets.reduce((accumulator, item) => {
     accumulator[item.category] = (accumulator[item.category] || 0) + 1
     return accumulator
   }, {})
@@ -32,7 +24,7 @@ const assetTotals = computed(() => {
 })
 
 const universityData = computed(() => {
-  return assets.value.filter((item) => item.category === 'University / College')
+  return assets.filter((item) => item.category === 'University / College')
 })
 
 function pluralizeCategory(category) {
@@ -67,42 +59,46 @@ function pluralizeCategory(category) {
   }
 }
 const locations = computed(() => {
-  return assets.value.filter(
+  return assets.filter(
     (item) => item.location && item.location.coordinates
   )
 })
 console.log(locations.value)
 const colors = ref([
   {
+    color: '#12efff',
+    category: 'Medical Facility'
+  },
+  {
     color: '#7a524b',
-    category: 'Airport',
+    category: 'Airports',
   },
   {
     color: '#fa3d1b',
-    category: 'Parks / Campgrounds /Trails',
+    category: 'Parks / Campgrounds / Trails',
   },
   {
     color: '#1bfa9b',
     category: 'University / College',
   },
   {
-    color: '#49a57e',
+    color: '#02a378',
     category: 'Golf',
   },
   {
-    color: '#ba5543;',
+    color: '#ff12db;',
     category: 'Carousel',
   },
   {
-    color: '#ba5543;',
+    color: '#ffe712;',
     category: 'Museum / Library / Cultural Center',
   },
   {
-    color: '#ba5543;',
+    color: '#80695b;',
     category: 'Caves',
   },
   {
-    color: '#ba5543;',
+    color: '#a6850f;',
     category: 'Craft Beverages',
   },
   {
@@ -114,20 +110,24 @@ const colors = ref([
     category: 'Arts & Entertainment',
   },
   {
-    color: '#ba5543;',
+    color: '#ffa812;',
     category: 'Racing',
   },
   {
     color: '#00bfff;',
-    category: 'Family Fun/Amusement',
+    category: 'Family Fun / Amusement',
   },
   {
-    color: 'ff00cc;',
+    color: '#04d13b;',
     category: 'Outdoor Fun & Sports',
   },
   {
-    color: '#e8fc00;',
+    color: '#de1cfc;',
     category: 'Indoor Fun & Sports',
+  },
+  {
+    color: '#a66435;',
+    category: 'Fairgrounds',
   },
 ])
 
@@ -162,7 +162,7 @@ const colors = ref([
         lands & forests
       </h5>
     </div>
-    <div class="w-full flex flex-col justify-center items-center my-20 hidden">
+    <div class="w-full flex-col justify-center items-center my-20 hidden">
       <BlocksPageHeadingOne title="Elevate Your Mind" class="w-full mb-6" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> Academic / Higher Education

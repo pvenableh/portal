@@ -1,34 +1,28 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
 const route = useRoute()
-const { data: businesses } = await useAsyncData('businesses', () => {
-  return $directus.request(
-    $readItems('businesses', {
-      fields: ['*,industry.name,industry.color'],
-      limit: 1000,
-      filter: {
-        location: {
-          _nnull: true,
-        },
-      },
-    })
-  )
-})
-const { data: industries } = await useAsyncData('industries', () => {
-  return $directus.request(
-    $readItems('industries', {
-      fields: ['*'],
-      filter: {
-        status: {
-          _eq: 'published',
-        },
-      },
-    })
-  )
-})
+
+const { readItems } = useDirectusItems();
+const businesses = await readItems('businesses', {
+  fields: ['*,industry.name,industry.color'],
+  filter: {
+    location: {
+      _nnull: true,
+    },
+  },
+  limit: 1000,
+});
+
+const industries = await readItems('industries', {
+  fields: ['*'],
+  filter: {
+    status: {
+      _eq: 'published',
+    },
+  },
+});
 
 const locations = computed(() => {
-  return businesses.value.filter(
+  return businesses.filter(
     (item) => item.location && item.location.coordinates
   )
 })
@@ -56,7 +50,7 @@ const locations = computed(() => {
           </div>
         </div>
 
-        <MapIndustries :items="locations" collection="Businesses" class="mt-8" />
+        <!-- <MapIndustries :items="locations" collection="Businesses" class="mt-8" /> -->
       </div>
     </div>
   </div>

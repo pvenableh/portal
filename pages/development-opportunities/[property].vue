@@ -1,19 +1,25 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
 const route = useRoute()
-
-const { data: properties } = await useAsyncData('properties', () => {
-  return $directus.request(
-    $readItems('development_opportunities', {
-      filter: {
-        url: {
-          _eq: route.params.property,
-        },
-      },
-      fields: ['*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner, partners.partners_id.email, partners.partners_id.phone']
-    })
-  )
+const { readItems } = useDirectusItems();
+const properties = await readItems('development_opportunities', {
+  fields: ['*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner, partners.partners_id.email, partners.partners_id.phone'], filter: {
+    url: {
+      _eq: route.params.property,
+    },
+  },
 })
+// const { data: properties } = await useAsyncData('properties', () => {
+//   return $directus.request(
+//     $readItems('development_opportunities', {
+//       filter: {
+//         url: {
+//           _eq: route.params.property,
+//         },
+//       },
+//       fields: ['*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner, partners.partners_id.email, partners.partners_id.phone']
+//     })
+//   )
+// })
 
 const property = ref(properties.value[0])
 if (!property.value) throw createError({

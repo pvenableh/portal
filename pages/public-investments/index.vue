@@ -1,26 +1,22 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
-const route = useRoute()
-const { data: projects } = await useAsyncData('projects', () => {
-  return $directus.request(
-    $readItems('projects', {
-      fields: ['*,counties.counties_id.county'],
-      filter: {
-        status: {
-          _neq: 'archived',
-        },
-      },
-    })
-  )
-})
+const route = useRoute();
+const { readItems } = useDirectusItems();
+const projects = await readItems('projects', {
+  fields: ['*,counties.counties_id.county'],
+  filter: {
+    status: {
+      _neq: 'archived',
+    },
+  },
+});
 const locations = computed(() => {
-  return projects.value.filter(
+  return projects.filter(
     (item) => item.location && item.location.coordinates
   )
 })
 
 const amountAwarded = computed(() => {
-  return projects.value.reduce((acc, item) => {
+  return projects.reduce((acc, item) => {
     if (!item.total_amount_awarded) {
       return acc
     } else {
@@ -30,7 +26,7 @@ const amountAwarded = computed(() => {
   }, 0)
 })
 const jobsCreated = computed(() => {
-  return projects.value.reduce((acc, item) => {
+  return projects.reduce((acc, item) => {
     if (!item.jobs_created) {
       return acc
     } else {
@@ -40,7 +36,7 @@ const jobsCreated = computed(() => {
   }, 0)
 })
 const businessesServed = computed(() => {
-  return projects.value.reduce((acc, item) => {
+  return projects.reduce((acc, item) => {
     if (!item.businesses_served) {
       return acc
     } else {
@@ -105,4 +101,4 @@ const colors = ref([
     </div>
   </div>
 </template>
-<style scoped></style>
+<style></style>

@@ -6,20 +6,15 @@ export default defineNuxtConfig({
       mode: 'out-in',
     },
   },
-  css: [
-    {
-      src: '~/assets/css/main.css',
-      lang: 'postcss',
-    },
-  ],
+  css: ['~/assets/css/main.css'],
   modules: [
     '@nuxt/devtools',
     '@nuxt/ui',
     '@nuxtjs/color-mode',
-    '@vueuse/motion/nuxt', // https://motion.vueuse.org/nuxt.html
+    '@vueuse/motion/nuxt',
     '@vueuse/nuxt',
-    // '@nuxtjs/tailwindcss',
     '@samk-dev/nuxt-vcalendar',
+    'nuxt-directus-next',
     'nuxt-mapbox',
     'nuxt-swiper',
   ],
@@ -31,6 +26,12 @@ export default defineNuxtConfig({
   ui: {
     // icons: ['mdi-light', 'heroicons'],
     icons: 'all',
+  },
+  directus: {
+    url: process.env.DIRECTUS_URL,
+    moduleConfig: {
+      devtools: true,
+    },
   },
   mapbox: {
     accessToken:
@@ -53,16 +54,16 @@ export default defineNuxtConfig({
     },
   },
   build: {
-    postcss: {
-      postcssOptions: {
-        plugins: {
-          'postcss-import': {},
-          'tailwindcss/nesting': {},
-          tailwindcss: {},
-          autoprefixer: {},
-        },
-      },
-    },
+    // postcss: {
+    //   postcssOptions: {
+    //     plugins: {
+    //       'postcss-import': {},
+    //       'tailwindcss/nesting': {},
+    //       tailwindcss: {},
+    //       autoprefixer: {},
+    //     },
+    //   },
+    // },
     transpile: [
       'swiper',
       'v-calendar',

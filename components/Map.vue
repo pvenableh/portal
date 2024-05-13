@@ -12,76 +12,105 @@ const props = defineProps({
     type: String,
     default: '',
   },
-})
+});
 
+
+
+
+
+// Function to find color for a given category
 const findColorForCategory = (category) => {
-  let colorObj = props.colors.find(
-    (colorItem) => colorItem.category === category
-  )
-  return colorObj ? colorObj.color : null
-}
+  let colorObj = props.colors.find((colorItem) => colorItem.category === category);
+  return colorObj ? colorObj.color : null;
+};
 
+// Computed property to organize items by category
 const categories = computed(() => {
   return props.items.reduce((accumulator, item) => {
-    const category = item.category
+    const category = item.category;
     if (!accumulator[category]) {
       accumulator[category] = {
         items: [],
         color: findColorForCategory(category),
-      }
+      };
     }
-    accumulator[category].items.push(item)
-    return accumulator
-  }, {})
-})
+    accumulator[category].items.push(item);
+    return accumulator;
+  }, {});
+});
 
-const selectedCategory = ref('')
+const selectedCategory = ref('');
+const selectedStatus = ref('all');
+const markers = ref([]);
 
-const markers = ref([])
+// Initialize markers with items having coordinates
+markers.value = props.items.filter((item) => item.location && item.location.coordinates);
 
-markers.value = props.items.filter(
-  (item) => item.location && item.location.coordinates
-)
-
+// Function to filter markers by category
 function selectCategory(category) {
-  selectedCategory.value = category.items[0].category
-  markers.value = category.items.filter(
-    (item) => item.location && item.location.coordinates
-  )
+  selectedCategory.value = category.items[0].category;
+  markers.value = category.items.filter((item) => item.location && item.location.coordinates);
 }
+
+// Function to clear category filter
 function clearCategory() {
-  selectedCategory.value = ''
-  markers.value = props.items
+  selectedCategory.value = '';
+  markers.value = props.items.filter((item) => item.location && item.location.coordinates);
 }
+
+// Computed property to calculate total amount awarded
 const amountAwarded = computed(() => {
   return props.items.reduce((acc, item) => {
     if (!item.total_amount_awarded) {
-      return acc
+      return acc;
     } else {
-      const amount = parseInt(item.total_amount_awarded.replace(/,/g, ''), 10)
-      return acc + amount
+      const amount = parseInt(item.total_amount_awarded.replace(/,/g, ''), 10);
+      return acc + amount;
     }
-  }, 0)
-})
+  }, 0);
+});
+
+// Computed property to calculate total amount awarded within selected category
 const amountAwardedCategory = computed(() => {
-  return markers.value.reduce((acc, item) => {
+  return filteredMarkers.value.reduce((acc, item) => {
     if (!item.total_amount_awarded) {
-      return acc
+      return acc;
     } else {
-      const amount = parseInt(item.total_amount_awarded.replace(/,/g, ''), 10)
-      return acc + amount
+      const amount = parseInt(item.total_amount_awarded.replace(/,/g, ''), 10);
+      return acc + amount;
     }
-  }, 0)
-})
+  }, 0);
+});
+
+
+function filterByStatus(status) {
+  selectedStatus.value = status;
+}
+
+const filteredMarkers = computed(() => {
+  let filtered = markers.value;
+  if (selectedStatus.value !== 'all') {
+    filtered = filtered.filter(marker => marker.status === selectedStatus.value);
+  }
+  if (selectedCategory.value !== '') {
+    filtered = filtered.filter(marker => marker.category === selectedCategory.value);
+  }
+  return filtered;
+});
+
 </script>
 <template>
-  <div class="relative overflow-hidden map-stats">
-    <h2 v-if="amountAwarded" class="w-full text-center uppercase my-4" style="font-size: 11px">
-      <span v-if="selectedCategory"><span class="font-bold">${{ amountAwardedCategory.toLocaleString() }}</span>
-        out of </span><span class="font-bold">${{ amountAwarded.toLocaleString() }}</span>
-      Total Awarded
-      <span v-if="selectedCategory">for
-        <span class="font-bold">{{ markers.length }} {{ selectedCategory }}</span>
+  <div class="relative overflow-hidden map-box">
+    <h2 v-if="amountAwarded && filteredMarkers.length > 0" class="w-full max-w-96 mx-auto text-center uppercase my-4"
+      style="font-size: 11px">
+      <span v-if="selectedCategory || selectedStatus !== 'all'"><span class="font-bold">${{
+      amountAwardedCategory.toLocaleString() }}</span>
+      </span><span v-else class="font-bold">${{ amountAwarded.toLocaleString() }} Total</span>
+      Awarded
+      <span v-if="selectedCategory || selectedStatus !== 'all'">for
+
+        <span class="font-bold">{{ filteredMarkers.length }} <span v-if="selectedStatus !== 'all'"
+            class="inline-block "> {{ selectedStatus }} </span> {{ selectedCategory }}</span>
         {{ collection }}</span>
     </h2>
     <MapboxMap map-id="map-stats__map-1" :options="{
@@ -89,11 +118,16 @@ const amountAwardedCategory = computed(() => {
       center: [-76.3667233, 42.3673604], // starting position
       zoom: 8, // starting zoom
     }">
-      <MapMarker v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker" :options="{
+      <MapMarker v-for="marker in filteredMarkers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
+        :options="{
       color: '#ff0000',
       lnglat: marker.location.coordinates,
     }" :lnglat="marker.location.coordinates">
         <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
+          <h4 class="uppercase font-bold text-xs leading-4" style="font-size: 8px">
+            <span class="font-body opacity-50">Status:</span>
+            {{ marker.status }}
+          </h4>
           <h1 class="uppercase font-bold leading-4">
             <span class="font-body opacity-50">Project:</span>
             {{ marker.name }}
@@ -107,34 +141,6 @@ const amountAwardedCategory = computed(() => {
           </h5>
         </MapPopup>
       </MapMarker>
-
-      <!-- <MapboxDefaultMarker
-        v-for="marker in markers"
-        :key="marker.id"
-        :marker-id="'marker-' + marker.id"
-        marker-class="custom-marker"
-        :options="{
-          color: '#ff0000',
-        }"
-        :lnglat="marker.location.coordinates"
-      >
-        <MapboxDefaultPopup
-          :popup-id="'popup-' + marker.id"
-          :lnglat="marker.location.coordinates"
-        >
-          <h1 class="uppercase font-bold leading-4">
-            <span class="font-body opacity-50">Project:</span>
-            {{ marker.name }}
-          </h1>
-          <h4
-            class="uppercase font-bold text-xs leading-4"
-            style="font-size: 8px"
-          >
-            <span class="font-body opacity-50">Sponsor:</span>
-            {{ marker.sponsor }}
-          </h4>
-        </MapboxDefaultPopup>
-      </MapboxDefaultMarker> -->
 
       <MapboxSource source-id="ST82" :source="{
       type: 'geojson',
@@ -153,38 +159,53 @@ const amountAwardedCategory = computed(() => {
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
-      class="lg:absolute lg:left-[0px] lg:top-[0px] pl-[10px] lg:pt-[60px] h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col hidden lg:flex map-stats__directory">
-      <h3 v-for="(category, index) in categories" :key="index"
-        class="uppercase tracking-wide font-bold cursor-pointer mb-6 map-stats__directory-item" :class="{
+      class="lg:absolute lg:left-[0px] lg:top-[60px] pl-[10px] lg:pt-[60px] h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col hidden lg:flex pr-[20px] shadow-lg border-r map-stats__directory">
+      <div class="flex flex-row w-full mb-6">
+        <UButton @click="filterByStatus('all')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
+          class="transition-all uppercase font-bold text-xs mr-1 map-stats__directory"
+          :class="{ 'bg-gray-400 text-white hover:text-black': selectedStatus === 'all' }">
+          All </UButton>
+        <UButton @click="filterByStatus('active')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
+          class="transition-all uppercase font-bold text-xs mr-1 map-stats__directory"
+          :class="{ 'bg-gray-400 text-white hover:text-black': selectedStatus === 'active' }">
+          Active </UButton>
+        <UButton @click="filterByStatus('completed')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
+          class="transition-all uppercase font-bold text-xs map-stats__directory"
+          :class="{ 'bg-gray-400 text-white hover:text-black': selectedStatus === 'completed' }">
+          Completed </UButton>
+      </div>
+      <h3 v-for=" (category, index) in categories" :key="index"
+        class="uppercase tracking-wide font-bold cursor-pointer mb-4 text-sm map-stats__directory-item" :class="{
       'text-[var(--red)]': selectedCategory === category.items[0].category,
     }" @click="selectCategory(category)">
-        <span class="font-bold p-2" style="background: var(--cyan2)">{{
+        <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{
       category.items.length
     }}</span>
         {{ category.items[0].category }}
 
         <span class="h-4 w-4 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
       </h3>
-
-      <h5 class="uppercase text-xs tracking-wide">
-        Showing
-        <span class="font-bold">
-          {{ markers.length }}
-          <span v-if="selectedCategory">{{ selectedCategory }}</span></span>
-        {{ collection }}.
-      </h5>
-      <h5 v-if="selectedCategory" @click="clearCategory" class="clear-btn">
-        Show All {{ items.length }}
-      </h5>
+      <div class="w-full flex-row flex-wrap max-w-96">
+        <h5 class="w-full uppercase text-xs tracking-wide">
+          Showing
+          <span class="font-bold">
+            {{ filteredMarkers.length }}
+            <span v-if="selectedStatus !== 'all'" class="inline-block mr-1 cyan-txt"> {{ selectedStatus }} </span>
+            <span v-if="selectedCategory">{{ selectedCategory }}</span></span>
+          {{ collection }}.
+        </h5>
+        <UButton v-if="selectedCategory" @click="clearCategory" :ui="{ rounded: 'rounded-full' }" color="gray"
+          variant="outline" class="uppercase inline-block text-xs font-bold mt-4">
+          Clear Selected Category</UButton>
+      </div>
     </div>
   </div>
 </template>
 <style>
-.map-stats {
+.map-box {
   width: 100%;
-  height: 540px;
+  height: 560px;
 
-  /* @apply overflow-hidden; */
   &___directory {
     z-index: 10;
     height: 100%;
@@ -223,7 +244,7 @@ const amountAwardedCategory = computed(() => {
     width: 100%;
     height: 500px;
     z-index: 5;
-    @apply absolute left-0 top-[40px];
+    @apply absolute left-0 top-[60px] border-t border-b;
   }
 }
 </style>

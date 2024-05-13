@@ -9,32 +9,31 @@ const props = defineProps({
     default: null,
   },
 })
-const { $directus, $readItems } = useNuxtApp()
-const { data: page } = await useAsyncData('page', () => {
-  return $directus.request(
-    $readItems('pages', {
-      fields: ['*, seo.*'],
-      filter: {
-        url: {
-          _eq: props.path,
-        },
-      },
-    })
-  )
+const { readItems } = useDirectusItems();
+const page = await readItems('pages', {
+  fields: ['*, seo.*'],
+  filter: {
+    url: {
+      _eq: props.path,
+    },
+  },
 })
+console.log("page", props.path)
+console.log("page", page)
 const word = ref(null)
 const caption = ref(null)
 const backgroundImage = ref(null)
+if (page.length) {
+  if (page[0].title_word) word.value = page[0].title_word
 
-if (page.value[0].title_word) word.value = page.value[0].title_word
+  if (page[0].caption) caption.value = page[0].caption
 
-if (page.value[0].caption) caption.value = page.value[0].caption
-
-if (page.value[0].background_image) {
-  backgroundImage.value = `url(https://manage.so-tier.com/assets/${page.value[0].background_image}?key=large)`
-} else {
-  backgroundImage.value =
-    'url(https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61?key=large)'
+  if (page[0].background_image) {
+    backgroundImage.value = `url(https://manage.so-tier.com/assets/${page[0].background_image}?key=large)`
+  } else {
+    backgroundImage.value =
+      'url(https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61?key=large)'
+  }
 }
 //   if(props.stats) {
 // const filteredStats = computed(() => {

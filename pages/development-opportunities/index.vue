@@ -1,33 +1,31 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
 const route = useRoute()
-const { data: page } = await useAsyncData('page', () => {
-  return $directus.request(
-    $readItems('pages', {
-      fields: ['*, seo.*'],
-      filter: {
-        page: {
-          _eq: 'partners',
-        },
-      },
-    })
-  )
+const { readItems } = useDirectusItems();
+const properties = await readItems('development_opportunities', {
+  fields: ['*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner'], 
+  filter: {
+    status: {
+      _eq: 'published',
+    },
+  },
 })
-const { data: properties } = await useAsyncData('properties', () => {
-  return $directus.request(
-    $readItems('development_opportunities', {
-      fields: [
-        '*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner',
-      ],
-      filter: {
-        status: {
-          _eq: 'published',
-        },
-      },
-      // sort: ['-publish_date']
-    })
-  )
-})
+
+
+// const { data: properties } = await useAsyncData('properties', () => {
+//   return $directus.request(
+//     $readItems('development_opportunities', {
+//       fields: [
+//         '*, images.directus_files_id, counties.counties_id.county, partners.partners_id.partner',
+//       ],
+//       filter: {
+//         status: {
+//           _eq: 'published',
+//         },
+//       },
+//       // sort: ['-publish_date']
+//     })
+//   )
+// })
 
 const forSale = computed(() => {
   return properties.value.filter((item) => {

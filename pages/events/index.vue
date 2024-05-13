@@ -1,27 +1,24 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
 const route = useRoute()
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0'); // Add 1 because getMonth() is zero-based; padStart to ensure two digits
 const firstDayOfMonth = `${currentYear}-${currentMonth}-01`;
-const { data: events } = await useAsyncData('events', () => {
-  return $directus.request(
-    $readItems('events', {
-      fields: ['*,partner.*'],
-      filter: {
-        status: {
-          _eq: 'published',
-        },
-        date: {
-          _gte: firstDayOfMonth,
-        },
-      },
-      sort: ['start'],
-      limit: 500,
-    })
-  )
+
+const { readItems } = useDirectusItems();
+const events = await readItems('events', {
+  fields: ['*,partner.*'], filter: {
+    status: {
+      _eq: 'published',
+    },
+    date: {
+      _gte: firstDayOfMonth,
+    },
+  },
+  sort: ['start', 'time'],
+  limit: 500,
 })
+
 
 function formatDate(date) {
   // console.log(useDateFormat(date.replace(/-/g, '\/'), 'dddd, MMM D, YYYY'))
@@ -69,9 +66,9 @@ function changePanel(newPanel, key) {
     <div class="events__container">
       <transition :name="animateName" mode="out-in" class="relative transition-container">
         <div v-if="panel === 'calendar'" key="1" class="w-full flex items-center justify-center flex-col">
-          <EventsCalendar :events="events" />
+          <EventsCalendar :events="events" class="w-full" />
         </div>
-        <div v-else-if="panel === 'list'" key="2" class="w-full flex items-center justify-center flex-col">
+        <div v-else-if="panel === 'list'" key="2" class="w-full flex items-center justify-center flex-col max-w-xl">
           <div v-for="(event, index) in events" :key="index" class="shadow-lg border-1 mb-12 p-4 w-full">
             <h1 v-if="event.title" class="mb-4 uppercase leading-4">
               {{ event.title }}
@@ -193,7 +190,7 @@ function changePanel(newPanel, key) {
   }
 
   .transition-container {
-    @apply max-w-xl;
+    @apply w-full;
   }
 
   &__panel {

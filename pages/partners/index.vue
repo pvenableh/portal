@@ -1,72 +1,54 @@
 <script setup>
-const { $directus, $readItems } = useNuxtApp()
-const route = useRoute()
-const { data: page } = await useAsyncData('page', () => {
-  return $directus.request(
-    $readItems('pages', {
-      fields: ['*, seo.*'],
-      filter: {
-        url: {
-          _eq: route.name,
-        },
-      },
-    })
-  )
-})
+const route = useRoute();
 
-const { data: partners } = await useAsyncData('partners', () => {
-  return $directus.request(
-    $readItems('partners', {
-      fields: [
-        'category,email,logo,partner,phone,service_one.name,service_two.name,service_three.name,service_four.name,sort,status,website',
-      ],
-      filter: {
-        status: {
-          _eq: 'published',
-        },
-      },
-    })
-  )
-})
+const { readItems } = useDirectusItems();
+const partners = await readItems('partners', {
+  fields: ['category,email,logo,partner,phone,service_one.name,service_two.name,service_three.name,service_four.name,sort,status,website'],
+  filter: {
+    status: {
+      _eq: 'published',
+    },
+  },
+});
 
-const groupedByCategory = ref({})
-const partnerCategories = computed(() => {
-  return partners.value.forEach((item) => {
-    // Iterate through each category in the 'category' array of the item
-    item.category.forEach((category) => {
-      // Check if the category already exists in the grouped object
-      if (!groupedByCategory.value[category]) {
-        // If not, create an array for the category
-        groupedByCategory.value[category] = []
-      }
+// const groupedByCategory = ref({})
+// const partnerCategories = computed(() => {
+//   return partners.value.forEach((item) => {
+//     // Iterate through each category in the 'category' array of the item
+//     item.category.forEach((category) => {
+//       // Check if the category already exists in the grouped object
+//       if (!groupedByCategory.value[category]) {
+//         // If not, create an array for the category
+//         groupedByCategory.value[category] = []
+//       }
 
-      // Push the current item to the array of the corresponding category
-      groupedByCategory.value[category].push(item)
-    })
-  })
-})
-for (const category in groupedByCategory.value) {
-  if (groupedByCategory.value.hasOwnProperty(category)) {
-    modifiedOutput.push({
-      category: category,
-      partners: groupedByCategory.value[category],
-    })
-  }
-}
-const stats = ref([])
+//       // Push the current item to the array of the corresponding category
+//       groupedByCategory.value[category].push(item)
+//     })
+//   })
+// })
+// for (const category in groupedByCategory.value) {
+//   if (groupedByCategory.value.hasOwnProperty(category)) {
+//     modifiedOutput.push({
+//       category: category,
+//       partners: groupedByCategory.value[category],
+//     })
+//   }
+// }
+// const stats = ref([])
 
-const categoryTotals = computed(() => {
-  partners.value.forEach((item) => {
-    item.category.forEach((category) => {
-      const index = stats.value.findIndex((obj) => obj.text === category)
-      if (index !== -1) {
-        stats.value[index].number++
-      } else {
-        stats.value.push({ text: category, number: 1 })
-      }
-    })
-  })
-})
+// const categoryTotals = computed(() => {
+//   partners.value.forEach((item) => {
+//     item.category.forEach((category) => {
+//       const index = stats.value.findIndex((obj) => obj.text === category)
+//       if (index !== -1) {
+//         stats.value[index].number++
+//       } else {
+//         stats.value.push({ text: category, number: 1 })
+//       }
+//     })
+//   })
+// })
 </script>
 
 <template>

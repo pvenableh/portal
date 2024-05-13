@@ -25,6 +25,7 @@
     "eslint-plugin-prettier": "^4.2.1",
     "mapbox-gl": "^2.15.0",
     "nuxt": "^3.11.1",
+    "nuxt-directus-next": "^0.0.15",
     "nuxt-mapbox": "^1.5.9",
     "nuxt-schema-org": "3.3.2",
     "postcss": "^8.4.37",
@@ -32,7 +33,6 @@
     "uuid": "^9.0.1"
   },
   "dependencies": {
-    "@directus/sdk": "^15.0.3",
     "@iconify-json/mdi-light": "^1.1.10",
     "@nuxtjs/color-mode": "^3.3.3",
     "@nuxtjs/plausible": "^0.2.4",

@@ -39,12 +39,7 @@ const selectedCategory = ref('')
 
 const markers = ref([])
 
-markers.value = props.items
-  .filter(item => item.location && item.location.coordinates)
-  .map(item => {
-    const colorInfo = props.colors.find(colorItem => colorItem.category === item.category);
-    return colorInfo ? { ...item, color: colorInfo.color } : item;
-  })
+markers.value = props.items.filter((item) => item.location && item.location.coordinates);
 
 function selectCategory(category) {
   selectedCategory.value = category.items[0].category
@@ -53,6 +48,7 @@ function selectCategory(category) {
   )
 }
 function clearCategory() {
+  console.log('clear')
   selectedCategory.value = ''
   markers.value = props.items
 }
@@ -61,7 +57,7 @@ function clearCategory() {
 </script>
 <template>
   <div class="relative overflow-hidden mt-6 map-stats">
-    <div v-if="items.length" style="z-index: 10" class="w-full flex flex-row flex-wrap  assets-map__directory">
+    <div v-if="items.length" style="z-index: 10" class="w-full flex flex-row flex-wrap px-6 assets-map__directory">
       <h3 v-for="(category, index) in categories" :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-3 text-[12px]" :class="{
       'text-[var(--red)]': selectedCategory === category.items[0].category,
@@ -73,71 +69,43 @@ function clearCategory() {
 
         <span class="h-2 w-2 mr-3 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
       </h3>
-
-      <h5 class="uppercase text-[10px] tracking-wide">
-        Showing
-        <span class="font-bold">
-          {{ markers.length }}
-          <span v-if="selectedCategory">{{ selectedCategory }}</span></span>
-        {{ collection }}.
-      </h5>
-      <h5 v-if="selectedCategory" @click="clearCategory" class="uppercase text-[10px] clear-btn">
+      <div class="w-full flex flex-row items-center justify-between">
+        <h5 class="uppercase text-[10px] tracking-wide">
+          Showing
+          <span class="font-bold">
+            {{ markers.length }}
+            <span v-if="selectedCategory">{{ selectedCategory }}</span></span>
+          {{ collection }}.
+        </h5>
+        <!-- <h5 v-if="selectedCategory" @click="clearCategory" class="uppercase text-[10px] clear-btn">
         Show All {{ items.length }}
-      </h5>
+      </h5> -->
+        <UButton v-if="selectedCategory" @click="clearCategory" :ui="{ rounded: 'rounded-full' }" color="gray"
+          variant="outline" class="uppercase inline-block text-xs font-bold ">
+          Show All {{ items.length }}</UButton>
+      </div>
     </div>
-    <div class="w-full h-[540px] relative" id="map-stats__map-4">
+    <div class="w-full h-[560px] relative">
       <MapboxMap map-id="map-stats__map-4" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL ,
-      center: [-75.4217233, 42.3673604], // starting position
-      zoom: 8.5, // starting zoom
+      center: [-75.6667233, 42.3673604], // starting position
+      zoom: 8, // starting zoom
     }">
-        <MapboxDefaultMarker v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id"
-          :item="marker" :options="{
-      color: marker.color,
+        <MapMarkerAssets v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
+          :options="{
+      color: '#ff0000',
       lnglat: marker.location.coordinates,
     }" :lnglat="marker.location.coordinates">
-          <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates" class="asset-popup">
-            <h4 class="asset-popup__subheading mb-4">{{ marker.category }}</h4>
-            <h1 class="uppercase font-bold leading-4 asset-popup__heading">
-              <span class="font-body opacity-50"></span>
+          <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
+
+            <h1 class="uppercase font-bold leading-4">
+              <span class="font-body opacity-50">Project:</span>
               {{ marker.name }}
             </h1>
-            <h3 class="uppercase font-bold leading-4 asset-popup__subheading">{{ marker.address }} {{ marker.address_two
-              }}
-              {{ marker.city }}, {{ marker.state }} {{ marker.zip }}</h3>
-            <div class="w-full flex flex-row items-center mt-4">
-              <a :href="marker.website" target="_blank">
-                <UAvatar icon="i-heroicons-computer-desktop-20-solid" size="sm" />
-              </a>
-            </div>
-          </MapPopup>
-          <!-- <MapboxDefaultPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
-          <h1 class="uppercase font-bold leading-4">
-            <span class="font-body opacity-50">Project:</span>
-            {{ marker.name }} Peter
-          </h1>
 
-        </MapboxDefaultPopup> -->
-        </MapboxDefaultMarker>
-        <!-- <MapMarker v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker" :options="{
-      color: marker.color,
-      lnglat: marker.location.coordinates,
-    }" :lnglat="marker.location.coordinates">
-        <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
-          {{ marker }}
-          <h1 class="uppercase font-bold leading-4">
-            <span class="font-body opacity-50">Project:</span>
-            {{ marker.name }}
-          </h1>
-          <h4 class="uppercase font-bold text-xs leading-4" style="font-size: 8px">
-            <span class="font-body opacity-50">Sponsor:</span>
-            {{ marker.sponsor }}
-          </h4>
-          <h5 v-for="(county, index) in marker.counties" :key="index">
-            {{ county.county }}
-          </h5>
-        </MapPopup>
-        </MapMarker> -->
+
+          </MapPopup>
+        </MapMarkerAssets>
 
         <MapboxSource source-id="ST84" :source="{
       type: 'geojson',
@@ -155,6 +123,7 @@ function clearCategory() {
     }" />
         <MapboxGeolocateControl position="top-right" />
       </MapboxMap>
+
     </div>
   </div>
 </template>

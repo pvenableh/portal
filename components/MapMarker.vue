@@ -33,6 +33,8 @@ onClickOutside(() => {
       <transition name="scale">
         <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
           <h4 class="marker-popup__subheading mb-4">{{ item.category }}</h4>
+          <h4 class="marker-popup__subheading mb-1"><span class="font-body opacity-50">Status:</span> {{ item.status }}
+          </h4>
           <h1 class="uppercase font-bold leading-4 marker-popup__heading">
             <span class="font-body opacity-50">Project:</span> {{ item.name }}
           </h1>

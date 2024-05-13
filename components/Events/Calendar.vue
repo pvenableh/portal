@@ -44,43 +44,82 @@ const attrs = computed(() => {
     customData: t,
   }))
 })
-const todaysEvents = ref([])
-const selectedDay = ref(null)
+const todaysEvents = ref([]);
+const selectedDate = ref(null);
+
 
 function dayClicked(day) {
-  console.log(day)
-  let date
-  if (!day) {
-    date = {
-      attributes: todaysEvents.value,
-      isToday: true,
-      date: new Date(),
-    }
-  } else {
-    date = day
-    console.log(day)
-  }
-  console.log("Peter")
-  console.log(date.attributes)
-  selectedDay.value = date.attributes
+  // console.log(destructureDate(day.date))
+  // console.log(getFriendlyDate(date.value))
+  selectedDate.value = destructureDate(day.date)
+  todaysEvents.value = day.attributes
 
 }
-const currentDate = new Date();
-const startDate = computed(() => ({
-  month: currentDate.getMonth() + 1, // JavaScript months are 0-based
-  year: currentDate.getFullYear(),
-}));
-const date = ref(currentDate);
+onMounted(() => {
+  // Get today's date
+  const today = new Date();
+  // Find events for today
+  const todayEvents = props.events.filter(event => {
+    const eventDate = new Date(event.date.replace(/-/g, '/'));
+    return (
+      eventDate.getDate() === today.getDate() &&
+      eventDate.getMonth() === today.getMonth() &&
+      eventDate.getFullYear() === today.getFullYear()
+    );
+  });
+  // Assign today's events to todaysEvents and format them
+  todaysEvents.value = todayEvents.map(event => ({
+    ...event,
+    customData: {
+      title: event.title,
+      time: event.time,
+      description: event.description,
+      link: event.link,
+      partner: event.partner,
+    },
+  }));
+});
 </script>
 <template>
-  <client-only>
-    <VCalendar :model-value="date" :attributes="attrs" class="flex flex-col items-center justify-center"
-      :events="events" is-expanded :from-page="startDate" @update:model-value="date = $event" @dayclick="dayClicked" />
-  </client-only>
+  <div class="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center">
+    <client-only>
+      <VCalendar :model-value="date" :attributes="attrs" class="flex flex-col items-center justify-center max-w-xl"
+        :events="events" is-expanded @update:model-value="date = $event" @dayclick="dayClicked"
+        :min-date="new Date()" />
+    </client-only>
+    <div class="max-w-xl px-4 selected-day">
+      <h3 class="w-full text-sm font-bold uppercase selected-day__title">
+        <span v-if="selectedDate">{{ selectedDate.dayName + ' ' + selectedDate.monthName + ' ' +
+        selectedDate.day + ', ' + selectedDate.year }}</span><span v-else>Today's</span> Events
+      </h3>
+      <div v-if="!todaysEvents.length" class="text-sm text-gray-500">No events scheduled for this day</div>
+      <div v-for="(event, index) in todaysEvents" :key="index" class="selected-day-event">
+
+        <h5 class="selected-day-event__title" v-if="event?.customData?.title"><span
+            class="rounded-full inline-block bg-slate-500 h-3 w-3 badge"></span>
+          {{
+        event?.customData?.title }}</h5>
+        <h5 v-if="event?.customData?.time" class="selected-day-event__subtitle"><span class="opacity-30">Time:</span> {{
+        formatTime(event?.customData?.time)
+      }}</h5>
+
+        <div v-if="event?.customData?.description" v-html="truncateString(event?.customData?.description, 140)"
+          class="selected-day-event__description"></div>
+        <UButton v-if="event?.customData?.link" :to="event.customData.link" target="_blank"
+          icon="i-heroicons-arrow-right" size="xs" color="gray" variant="outline" label="Event Details" :trailing="true"
+          :ui="{ rounded: 'rounded-full' }" class="uppercase font-bold px-4 my-2" />
+        <UButton v-else-if="event?.customData?.partner?.website" :to="event?.customData?.partner?.website"
+          target="_blank" icon="i-heroicons-arrow-right" size="xs" color="gray" variant="outline"
+          label="View Partner Website" :trailing="true" :ui="{ rounded: 'rounded-full' }"
+          class="uppercase font-bold px-4 my-2" />
+      </div>
+
+    </div>
+  </div>
 </template>
-<style lang="postcss">
+<style>
 .vc-container {
-  max-width: 700px;
+
 
   border-radius: 0px;
   border: none !important;
@@ -101,17 +140,7 @@ const date = ref(currentDate);
       width: 100%;
       max-width: 1200px;
 
-      @media (min-width: theme('screens.md')) {
-        height: 600px !important;
-      }
 
-      .vc-weeks {
-        height: 400px !important;
-
-        @media (min-width: theme('screens.md')) {
-          height: 450px !important;
-        }
-      }
     }
 
     .vc-header {
@@ -188,6 +217,50 @@ const date = ref(currentDate);
 
 .selected-day {
   max-width: 600px;
+
+  @media (min-width: theme('screens.md')) {
+    width: 500px;
+  }
+
+  &__title {
+    border-bottom: 1px solid var(--cyan2);
+    @apply mb-4;
+  }
+
+  &-event {
+    @apply my-2;
+
+    &__title {
+
+      font-size: 14px;
+      @apply uppercase tracking-wide font-bold;
+
+      .badge {
+        background: var(--cyan2);
+      }
+    }
+
+    &__subtitle {
+      font-size: 10px;
+      margin-bottom: 5px;
+      @apply uppercase tracking-wide font-bold;
+    }
+
+    &__description {
+
+      font-size: 10px !important;
+
+      p,
+      span,
+      ul,
+      ol,
+      li {
+        font-size: 10px !important;
+        font-weight: normal !important;
+        font-family: var(--body-font) !important;
+      }
+    }
+  }
 
   ul {
     list-style: disc;
