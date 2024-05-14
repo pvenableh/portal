@@ -163,7 +163,7 @@ function clearCategory() {
   @apply absolute left-0 top-[40px];
 
   @media (min-width: theme('screens.md')) {
-    height: 500px;
+    height: 650px;
   }
 }
 

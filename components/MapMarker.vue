@@ -65,64 +65,60 @@ onClickOutside(() => {
 </template>
 <style>
 .marker {
-
-  /* background: rgba(1, 21, 41, 0.05); */
-  border: 7px solid rgba(1, 21, 41, 0.75);
-  opacity: 0.85 !important;
-  width: 14px;
-  height: 14px;
   border-radius: 50%;
-  /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.05),
-    inset 0 0 10px rgba(255, 255, 255, 0.25); */
-  transform: translate(-50%, -50%);
-  position: absolute;
-
-
-
+  /* background: rgba(1, 21, 41, 0.05); */
+  border-width: 1.25px;
+  border-style: solid;
+  border-color: inherit;
+  opacity: 1 !important;
+  width: 16px;
+  height: 16px;
 }
 
 .economic-development-marker {
   border-color: #1bfa9b;
-  background: #1bfa9b;
+  background: rgba(27, 250, 155, 0.7);
 }
 
 .workforce-education-development-marker {
   border-color: #ba5543;
-  background: #ba5543;
+  background: rgba(186, 85, 67, 0.7);
 }
 
 .asset-infrastructure-development-marker {
   border-color: #fa3d1b;
-  background: #fa3d1b;
+  background: rgba(250, 61, 27, 0.7);
 }
 
 .shared-services-planning-marker {
   border-color: #49a57e;
-  background: #49a57e;
+  background: rgba(73, 165, 126, 0.7);
 }
 
 .community-development-marker {
   border-color: #7a524b;
-  background: #7a524b;
+  background: rgba(122, 82, 75, 0.7);
 }
 
 .marker-popup {
   width: 250px;
   background: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.95);
   z-index: 1000;
   transform: translate(-132.5px, calc(-100% - 18px)) scale(1);
   transform-origin: center bottom;
+  transition: all 0.2s var(--curve);
   @apply p-4 rounded-sm shadow relative;
 
   &__subheading {
-    transition: all 0.25s var(--curve);
+    transition: all 0.2s var(--curve);
     transition-delay: 0.025s;
     font-size: 8px;
     @apply uppercase font-bold leading-4;
   }
 
   &__badge {
-    transition: all 0.25s var(--curve);
+    transition: all 0.2s var(--curve);
     transition-delay: 0.025s;
     font-size: 8px;
     background: #eeeeee;
@@ -144,7 +140,7 @@ onClickOutside(() => {
 
 .marker-enter-active,
 .marker-leave-active {
-  transition: all 0.25s var(--curve);
+  transition: all 0.2s var(--curve);
   transform: translate(-132.5px, calc(-100% - 18px)) scale(1);
 
   .marker-popup__subheading {
@@ -158,6 +154,7 @@ onClickOutside(() => {
 
 .marker-enter-from,
 .marker-leave-to {
+  transition: all 0.2s var(--curve);
   opacity: 0;
   transform: translate(-132.5px, calc(-100% + 20px)) scale(0.35);
 

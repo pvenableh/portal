@@ -73,113 +73,120 @@ const normalizeUrl = (url) => {
 .marker {
     border-radius: 50%;
     /* background: rgba(1, 21, 41, 0.05); */
-    /* border: 7px solid rgba(1, 21, 41, 0.75); */
-    opacity: 0.85 !important;
-    width: 14px;
-    height: 14px;
+    border-width: 1.25px;
+    border-style: solid;
+    border-color: inherit;
+    opacity: 1 !important;
+    width: 16px;
+    height: 16px;
 }
 
 .arts-entertainment-marker {
     border-color: #8505fc;
-    background: #8505fc;
+    background: rgba(133, 5, 252, 0.7);
 }
 
 .museum-library-cultural-center-marker {
     border-color: #ffe712;
-    background: #ffe712;
+    background: rgba(255, 231, 18, 0.7);
 }
 
 .airports-marker {
     border-color: #7a524b;
-    background: #7a524b;
+    background: rgba(122, 82, 75, 0.7);
 }
 
 .parks-campgrounds-trails-marker {
     border-color: #04d13b;
-    background: #04d13b;
+    background: rgba(4, 209, 59, 0.7);
+    /* background: radial-gradient(circle, rgba(4, 209, 59, 1) 0%, rgba(255, 255, 255, 1) 100%); */
 }
 
 .university-college-marker {
     border-color: #1bfa9b;
-    background: #1bfa9b;
+    background: rgba(27, 250, 155, 0.7);
 }
 
 .ski-resort-marker {
     border-color: #ba5543;
-    background: #ba5543;
+    background: rgba(186, 85, 67, 0.7);
 }
 
 .racing-marker {
     border-color: #ffa812;
-    background: #ffa812;
+    background: rgba(255, 168, 18, 0.7);
 
 }
 
 .caves-marker {
     border-color: #80695b;
-    background: #80695b;
+    background: rgba(128, 105, 91, 0.7);
 }
 
 .family-fun-amusement-marker {
     border-color: #00bfff;
-    background: #00bfff;
+    background: rgba(0, 191, 255, 0.7);
 }
 
 .outdoor-fun-sports-marker {
     border-color: #fa3d1b;
-    background: #fa3d1b;
+    background: rgba(250, 61, 27, 0.7);
 }
 
 .indoor-fun-sports-marker {
     border-color: #de1cfc;
-    background: #de1cfc;
+    background: rgba(222, 28, 252, 0.7);
 }
 
 .medical-facility-marker {
     border-color: #12efff;
-    background: #12efff;
+    background: rgba(18, 239, 255, 0.7);
 }
 
 .craft-beverages-marker {
     border-color: #a6850f;
-    background: #a6850f;
+    background: rgba(166, 133, 15, 0.7);
 
 }
 
 .fairgrounds-marker {
     border-color: #a66435;
-    background: #a66435;
+    background: rgba(166, 100, 53, 0.7);
 
 }
 
 .carousel-marker {
     border-color: #003870;
-    background: #003870;
+    background: rgba(0, 56, 112, 0.7);
 }
 
 .golf-marker {
     border-color: #147530;
-    background: #147530;
+    background: rgba(20, 117, 48, 0.7);
 
 }
 
 .marker-popup {
     width: 250px;
     background: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.95);
+    opacity: 1;
     z-index: 1000;
     transform: translate(-125px, calc(-100% - 13px)) scale(1);
     transform-origin: center bottom;
+    transition: all 0.2s var(--curve);
     @apply p-4 rounded-sm shadow relative;
 
     &__subheading {
-        transition: all 0.25s var(--curve);
+        transition: all 0.2s var(--curve);
         transition-delay: 0.015s;
         font-size: 8px;
+
         @apply uppercase font-bold leading-4;
     }
 
     &__badge {
-        transition: all 0.25s var(--curve);
+        transition: all 0.2s var(--curve);
         transition-delay: 0.025s;
         font-size: 8px;
         background: #eeeeee;
@@ -204,7 +211,7 @@ const normalizeUrl = (url) => {
 
 .marker-enter-active,
 .marker-leave-active {
-    transition: all 0.25s var(--curve);
+    transition: all 0.2s var(--curve);
     transform: translate(-125px, calc(-100% - 13px)) scale(1);
 
     .marker-popup__subheading {
@@ -218,6 +225,7 @@ const normalizeUrl = (url) => {
 
 .marker-enter-from,
 .marker-leave-to {
+    transition: all 0.2s var(--curve);
     opacity: 0;
     transform: translate(-125px, calc(-100% + 20px)) scale(0.35);
 

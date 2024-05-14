@@ -40,7 +40,7 @@ const categories = computed(() => {
 });
 
 const selectedCategory = ref('');
-const selectedStatus = ref('all');
+const selectedStatus = ref('active');
 const markers = ref([]);
 
 // Initialize markers with items having coordinates
@@ -117,7 +117,7 @@ const filteredMarkers = computed(() => {
     </h2>
     <MapboxMap map-id="map-stats__map-1" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL ,
-      center: [-76.3667233, 42.3673604], // starting position
+      center: [-75.8667233, 42.3673604], // starting position
       zoom: 8, // starting zoom
     }">
       <MapMarker v-for="marker in filteredMarkers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
@@ -177,10 +177,10 @@ const filteredMarkers = computed(() => {
           class="transition-all hover:bg-[var(--cyan2)] hover:text-gray-400 uppercase font-bold text-xs mr-1 map-stats__directory"
           :class="{ 'bg-gray-400 text-white': selectedStatus === 'pending' }">
           Pending </UButton>
-        <UButton @click="filterByStatus('all')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
+        <!-- <UButton @click="filterByStatus('all')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
           class="transition-all hover:bg-[var(--cyan2)] hover:text-gray-400 uppercase font-bold text-xs map-stats__directory"
           :class="{ 'bg-gray-400 text-white': selectedStatus === 'all' }">
-          All </UButton>
+          All </UButton> -->
       </div>
       <h3 v-for=" (category, index) in categories" :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-1 lg:mb-3 text-[12px]" :class="{
