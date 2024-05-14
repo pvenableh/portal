@@ -37,7 +37,8 @@ onClickOutside(() => {
   <div>
     <div ref="markerRef" @click="handleClick" class="marker rounded-full relative"
       :class="slugify(item.category) + '-marker'" :style="{ zIndex: activeMarkerId === markerId ? '999' : '1' }">
-      <transition name="scale">
+
+      <transition name="marker">
         <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
           <h4 class="marker-popup__subheading mb-4">{{ item.category }}</h4>
           <h4 class="marker-popup__subheading mb-1"><span class="font-body opacity-50">Status:</span> {{ item.status }}
@@ -64,12 +65,20 @@ onClickOutside(() => {
 </template>
 <style>
 .marker {
-  border-radius: 50%;
+
   /* background: rgba(1, 21, 41, 0.05); */
-  /* border: 7px solid rgba(1, 21, 41, 0.75); */
+  border: 7px solid rgba(1, 21, 41, 0.75);
   opacity: 0.85 !important;
   width: 14px;
   height: 14px;
+  border-radius: 50%;
+  /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.05),
+    inset 0 0 10px rgba(255, 255, 255, 0.25); */
+  transform: translate(-50%, -50%);
+  position: absolute;
+
+
+
 }
 
 .economic-development-marker {
@@ -101,15 +110,20 @@ onClickOutside(() => {
   width: 250px;
   background: rgba(255, 255, 255, 0.95);
   z-index: 1000;
-  transform: translate(-125px, calc(-100% - 20px));
-  @apply p-4 rounded-sm shadow relative backdrop-blur-md;
+  transform: translate(-132.5px, calc(-100% - 18px)) scale(1);
+  transform-origin: center bottom;
+  @apply p-4 rounded-sm shadow relative;
 
   &__subheading {
+    transition: all 0.25s var(--curve);
+    transition-delay: 0.025s;
     font-size: 8px;
     @apply uppercase font-bold leading-4;
   }
 
   &__badge {
+    transition: all 0.25s var(--curve);
+    transition-delay: 0.025s;
     font-size: 8px;
     background: #eeeeee;
     @apply uppercase font-bold leading-4 rounded shadow px-2 mr-2 mb-2;
@@ -125,6 +139,34 @@ onClickOutside(() => {
   border-color: rgba(255, 255, 255, 0.95) transparent transparent transparent;
   transform: rotate(0deg);
   left: calc(50% - 13px);
-  @apply absolute -bottom-[15px] shadow-lg;
+  @apply absolute -bottom-[15px];
+}
+
+.marker-enter-active,
+.marker-leave-active {
+  transition: all 0.25s var(--curve);
+  transform: translate(-132.5px, calc(-100% - 18px)) scale(1);
+
+  .marker-popup__subheading {
+    transform: translateY(0px);
+  }
+
+  .marker-popup__badge {
+    transform: translateY(0px);
+  }
+}
+
+.marker-enter-from,
+.marker-leave-to {
+  opacity: 0;
+  transform: translate(-132.5px, calc(-100% + 20px)) scale(0.35);
+
+  .marker-popup__subheading {
+    transform: translateY(30px);
+  }
+
+  .marker-popup__badge {
+    transform: translateY(40px);
+  }
 }
 </style>
