@@ -67,7 +67,7 @@ onClickOutside(() => {
 .marker {
   border-radius: 50%;
   /* background: rgba(1, 21, 41, 0.05); */
-  border-width: 1.25px;
+  border-width: 1.5px;
   border-style: solid;
   border-color: inherit;
   opacity: 1 !important;
