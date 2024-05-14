@@ -132,7 +132,7 @@ const filteredMarkers = computed(() => {
           </h4>
           <h1 class="uppercase font-bold leading-4">
             <span class="font-body opacity-50">Project:</span>
-            {{ marker.name }}
+            {{ marker.name }} Peter
           </h1>
           <h4 class="uppercase font-bold text-xs leading-4" style="font-size: 8px">
             <span class="font-body opacity-50">Sponsor:</span>

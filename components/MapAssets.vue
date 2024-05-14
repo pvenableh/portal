@@ -95,17 +95,8 @@ function clearCategory() {
           :options="{
       color: '#ff0000',
       lnglat: marker.location.coordinates,
-    }" :lnglat="marker.location.coordinates">
-          <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
+    }" :lnglat="marker.location.coordinates" />
 
-            <h1 class="uppercase font-bold leading-4">
-              <span class="font-body opacity-50">Project:</span>
-              {{ marker.name }}
-            </h1>
-
-
-          </MapPopup>
-        </MapMarkerAssets>
 
         <MapboxSource source-id="ST84" :source="{
       type: 'geojson',

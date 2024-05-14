@@ -9,6 +9,7 @@ const props = defineProps<{
   options: MarkerOptions & { lnglat: [number, number] }
 }>()
 const markerRef = ref<HTMLElement | null>(null)
+const activeMarkerId = ref<string | null>(null)
 
 const marker = defineMapboxMarker(
   props.markerId,
@@ -21,15 +22,21 @@ const marker = defineMapboxMarker(
 
 const show = ref(false)
 
+const handleClick = () => {
+  show.value = !show.value
+  activeMarkerId.value = show.value ? props.markerId : null
+}
+
 onClickOutside(() => {
   show.value = false
+  activeMarkerId.value = null
 })
 </script>
 
 <template>
   <div>
-    <div ref="markerRef" @click="show = !show" class="marker rounded-full relative"
-      :class="slugify(item.category) + '-marker'">
+    <div ref="markerRef" @click="handleClick" class="marker rounded-full relative"
+      :class="slugify(item.category) + '-marker'" :style="{ zIndex: activeMarkerId === markerId ? '999' : '1' }">
       <transition name="scale">
         <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
           <h4 class="marker-popup__subheading mb-4">{{ item.category }}</h4>
@@ -95,7 +102,7 @@ onClickOutside(() => {
   background: rgba(255, 255, 255, 0.95);
   z-index: 1000;
   transform: translate(-125px, calc(-100% - 20px));
-  @apply p-4 rounded-sm shadow relative;
+  @apply p-4 rounded-sm shadow relative backdrop-blur-md;
 
   &__subheading {
     font-size: 8px;
@@ -110,12 +117,14 @@ onClickOutside(() => {
 }
 
 .marker-popup::after {
+  content: '';
   width: 0px;
   height: 0px;
   border-style: solid;
-  border-width: 150px 100px 0 100px;
-  border-color: #ff4532 transparent transparent transparent;
+  border-width: 15px 20px 0 20px;
+  border-color: rgba(255, 255, 255, 0.95) transparent transparent transparent;
   transform: rotate(0deg);
-  @apply absolute -bottom-[20px] left-[50%];
+  left: calc(50% - 13px);
+  @apply absolute -bottom-[15px] shadow-lg;
 }
 </style>
