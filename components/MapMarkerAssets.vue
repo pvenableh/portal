@@ -74,8 +74,8 @@ const normalizeUrl = (url) => {
 }
 
 .arts-entertainment-marker {
-    border-color: #502989;
-    background: #502989;
+    border-color: #8505fc;
+    background: #8505fc;
 }
 
 .museum-library-cultural-center-marker {
@@ -89,8 +89,8 @@ const normalizeUrl = (url) => {
 }
 
 .parks-campgrounds-trails-marker {
-    border-color: #fa3d1b;
-    background: #fa3d1b;
+    border-color: #04d13b;
+    background: #04d13b;
 }
 
 .university-college-marker {
@@ -120,8 +120,8 @@ const normalizeUrl = (url) => {
 }
 
 .outdoor-fun-sports-marker {
-    border-color: #04d13b;
-    background: #04d13b;
+    border-color: #fa3d1b;
+    background: #fa3d1b;
 }
 
 .indoor-fun-sports-marker {
@@ -147,13 +147,13 @@ const normalizeUrl = (url) => {
 }
 
 .carousel-marker {
-    border-color: #ff12db;
-    background: #ff12db;
+    border-color: #003870;
+    background: #003870;
 }
 
 .golf-marker {
-    border-color: #02a378;
-    background: #02a378;
+    border-color: #147530;
+    background: #147530;
 
 }
 

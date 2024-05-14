@@ -113,6 +113,8 @@ const filteredMarkers = computed(() => {
             class="inline-block "> {{ selectedStatus }} </span> {{ selectedCategory }}</span>
         {{ collection }}</span>
     </h2>
+    <h2 v-else class="w-full max-w-96 mx-auto text-center uppercase my-4 font-bold" style="font-size: 11px">No Results
+    </h2>
     <MapboxMap map-id="map-stats__map-1" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL ,
       center: [-76.3667233, 42.3673604], // starting position
@@ -159,23 +161,29 @@ const filteredMarkers = computed(() => {
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
-      class="lg:absolute lg:left-[0px] lg:top-[60px] pl-[10px] lg:pt-[60px] h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col hidden lg:flex pr-[20px] shadow-lg border-r map-stats__directory">
-      <div class="flex flex-row w-full mb-6">
-        <UButton @click="filterByStatus('all')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
-          class="transition-all uppercase font-bold text-xs mr-1 map-stats__directory"
-          :class="{ 'bg-gray-400 text-white hover:text-black': selectedStatus === 'all' }">
-          All </UButton>
+      class="lg:absolute lg:left-[0px] lg:top-[60px] pl-[10px] lg:pt-[60px] lg:h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col flex lg:pr-[20px] shadow-lg border-r map-stats__directory">
+      <div class="flex flex-row w-full mb-2 lg:mb-6">
+
+
         <UButton @click="filterByStatus('active')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
-          class="transition-all uppercase font-bold text-xs mr-1 map-stats__directory"
-          :class="{ 'bg-gray-400 text-white hover:text-black': selectedStatus === 'active' }">
+          class="transition-all hover:bg-[var(--cyan2)] hover:text-gray-400 uppercase font-bold text-xs mr-1 map-stats__directory"
+          :class="{ 'bg-gray-400 text-white': selectedStatus === 'active' }">
           Active </UButton>
         <UButton @click="filterByStatus('completed')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
-          class="transition-all uppercase font-bold text-xs map-stats__directory"
-          :class="{ 'bg-gray-400 text-white hover:text-black': selectedStatus === 'completed' }">
+          class="transition-all hover:bg-[var(--cyan2)] hover:text-gray-400 uppercase font-bold text-xs mr-1  map-stats__directory"
+          :class="{ 'bg-gray-400 text-white': selectedStatus === 'completed' }">
           Completed </UButton>
+        <UButton @click="filterByStatus('pending')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
+          class="transition-all hover:bg-[var(--cyan2)] hover:text-gray-400 uppercase font-bold text-xs mr-1 map-stats__directory"
+          :class="{ 'bg-gray-400 text-white': selectedStatus === 'pending' }">
+          Pending </UButton>
+        <UButton @click="filterByStatus('all')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
+          class="transition-all hover:bg-[var(--cyan2)] hover:text-gray-400 uppercase font-bold text-xs map-stats__directory"
+          :class="{ 'bg-gray-400 text-white': selectedStatus === 'all' }">
+          All </UButton>
       </div>
       <h3 v-for=" (category, index) in categories" :key="index"
-        class="uppercase tracking-wide font-bold cursor-pointer mb-4 text-sm map-stats__directory-item" :class="{
+        class="uppercase tracking-wide font-bold cursor-pointer mb-1 lg:mb-3 text-[12px]" :class="{
       'text-[var(--red)]': selectedCategory === category.items[0].category,
     }" @click="selectCategory(category)">
         <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{
@@ -183,9 +191,9 @@ const filteredMarkers = computed(() => {
     }}</span>
         {{ category.items[0].category }}
 
-        <span class="h-4 w-4 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
+        <span class="h-2 w-2 mr-3 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
       </h3>
-      <div class="w-full flex-row flex-wrap max-w-96">
+      <div class="flex w-full flex-row flex-wrap mb-6 mt-2 sm:mt-3 lg:mb-0 lg:max-w-96">
         <h5 class="w-full uppercase text-xs tracking-wide">
           Showing
           <span class="font-bold">
@@ -204,13 +212,13 @@ const filteredMarkers = computed(() => {
 <style>
 .map-box {
   width: 100%;
-  height: 560px;
+  min-height: 650px;
 
   &___directory {
     z-index: 10;
     height: 100%;
     z-index: 10;
-    @apply absolute left-[10px] top-[40px];
+    @apply lg:absolute lg:left-[10px] lg:top-[40px];
 
     &-item {
       font-size: 13px;
@@ -238,13 +246,16 @@ const filteredMarkers = computed(() => {
     @apply inline-block uppercase font-bold leading-4 rounded shadow px-2 my-2 cursor-pointer;
   }
 
-  #map-stats__map,
-  #map-stats__map-1,
-  #map-stats__map-2 {
+
+  #map-stats__map-1 {
     width: 100%;
-    height: 500px;
+
     z-index: 5;
-    @apply absolute left-0 top-[60px] border-t border-b;
+    @apply absolute lg:left-0 top-[200px] md:top-[160px] lg:top-[60px] border-t border-b;
+
+    @media (min-width: theme('screens.md')) {
+      /* height: 500px; */
+    }
   }
 }
 </style>

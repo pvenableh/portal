@@ -85,7 +85,7 @@ function clearCategory() {
           Show All {{ items.length }}</UButton>
       </div>
     </div>
-    <div class="w-full h-[560px] relative">
+    <div class="w-full h-[650px] relative">
       <MapboxMap map-id="map-stats__map-4" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL ,
       center: [-75.6667233, 42.3673604], // starting position
@@ -130,8 +130,10 @@ function clearCategory() {
 <style>
 .map-stats {
   width: 100%;
-  height: 650px;
 
+  min-height: 650px;
+
+  @media (min-width: theme('screens.md')) {}
 }
 
 .assets-map___directory {
@@ -162,13 +164,16 @@ function clearCategory() {
 }
 
 #map-stats__map,
-#map-stats__map-1,
 #map-stats__map-2,
 #map-stats__map-4 {
   width: 100%;
-  height: 500px;
+  height: 650px;
   z-index: 5;
   @apply absolute left-0 top-[40px];
+
+  @media (min-width: theme('screens.md')) {
+    height: 500px;
+  }
 }
 
 .mapboxgl-popup-close-button {

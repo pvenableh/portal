@@ -74,7 +74,7 @@ const colors = ref([
     category: 'Airports',
   },
   {
-    color: '#fa3d1b',
+    color: '#04d13b;',
     category: 'Parks / Campgrounds / Trails',
   },
   {
@@ -82,11 +82,11 @@ const colors = ref([
     category: 'University / College',
   },
   {
-    color: '#02a378',
+    color: '#147530',
     category: 'Golf',
   },
   {
-    color: '#ff12db;',
+    color: '#003870;',
     category: 'Carousel',
   },
   {
@@ -106,7 +106,7 @@ const colors = ref([
     category: 'Ski Resort',
   },
   {
-    color: '#502989;',
+    color: '#8505fc;',
     category: 'Arts & Entertainment',
   },
   {
@@ -118,7 +118,7 @@ const colors = ref([
     category: 'Family Fun / Amusement',
   },
   {
-    color: '#04d13b;',
+    color: ' #fa3d1b;',
     category: 'Outdoor Fun & Sports',
   },
   {
