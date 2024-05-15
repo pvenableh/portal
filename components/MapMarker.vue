@@ -5,7 +5,15 @@ import { onClickOutside } from '@vueuse/core'
 
 const props = defineProps<{
   markerId: string
-  item: object
+  item: {
+    id: string
+    name: string
+    status: string
+    sponsor: string
+    category: string
+    counties: { counties_id: { county: string } }[]
+    location: { coordinates: [number, number] }
+  }
   options: MarkerOptions & { lnglat: [number, number] }
 }>()
 const markerRef = ref<HTMLElement | null>(null)
@@ -73,6 +81,8 @@ onClickOutside(() => {
   opacity: 1 !important;
   width: 16px;
   height: 16px;
+  /* box-shadow: 0 20px 30px rgba(0, 0, 0, 0.05), 0 10px 10px rgba(0, 0, 0, 0.075); */
+
 }
 
 .economic-development-marker {

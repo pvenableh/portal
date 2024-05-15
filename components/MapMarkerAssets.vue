@@ -81,6 +81,10 @@ const normalizeUrl = (url) => {
     height: 16px;
 }
 
+.marker:hover {
+    @apply animate-pulse;
+}
+
 .arts-entertainment-marker {
     border-color: #8505fc;
     background: rgba(133, 5, 252, 0.7);

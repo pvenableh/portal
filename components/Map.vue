@@ -97,6 +97,28 @@ const filteredMarkers = computed(() => {
   }
   return filtered;
 });
+const isMapLoaded = ref(false)
+const routeData = ref(null)
+
+const fetchRoute = async (start, end) => {
+  const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${start.join(',')};${end.join(',')};${middle.join(',')}?steps=true&geometries=geojson&access_token=pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng`
+  const response = await fetch(url)
+
+  const data = await response.json()
+  console.log(data)
+  routeData.value = data.routes[0].geometry
+  console.log(routeData.value)
+}
+
+// Example coordinates, replace with your actual start and end coordinates
+const start = [-75.8667233, 42.3673604]
+const middle = [-75.0621865416119, 42.4542010027431]
+const end = [-75.5000000, 42.0000000]
+
+const onMapLoad = async () => {
+  isMapLoaded.value = true
+  // await fetchRoute(start, end)
+}
 
 </script>
 <template>
@@ -116,39 +138,39 @@ const filteredMarkers = computed(() => {
     <h2 v-else class="w-full max-w-96 mx-auto text-center uppercase my-4 font-bold" style="font-size: 11px">No Results
     </h2>
     <MapboxMap map-id="map-stats__map-1" :options="{
-      style: 'mapbox://styles/mapbox/light-v11', // style URL ,
+      style: 'mapbox://styles/mapbox/light-v11', // style URL
       center: [-75.8667233, 42.3673604], // starting position
       zoom: 8, // starting zoom
-    }">
+    }" @load="onMapLoad">
       <MapMarker v-for="marker in filteredMarkers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
         :options="{
       color: '#ff0000',
       lnglat: marker.location.coordinates,
-    }" :lnglat="marker.location.coordinates">
-        <MapPopup :popup-id="'popup-' + marker.id" :lnglat="marker.location.coordinates">
-          <h4 class="uppercase font-bold text-xs leading-4" style="font-size: 8px">
-            <span class="font-body opacity-50">Status:</span>
-            {{ marker.status }}
-          </h4>
-          <h1 class="uppercase font-bold leading-4">
-            <span class="font-body opacity-50">Project:</span>
-            {{ marker.name }} Peter
-          </h1>
-          <h4 class="uppercase font-bold text-xs leading-4" style="font-size: 8px">
-            <span class="font-body opacity-50">Sponsor:</span>
-            {{ marker.sponsor }}
-          </h4>
-          <h5 v-for="(county, index) in marker.counties" :key="index">
-            {{ county.county }}
-          </h5>
-        </MapPopup>
-      </MapMarker>
+    }" :lnglat="marker.location.coordinates" />
 
-      <MapboxSource source-id="ST82" :source="{
+
+      <!-- Route Source and Layer -->
+      <!-- <MapboxSource v-if="routeData" source-id="route" :source="{
+      type: 'geojson',
+      data: routeData,
+    }" />
+      <MapboxLayer v-if="routeData" :layer="{
+      source: 'route',
+      id: 'route-layer',
+      type: 'line',
+      layout: {
+        'line-join': 'round',
+        'line-cap': 'round',
+      },
+      paint: { 'line-color': '#3887be', 'line-width': 5 },
+    }" /> -->
+
+
+      <MapboxSource v-if="isMapLoaded" source-id="ST82" :source="{
       type: 'geojson',
       data: '/json/southerntier8.geojson',
     }" />
-      <MapboxLayer :layer="{
+      <MapboxLayer v-if="isMapLoaded" :layer="{
       source: 'ST82',
       id: 'geojson-layer-2',
       type: 'line',
@@ -158,6 +180,7 @@ const filteredMarkers = computed(() => {
       },
       paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
     }" />
+
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
