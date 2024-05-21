@@ -162,8 +162,8 @@ const colors = ref([
         lands & forests
       </h5>
     </div>
-    <div class="w-full flex-col justify-center items-center my-20">
-      <BlocksPageHeadingOne title="Elevate Your Mind" class="w-full mb-6" />
+    <div class="w-auto mx-auto flex-col justify-center items-center my-20">
+      <BlocksPageHeadingOne title="Elevate Your Mind" class="w-auto mx-auto mb-6 text-center" />
       <h2 class="page__heading-two my-6">
         <BlocksSo height="2px" /> Academic / Higher Education
       </h2>
