@@ -5,7 +5,7 @@ const { readItems } = useDirectusItems();
 
 
 const industries = await readItems('industries', {
-  fields: ['name,short_name,color,statistics.title,statistics.number,statistics.description,statistics.year,statistics.county.county'],
+  fields: ['name,short_name,color,description,statistics.title,statistics.number,statistics.description,statistics.year,statistics.county.county'],
   filter: {
     status: {
       _eq: 'published',
@@ -14,7 +14,7 @@ const industries = await readItems('industries', {
 });
 
 const statistics = ref(industries.map(item => {
-  const row = { color: item.color, industry: item.name, total: 0 };
+  const row = { industry: { name: item.name, color: item.color, description: item.description }, total: 0 };
   item.statistics.forEach(stat => {
     const number = parseFloat(stat.number); // Convert the number to a float
     if (!isNaN(number)) {
@@ -29,8 +29,6 @@ const statistics = ref(industries.map(item => {
 
 const columns = [
   {
-    key: 'color'
-  }, {
     key: 'industry',
   }, {
     key: 'Broome',
@@ -75,7 +73,7 @@ const columns = [
     label: 'Total'
   }]
 
-const highestNumberClass = 'highlight-highest';
+
 
 const highlightHighest = computed(() => {
   return statistics.value.map(row => {
@@ -119,24 +117,34 @@ const formatNumber = number => {
               :class="item.color === '#00FFFF' || item.color === '#D3D7DF' || item.color === '#AEFF00' || item.color === '#F0FF1A' ? 'text-indigo-950' : 'text-white'">
               {{ item.name }}</h2>
           </div>
-          <div
-            class="rounded-full h-20 w-20 lg:h-28 lg:w-28 2xl:h-36 2xl:w-36 flex items-center justify-center xl:shadow-lg industry-circle mb-1 xl:mb-0 text-white -ml-2"
-            style="background-color:red">
-            <h2>Tourism</h2>
-          </div>
         </div>
 
       </div>
       <div class="w-full my-20 industries__statistics">
         <UTable :columns="columns" :rows="highlightHighest" class="">
           <template #color-data="{ row }">
-            <span class="h-3 w-3 rounded-full inline-block" :style="'background:' + row.color"></span>
+
+          </template>
+          <template #industry-data="{ row }" class="pl-4 relative">
+            <div class="pl-4 relative">
+              <span class="h-3 w-3 rounded-full absolute -left-2" :style="'background:' + row.industry.color"></span>
+              <h3 class="uppercase">{{
+      row.industry.name }}
+              </h3>
+              <p class="text-gray-500 mt-2 text-[9px]" v-if="row.industry.description"><span class="block text-sky-400">
+                  <UTooltip text="NAICS Codes from census.gov">
+                    <UIcon name="i-heroicons-information-circle" />
+                    SECTOR(S):
+                  </UTooltip>
+                </span><span class="opacity-75">{{ row.industry.description
+                  }}</span></p>
+            </div>
           </template>
           <template
             v-for="county in ['Broome', 'Chenango', 'Cortland', 'Delaware', 'Otsego', 'Schoharie', 'Tioga', 'Tompkins']"
             #[`${county}-data`]="{ row }">
             <span :class="{ 'highlight-highest': row.highestCounty === county }">{{ row[county] !== undefined ?
-      row[county] : '-' }}</span>
+      formatNumber(row[county]) : '-' }}</span>
           </template>
           <template #total-data="{ row }">
             <span>{{ formatNumber(row.total) }}</span>
@@ -182,7 +190,7 @@ const formatNumber = number => {
       }
 
       td {
-        @apply uppercase text-[10px] leading-3 tracking-wider font-bold max-w-60 whitespace-break-spaces;
+        @apply text-[10px] leading-3 tracking-wide font-bold max-w-60 whitespace-break-spaces;
       }
 
       .highlight-highest {
