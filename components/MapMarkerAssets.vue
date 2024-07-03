@@ -20,6 +20,14 @@ const marker = defineMapboxMarker(
     }
 )
 
+const address = computed(() => {
+    if (props.item.zip) {
+        return `${props.item.address} ${props.item.city}, ${props.item.state} ${props.item.zip}`
+    } else {
+        return `${props.item.address} ${props.item.city}, ${props.item.state}`
+    }
+});
+
 const show = ref(false)
 
 const handleClick = () => {
@@ -59,10 +67,10 @@ const normalizeUrl = (url) => {
                             :to="normalizeUrl(item.website)" :ui="{ rounded: 'rounded-full' }" target="_blank"
                             size="2xs" color="gray" variant="outline" label="Website" :trailing="false"
                             class="mr-2 mb-2 text-[10px] uppercase shadow-lg" />
-                        <UButton v-if="item.address && item.city && item.zip" icon="i-heroicons-map"
-                            :to="'https://www.google.com/maps/place/' + item.address + ' ' + item.city + ', ' + item.state + ' ' + item.zip"
-                            :ui="{ rounded: 'rounded-full' }" target="_blank" size="2xs" color="gray" variant="outline"
-                            label="Directions" :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg" />
+                        <UButton v-if="address" icon="i-heroicons-map"
+                            :to="'https://www.google.com/maps/place/' + address" :ui="{ rounded: 'rounded-full' }"
+                            target="_blank" size="2xs" color="gray" variant="outline" label="Directions"
+                            :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg" />
                     </div>
                 </div>
             </transition>
