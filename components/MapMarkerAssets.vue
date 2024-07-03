@@ -80,8 +80,7 @@ const normalizeUrl = (url) => {
             :class="slugify(item.category) + '-marker'" :style="{ zIndex: activeMarkerId === markerId ? '999' : '1' }">
             <transition name="marker">
                 <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
-                    <!-- <UButton color="gray" variant="solid" :ui="{ rounded: 'rounded-full' }" size="2xs"
-                        icon="i-heroicons-x-circle-solid" class="text-[10px] uppercase absolute right-0" /> -->
+
                     <h4 class="marker-popup__subheading mb-4"><span class="rounded-full relative h-2 w-2 inline-block"
                             :class="slugify(item.category) + '-marker'"></span> {{ item.category }}</h4>
 
@@ -101,7 +100,7 @@ const normalizeUrl = (url) => {
                             size="2xs" color="gray" variant="outline" label="Website" :trailing="false"
                             class="mr-2 mb-2 text-[10px] uppercase shadow-lg" @click.stop />
                         <UButton v-if="address" icon="i-heroicons-map"
-                            :to="'https://www.google.com/maps/place/' + options.lnglat[1] + ',' + options.lnglat[0]"
+                            :to="'https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=' + options.lnglat[1] + ',' + options.lnglat[0]"
                             :ui="{ rounded: 'rounded-full' }" target="_blank" size="2xs" color="gray" variant="outline"
                             label="Directions" :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg"
                             @click.stop />
