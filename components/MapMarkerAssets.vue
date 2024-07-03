@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { MarkerOptions } from 'mapbox-gl'
 import { defineMapboxMarker } from '#imports'
-import { onClickOutside } from '@vueuse/core'
+import { onClickOutside, useClipboard } from '@vueuse/core'
+const toast = useToast()
 
 const props = defineProps<{
     markerId: string
@@ -21,12 +22,34 @@ const marker = defineMapboxMarker(
 )
 
 const address = computed(() => {
-    if (props.item.zip) {
-        return `${props.item.address} ${props.item.city}, ${props.item.state} ${props.item.zip}`
-    } else {
-        return `${props.item.address} ${props.item.city}, ${props.item.state}`
+    let address = props.item.address
+    if (props.item.city) {
+        address += ` ${props.item.city}`
     }
+    if (props.item.state) {
+        address += `, ${props.item.state}`
+    }
+    if (props.item.zip) {
+        address += ` ${props.item.zip}`
+    }
+    return address
 });
+
+const { copy, isSupported } = useClipboard()
+
+const copyText = async () => {
+    if (isSupported) {
+        await copy(address.value)
+        toast.add({
+            icon: 'i-heroicons-exclamation-triangle',
+            title: 'Address copied to clipboard.',
+            timeout: 3000,
+            color: 'cyan',
+            closeButton: { icon: 'i-heroicons-x-mark', color: 'cyan', variant: 'solid', padded: true, size: '2xs', ui: { rounded: 'rounded-full' } },
+            position: 'top-0 bottom-auto'
+        })
+    }
+}
 
 const show = ref(false)
 
@@ -35,7 +58,8 @@ const handleClick = () => {
     activeMarkerId.value = show.value ? props.markerId : null
 }
 
-onClickOutside(() => {
+
+onClickOutside(markerRef, () => {
     show.value = false
     activeMarkerId.value = null
 })
@@ -56,21 +80,31 @@ const normalizeUrl = (url) => {
             :class="slugify(item.category) + '-marker'" :style="{ zIndex: activeMarkerId === markerId ? '999' : '1' }">
             <transition name="marker">
                 <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
+                    <!-- <UButton color="gray" variant="solid" :ui="{ rounded: 'rounded-full' }" size="2xs"
+                        icon="i-heroicons-x-circle-solid" class="text-[10px] uppercase absolute right-0" /> -->
                     <h4 class="marker-popup__subheading mb-4"><span class="rounded-full relative h-2 w-2 inline-block"
                             :class="slugify(item.category) + '-marker'"></span> {{ item.category }}</h4>
 
                     <h1 class="uppercase font-bold leading-4 marker-popup__heading">
                         {{ item.name }}
                     </h1>
+                    <h5 v-if="address" class="uppercase text-[8px] text-gray-500 flex flex-row items-center"><span
+                            class="inline-block">{{ address
+                            }}</span>
+                        <UButton color="gray" variant="solid" :ui="{ rounded: 'rounded-full' }" size="xs"
+                            icon="i-heroicons-clipboard-document" class="text-[10px] uppercase ml-2"
+                            @click.stop="copyText" />
+                    </h5>
                     <div class="flex flex-row mt-4">
                         <UButton v-if="item.website" icon="i-heroicons-computer-desktop"
                             :to="normalizeUrl(item.website)" :ui="{ rounded: 'rounded-full' }" target="_blank"
                             size="2xs" color="gray" variant="outline" label="Website" :trailing="false"
-                            class="mr-2 mb-2 text-[10px] uppercase shadow-lg" />
+                            class="mr-2 mb-2 text-[10px] uppercase shadow-lg" @click.stop />
                         <UButton v-if="address" icon="i-heroicons-map"
-                            :to="'https://www.google.com/maps/place/' + address" :ui="{ rounded: 'rounded-full' }"
-                            target="_blank" size="2xs" color="gray" variant="outline" label="Directions"
-                            :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg" />
+                            :to="'https://www.google.com/maps/place/' + options.lnglat[1] + ',' + options.lnglat[0]"
+                            :ui="{ rounded: 'rounded-full' }" target="_blank" size="2xs" color="gray" variant="outline"
+                            label="Directions" :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg"
+                            @click.stop />
                     </div>
                 </div>
             </transition>
