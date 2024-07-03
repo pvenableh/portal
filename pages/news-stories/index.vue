@@ -4,6 +4,7 @@ const route = useRoute();
 const { readItems } = useDirectusItems();
 const news = await readItems('news', {
   fields: ['*'],
+  sort: '-date_published',
   filter: {
     status: {
       _eq: 'published',
