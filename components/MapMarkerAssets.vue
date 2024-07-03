@@ -99,10 +99,11 @@ const normalizeUrl = (url) => {
                             :to="normalizeUrl(item.website)" :ui="{ rounded: 'rounded-full' }" target="_blank"
                             size="2xs" color="gray" variant="outline" label="Website" :trailing="false"
                             class="mr-2 mb-2 text-[10px] uppercase shadow-lg" @click.stop />
+                        <!-- :to="'https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=' + options.lnglat[1] + ',' + options.lnglat[0]" -->
                         <UButton v-if="address" icon="i-heroicons-map"
-                            :to="'https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=' + options.lnglat[1] + ',' + options.lnglat[0]"
+                            :to="'https://www.google.com/maps/place/' + options.lnglat[1] + ',' + options.lnglat[0]"
                             :ui="{ rounded: 'rounded-full' }" target="_blank" size="2xs" color="gray" variant="outline"
-                            label="Directions" :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg"
+                            label="Map It!" :trailing="false" class="mr-2 mb-2 text-[10px] uppercase shadow-lg"
                             @click.stop />
                     </div>
                 </div>
