@@ -27,9 +27,12 @@
     "nuxt": "^3.11.1",
     "nuxt-directus-next": "^0.0.15",
     "nuxt-mapbox": "^1.5.9",
+    "nuxt-qrcode": "^0.1.1",
     "nuxt-schema-org": "3.3.2",
+    "pica": "^9.0.1",
     "postcss": "^8.4.37",
     "prettier": "^2.8.8",
+    "qrcode": "^1.5.3",
     "uuid": "^9.0.1"
   },
   "dependencies": {

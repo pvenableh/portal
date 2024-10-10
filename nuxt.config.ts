@@ -7,6 +7,14 @@ export default defineNuxtConfig({
     },
   },
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    googleMapsApiKey: 'AIzaSyB1D-WWH7iRloGgME3afABm9s5EYGSSquQ',
+    directusUrl: process.env.DIRECTUS_URL,
+    assetsUrl: process.env.ASSETS_URL,
+    public: {
+      directusUrl: process.env.DIRECTUS_URL,
+    },
+  },
   modules: [
     '@nuxt/devtools',
     '@nuxt/ui',
@@ -16,6 +24,7 @@ export default defineNuxtConfig({
     '@samk-dev/nuxt-vcalendar',
     'nuxt-directus-next',
     'nuxt-mapbox',
+    'nuxt-qrcode',
     'nuxt-swiper',
   ],
   plugins: [
@@ -45,14 +54,7 @@ export default defineNuxtConfig({
     injectPosition: 0,
     viewer: true,
   },
-  publicRuntimeConfig: {
-    googleMapsApiKey: 'AIzaSyB1D-WWH7iRloGgME3afABm9s5EYGSSquQ',
-    directusUrl: process.env.DIRECTUS_URL,
-    assetsUrl: process.env.ASSETS_URL,
-    public: {
-      directusUrl: process.env.DIRECTUS_URL,
-    },
-  },
+
   build: {
     // postcss: {
     //   postcssOptions: {

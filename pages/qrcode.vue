@@ -2,58 +2,61 @@
     <div class="min-h-[500px] flex items-center justify-center flex-col">
         <h2 class="tracking-widest font-bold">QR CODE GENERATOR</h2>
         <div class="my-6"><input type="text" v-model="value" placeholder="Enter a valid URL"
-                class="rounded px-4 py-1 shadow" style="width:350px" disabled /></div>
+                class="rounded px-4 py-1 shadow" style="width:350px" /></div>
         <div class="">
-            <qrcode-vue ref="mySvg" :value="value" :size="350" :level="level" :render-as="renderAs" />
+            <qrcode-vue ref="qrCodeRef" :value="value" :size="350" level="Q" render-as="svg" />
         </div>
-        <button @click="exportSvgAsImage">Export SVG</button>
+        <UButton color="gray" variant="outline" class="uppercase tracking-wide m-12" @click="exportSvgAsPng">Export
+            SVG
+        </UButton>
     </div>
 </template>
 <script setup lang="ts">
-import QrcodeVue, { type Level, type RenderAs } from 'qrcode.vue'
+import QrcodeVue from 'qrcode.vue'
 const value = ref('https://portal-huestudios.vercel.app')
-const level = ref<Level>('Q')
-const renderAs = ref<RenderAs>('svg')
+const qrCodeRef = ref()
 
-const mySvg = ref(null);
+const exportSvgAsPng = async () => {
+    if (!qrCodeRef.value) return
 
-const exportSvgAsImage = () => {
-    const svg = mySvg.value;
+    try {
+        // Get the SVG element
+        const svgElement = qrCodeRef.value.$el
 
-    // Check if the SVG element is available
-    if (!svg) {
-        console.error("SVG element not found");
-        return;
+        // Create a canvas element
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+
+        // Set canvas size to match SVG
+        const svgRect = svgElement.getBoundingClientRect()
+        canvas.width = svgRect.width
+        canvas.height = svgRect.height
+
+        // Convert SVG to data URL
+        const svgData = new XMLSerializer().serializeToString(svgElement)
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
+        const DOMURL = window.URL || window.webkitURL || window
+        const url = DOMURL.createObjectURL(svgBlob)
+
+        // Create image from SVG
+        const img = new Image()
+        img.onload = () => {
+            // Draw image to canvas
+            ctx?.drawImage(img, 0, 0)
+            DOMURL.revokeObjectURL(url)
+
+            // Convert canvas to PNG and trigger download
+            const pngUrl = canvas.toDataURL('image/png')
+            const downloadLink = document.createElement('a')
+            downloadLink.href = pngUrl
+            downloadLink.download = 'qrcode.png'
+            document.body.appendChild(downloadLink)
+            downloadLink.click()
+            document.body.removeChild(downloadLink)
+        }
+        img.src = url
+    } catch (error) {
+        console.error('Error exporting PNG:', error)
     }
-
-    // Serialize the SVG element to XML
-    const serializer = new XMLSerializer();
-    const svgXml = serializer.serializeToString(svg);
-
-    // Create a temporary canvas element
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    // Create an Image object from the SVG XML
-    const img = new Image();
-    img.src = "data:image/svg+xml," + encodeURIComponent(svgXml);
-
-    // Set canvas dimensions
-    canvas.width = svg.width.baseVal.value;
-    canvas.height = svg.height.baseVal.value;
-
-    // Draw the SVG on the canvas
-    img.onload = () => {
-        ctx.drawImage(img, 0, 0);
-
-        // Convert the canvas to a data URL (PNG format)
-        const dataURL = canvas.toDataURL("image/png");
-
-        // Create a temporary link element to trigger the download
-        const a = document.createElement("a");
-        a.href = dataURL;
-        a.download = "svg_image.png";
-        a.click();
-    };
-};
+}
 </script>
