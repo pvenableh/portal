@@ -18,8 +18,8 @@
       </div>  -->
     </div>
     <div class="absolute right-10 rounded-0 site-search hidden">
-      <UInput icon="i-heroicons-magnifying-glass-20-solid site-search__input" size="sm" color="white" :trailing="false"
-        name="input" style="border: none" placeholder="Search..." />
+      <UInput icon="i-heroicons-magnifying-glass" size="sm" color="white" :trailing="false" name="input"
+        style="border: none" placeholder="Search..." class="site-search__input" />
     </div>
   </header>
 </template>

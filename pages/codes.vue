@@ -133,7 +133,7 @@ const exportSvgAsPng = async () => {
         </select>
       </div>
       <div class="w-full flex items-center justify-center">
-        <UButton color="grey" variant="outline" class="uppercase tracking-wide mt-4" @click="exportSvgAsPng">
+        <UButton color="gray" variant="outline" class="uppercase tracking-wide mt-4" @click="exportSvgAsPng">
           Export PNG
         </UButton>
       </div>
