@@ -8,7 +8,10 @@
     "postinstall": "nuxt prepare"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.194",
+    "@iconify-json/heroicons-outline": "^1.2.0",
+    "@iconify-json/heroicons-solid": "^1.2.0",
+    "@iconify-json/mdi": "^1.2.0",
+    "@iconify-json/mdi-light": "^1.1.10",
     "@nuxt/devtools": "latest",
     "@nuxt/ui": "^2.14.2",
     "@nuxtjs/tailwindcss": "^6.11.4",
@@ -36,7 +39,6 @@
     "uuid": "^9.0.1"
   },
   "dependencies": {
-    "@iconify-json/mdi-light": "^1.1.10",
     "@nuxtjs/color-mode": "^3.3.3",
     "@nuxtjs/plausible": "^0.2.4",
     "@sendgrid/mail": "^7.7.0",
@@ -45,7 +47,6 @@
     "install": "^0.13.0",
     "nuxt-og-image": "3.0.0-rc.38",
     "nuxt-swiper": "^1.2.2",
-    "qrcode.vue": "^3.4.1",
     "v-calendar": "^3.1.2",
     "vee-validate": "^4.12.6",
     "vue-social-sharing": "4.0.0-alpha4"

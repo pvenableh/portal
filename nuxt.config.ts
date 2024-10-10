@@ -1,5 +1,8 @@
 export default defineNuxtConfig({
   ssr: true,
+  nitro: {
+    preset: 'vercel-edge',
+  },
   app: {
     pageTransition: {
       name: 'page',
@@ -17,13 +20,32 @@ export default defineNuxtConfig({
   },
   modules: [
     '@nuxt/devtools',
-    '@nuxt/ui',
+    [
+      '@nuxt/ui',
+      {
+        icons: ['heroicons', 'mdi'],
+      },
+    ],
     '@nuxtjs/color-mode',
     '@vueuse/motion/nuxt',
     '@vueuse/nuxt',
     '@samk-dev/nuxt-vcalendar',
-    'nuxt-directus-next',
-    'nuxt-mapbox',
+    [
+      'nuxt-directus-next',
+      {
+        url: process.env.DIRECTUS_URL,
+        moduleConfig: {
+          devtools: true,
+        },
+      },
+    ],
+    [
+      'nuxt-mapbox',
+      {
+        accessToken:
+          'pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng',
+      },
+    ],
     'nuxt-qrcode',
     'nuxt-swiper',
   ],
@@ -32,20 +54,6 @@ export default defineNuxtConfig({
     '~/plugins/veevalidate-rules.ts',
   ],
   devtools: { enabled: false },
-  ui: {
-    // icons: ['mdi-light', 'heroicons'],
-    icons: 'all',
-  },
-  directus: {
-    url: process.env.DIRECTUS_URL,
-    moduleConfig: {
-      devtools: true,
-    },
-  },
-  mapbox: {
-    accessToken:
-      'pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng',
-  },
   tailwindcss: {
     cssPath: '~/assets/css/tailwind.css',
     configPath: '~/tailwind.config.js',
@@ -54,18 +62,15 @@ export default defineNuxtConfig({
     injectPosition: 0,
     viewer: true,
   },
-
+  postcss: {
+    plugins: {
+      'postcss-import': {},
+      'tailwindcss/nesting': {},
+      tailwindcss: {},
+      autoprefixer: {},
+    },
+  },
   build: {
-    // postcss: {
-    //   postcssOptions: {
-    //     plugins: {
-    //       'postcss-import': {},
-    //       'tailwindcss/nesting': {},
-    //       tailwindcss: {},
-    //       autoprefixer: {},
-    //     },
-    //   },
-    // },
     transpile: [
       'swiper',
       'v-calendar',

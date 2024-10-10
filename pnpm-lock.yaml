@@ -5,9 +5,6 @@ settings:
   excludeLinksFromLockfile: false
 
 dependencies:
-  '@iconify-json/mdi-light':
-    specifier: ^1.1.10
-    version: 1.2.1
   '@nuxtjs/color-mode':
     specifier: ^3.3.3
     version: 3.5.1
@@ -32,9 +29,6 @@ dependencies:
   nuxt-swiper:
     specifier: ^1.2.2
     version: 1.2.2
-  qrcode.vue:
-    specifier: ^3.4.1
-    version: 3.5.0(vue@3.5.11)
   v-calendar:
     specifier: ^3.1.2
     version: 3.1.2(@popperjs/core@2.11.8)(vue@3.5.11)
@@ -46,9 +40,18 @@ dependencies:
     version: 4.0.0-alpha4(vue@3.5.11)
 
 devDependencies:
-  '@iconify/json':
-    specifier: ^2.2.194
-    version: 2.2.258
+  '@iconify-json/heroicons-outline':
+    specifier: ^1.2.0
+    version: 1.2.0
+  '@iconify-json/heroicons-solid':
+    specifier: ^1.2.0
+    version: 1.2.0
+  '@iconify-json/mdi':
+    specifier: ^1.2.0
+    version: 1.2.1
+  '@iconify-json/mdi-light':
+    specifier: ^1.1.10
+    version: 1.2.1
   '@nuxt/devtools':
     specifier: latest
     version: 1.5.2(vite@5.4.8)(vue@3.5.11)
@@ -1390,6 +1393,18 @@ packages:
       '@iconify/types': 2.0.0
     dev: true
 
+  /@iconify-json/heroicons-outline@1.2.0:
+    resolution: {integrity: sha512-Qy1sRmQYqih6xRxwCtnX0hXJ4252t83C0CnNWAP3gF0fH0Qmp9RY66LMB0moYGxQxUhsTFIl2nNceSVSBUo8Tg==}
+    dependencies:
+      '@iconify/types': 2.0.0
+    dev: true
+
+  /@iconify-json/heroicons-solid@1.2.0:
+    resolution: {integrity: sha512-o+PjtMXPr4wk0veDS7Eh6H1BnTJT1vD7HcKl+I7ixdYQC8i1P2zdtk0C2v7C9OjJBMsiwJSCxT4qQ3OzONgyjw==}
+    dependencies:
+      '@iconify/types': 2.0.0
+    dev: true
+
   /@iconify-json/heroicons@1.2.1:
     resolution: {integrity: sha512-TkKfS5U27kE5MXmSGLzPoz95BP5VA9xEJXwJFwmPMVLX+xyWq0OkoiWTUXB0uAoQODpb8BaRpzSydItrq9fIRA==}
     dependencies:
@@ -1406,7 +1421,13 @@ packages:
     resolution: {integrity: sha512-kTs9efbpF5GDcevR9PWCDJQrV1Vfr6RS8KJyGIPM6zxd8AGGAtNCxyACrJ+zeq6K99ZmcTIPr8tlymmPFAxwnw==}
     dependencies:
       '@iconify/types': 2.0.0
-    dev: false
+    dev: true
+
+  /@iconify-json/mdi@1.2.1:
+    resolution: {integrity: sha512-dSkQU78gsZV6Yxnq78+LuX7jzeFC/5NAmz7O3rh558GimGFcwMVY/OtqRowIzjqJBmMmWZft7wkFV4TrwRXjlg==}
+    dependencies:
+      '@iconify/types': 2.0.0
+    dev: true
 
   /@iconify-json/noto@1.2.1:
     resolution: {integrity: sha512-ZJBvfNBNb64iPf7uhOF20PuArUhYNSe9nheaqLOXfaPEFXd/DsNrDL2CuBCLOVuDxcyRqbhdhhhRBwLikTdrhQ==}
@@ -1430,13 +1451,6 @@ packages:
     resolution: {integrity: sha512-L1fCxNvUQQXR2FQgIfwN1mBVXhtgsyq2U2KyM8qZyWx+r8MxTU9b9lFfWIu/1ZlINc9KiXK1A26kVhAL1zko5g==}
     dependencies:
       '@iconify/types': 2.0.0
-
-  /@iconify/json@2.2.258:
-    resolution: {integrity: sha512-BW622A/EZ5651qOYkPkXn906U1bLsk/Cv/rYtmkArbZz/h+0c4WdcdrAHiC+weMqjQIUxB1JE20bpERT79BFIg==}
-    dependencies:
-      '@iconify/types': 2.0.0
-      pathe: 1.1.2
-    dev: true
 
   /@iconify/types@2.0.0:
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -8835,14 +8849,6 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
     dev: true
-
-  /qrcode.vue@3.5.0(vue@3.5.11):
-    resolution: {integrity: sha512-lQE9DrozLmApXSS6ueKIfLGZYgjAqmsEQsdw3I4Tg7WnNapS0BEPhcZZCUIMS0aMMLsn+VXVeEwdoD0i0oJXgg==}
-    peerDependencies:
-      vue: ^3.0.0
-    dependencies:
-      vue: 3.5.11
-    dev: false
 
   /qrcode@1.5.4:
     resolution: {integrity: sha512-1ca71Zgiu6ORjHqFBDpnSMTR2ReToX4l1Au1VFLyVeBTFavzQnv5JxMFr3ukHVKpSrSA2MCk0lNJSykjUfz7Zg==}
