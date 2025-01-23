@@ -53,6 +53,33 @@ function clearCategory() {
   markers.value = props.items
 }
 
+const screenWidth = ref(window.innerWidth);
+
+// Watch for screen size changes
+const updateScreenWidth = () => {
+  screenWidth.value = window.innerWidth;
+};
+window.addEventListener('resize', updateScreenWidth);
+
+const zoomLevel = computed(() => {
+  if (screenWidth.value >= 1500) {
+    return 8; // Desktop
+  } else if (screenWidth.value >= 1200) {
+    return 7.5; // Desktop
+  } else if (screenWidth.value >= 768) {
+    return 7; // Tablet
+  } else {
+    return 6.5; // Mobile
+  }
+});
+
+onMounted(() => {
+  window.addEventListener('resize', updateScreenWidth);
+});
+onUnmounted(() => {
+  window.removeEventListener('resize', updateScreenWidth);
+});
+
 
 </script>
 <template>
@@ -60,11 +87,11 @@ function clearCategory() {
     <div v-if="items.length" style="z-index: 10" class="w-full flex flex-row flex-wrap px-6 assets-map__directory">
       <h3 v-for="(category, index) in categories" :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-3 text-[12px]" :class="{
-      'text-[var(--red)]': selectedCategory === category.items[0].category,
-    }" @click="selectCategory(category)">
+          'text-[var(--red)]': selectedCategory === category.items[0].category,
+        }" @click="selectCategory(category)">
         <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{
-      category.items.length
-    }}</span>
+          category.items.length
+          }}</span>
         {{ category.items[0].category }}
 
         <span class="h-2 w-2 mr-3 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
@@ -87,31 +114,31 @@ function clearCategory() {
     </div>
     <div class="w-full h-[650px] relative">
       <MapboxMap map-id="map-stats__map-4" :options="{
-      style: 'mapbox://styles/mapbox/light-v11', // style URL ,
-      center: [-75.6667233, 42.3673604], // starting position
-      zoom: 8, // starting zoom
-    }">
+        style: 'mapbox://styles/mapbox/light-v11', // style URL ,
+        center: [-75.6667233, 42.3673604], // starting position
+        zoom: zoomLevel, // starting zoom
+      }">
         <MapMarkerAssets v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
           :options="{
-      color: '#ff0000',
-      lnglat: marker.location.coordinates,
-    }" :lnglat="marker.location.coordinates" />
+            color: '#ff0000',
+            lnglat: marker.location.coordinates,
+          }" :lnglat="marker.location.coordinates" />
 
 
         <MapboxSource source-id="ST84" :source="{
-      type: 'geojson',
-      data: '/json/southerntier8.geojson',
-    }" />
+          type: 'geojson',
+          data: '/json/southerntier8.geojson',
+        }" />
         <MapboxLayer :layer="{
-      source: 'ST84',
-      id: 'geojson-layer-4',
-      type: 'line',
-      layout: {
-        'line-join': 'round',
-        'line-cap': 'round',
-      },
-      paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
-    }" />
+          source: 'ST84',
+          id: 'geojson-layer-4',
+          type: 'line',
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
+        }" />
         <MapboxGeolocateControl position="top-right" />
       </MapboxMap>
 

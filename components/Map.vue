@@ -115,6 +115,33 @@ const start = [-75.8667233, 42.3673604]
 const middle = [-75.0621865416119, 42.4542010027431]
 const end = [-75.5000000, 42.0000000]
 
+const screenWidth = ref(window.innerWidth);
+
+// Watch for screen size changes
+const updateScreenWidth = () => {
+  screenWidth.value = window.innerWidth;
+};
+window.addEventListener('resize', updateScreenWidth);
+
+const zoomLevel = computed(() => {
+  if (screenWidth.value >= 1500) {
+    return 8; // Desktop
+  } else if (screenWidth.value >= 1200) {
+    return 7; // Desktop
+  } else if (screenWidth.value >= 768) {
+    return 7; // Tablet
+  } else {
+    return 6; // Mobile
+  }
+});
+
+onMounted(() => {
+  window.addEventListener('resize', updateScreenWidth);
+});
+onUnmounted(() => {
+  window.removeEventListener('resize', updateScreenWidth);
+});
+
 const onMapLoad = async () => {
   isMapLoaded.value = true
   // await fetchRoute(start, end)
@@ -126,7 +153,7 @@ const onMapLoad = async () => {
     <h2 v-if="amountAwarded && filteredMarkers.length > 0" class="w-full max-w-96 mx-auto text-center uppercase my-4"
       style="font-size: 11px">
       <span v-if="selectedCategory || selectedStatus !== 'all'"><span class="font-bold">${{
-      amountAwardedCategory.toLocaleString() }}</span>
+        amountAwardedCategory.toLocaleString() }}</span>
       </span><span v-else class="font-bold">${{ amountAwarded.toLocaleString() }} Total</span>
       Awarded
       <span v-if="selectedCategory || selectedStatus !== 'all'">for
@@ -140,13 +167,13 @@ const onMapLoad = async () => {
     <MapboxMap map-id="map-stats__map-1" :options="{
       style: 'mapbox://styles/mapbox/light-v11', // style URL
       center: [-75.8667233, 42.3673604], // starting position
-      zoom: 8, // starting zoom
+      zoom: zoomLevel, // starting zoom
     }" @load="onMapLoad">
       <MapMarker v-for="marker in filteredMarkers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
         :options="{
-      color: '#ff0000',
-      lnglat: marker.location.coordinates,
-    }" :lnglat="marker.location.coordinates" />
+          color: '#ff0000',
+          lnglat: marker.location.coordinates,
+        }" :lnglat="marker.location.coordinates" />
 
 
       <!-- Route Source and Layer -->
@@ -167,25 +194,25 @@ const onMapLoad = async () => {
 
 
       <MapboxSource v-if="isMapLoaded" source-id="ST82" :source="{
-      type: 'geojson',
-      data: '/json/southerntier8.geojson',
-    }" />
+        type: 'geojson',
+        data: '/json/southerntier8.geojson',
+      }" />
       <MapboxLayer v-if="isMapLoaded" :layer="{
-      source: 'ST82',
-      id: 'geojson-layer-2',
-      type: 'line',
-      layout: {
-        'line-join': 'round',
-        'line-cap': 'round',
-      },
-      paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
-    }" />
+        source: 'ST82',
+        id: 'geojson-layer-2',
+        type: 'line',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round',
+        },
+        paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
+      }" />
 
       <MapboxGeolocateControl position="top-right" />
     </MapboxMap>
     <div v-if="items.length" style="z-index: 10"
-      class="lg:absolute lg:left-[0px] lg:top-[60px] pl-[10px] lg:pt-[60px] lg:h-full lg:backdrop-blur-md flex-row flex-wrap lg:flex-col flex lg:pr-[20px] shadow-lg border-r map-stats__directory">
-      <div class="flex flex-row w-full mb-2 lg:mb-6">
+      class="xl:absolute xl:left-[0px] xl:top-[60px] pl-[10px] xl:pt-[60px] xl:h-full xl:backdrop-blur-md flex-row flex-wrap xl:flex-col flex xl:pr-[20px] shadow-lg border-r map-stats__directory">
+      <div class="flex flex-row w-full mb-2 xl:mb-6">
 
 
         <UButton @click="filterByStatus('active')" :ui="{ rounded: 'rounded-full' }" color="gray" variant="outline"
@@ -207,16 +234,16 @@ const onMapLoad = async () => {
       </div>
       <h3 v-for=" (category, index) in categories" :key="index"
         class="uppercase tracking-wide font-bold cursor-pointer mb-1 lg:mb-3 text-[12px]" :class="{
-      'text-[var(--red)]': selectedCategory === category.items[0].category,
-    }" @click="selectCategory(category)">
+          'text-[var(--red)]': selectedCategory === category.items[0].category,
+        }" @click="selectCategory(category)">
         <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{
-      category.items.length
-    }}</span>
+          category.items.length
+          }}</span>
         {{ category.items[0].category }}
 
         <span class="h-2 w-2 mr-3 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
       </h3>
-      <div class="flex w-full flex-row flex-wrap mb-6 mt-2 sm:mt-3 lg:mb-0 lg:max-w-96">
+      <div class="flex w-full flex-row flex-wrap mb-6 mt-2 sm:mt-3 xl:mb-0 xl:max-w-96">
         <h5 class="w-full uppercase text-xs tracking-wide">
           Showing
           <span class="font-bold">
@@ -241,7 +268,7 @@ const onMapLoad = async () => {
     z-index: 10;
     height: 100%;
     z-index: 10;
-    @apply lg:absolute lg:left-[10px] lg:top-[40px];
+    @apply xl:absolute xl:left-[10px] xl:top-[40px];
 
     &-item {
       font-size: 13px;
@@ -274,7 +301,7 @@ const onMapLoad = async () => {
     width: 100%;
 
     z-index: 5;
-    @apply absolute lg:left-0 top-[200px] md:top-[160px] lg:top-[60px] border-t border-b;
+    @apply absolute lg:left-0 top-[200px] md:top-[160px] xl:top-[60px] border-t border-b;
 
     @media (min-width: theme('screens.md')) {
       /* height: 500px; */

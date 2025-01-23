@@ -168,8 +168,7 @@ const colors = ref([
         <BlocksSo height="2px" /> Academic / Higher Education
       </h2>
       <h5 class="page__heading-three mb-12">
-        Total of
-        <span class="font-bold">{{ universityData.length }}</span> Universities
+        Southern Tier Universities
         &amp; Colleges
       </h5>
       <div class="w-full flex items-center justify-center">
@@ -178,9 +177,9 @@ const colors = ref([
             <div class="flex flex-col items-center justify-center university-card">
               <div class="university-card__image">
                 <img v-if="item.image" :src="'https://manage.so-tier.com/assets/' +
-      item.image +
-      '?key=medium'
-      " :alt="item.title" class="w-full h-full object-cover" />
+                  item.image +
+                  '?key=medium'
+                  " :alt="item.title" class="w-full h-full object-cover" />
                 <UIcon v-else name="i-fa-university" class="university-card__icon" />
               </div>
               <h4 class="uppercase text-center university-card__title">
