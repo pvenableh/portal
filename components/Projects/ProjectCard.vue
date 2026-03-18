@@ -5,6 +5,12 @@ const props = defineProps({
     default: null,
   },
 })
+const hasDescriptionSection = computed(() => {
+  return props.project.description ||
+    props.project.workforce_served ||
+    props.project.businesses_served ||
+    props.project.jobs_created
+})
 const image = ref('')
 if (props.project.image) {
   image.value =
@@ -14,17 +20,18 @@ if (props.project.image) {
 }
 </script>
 <template>
-  <div class="project-card">
-    <div class="project-card__header">
+  <div class="project-card" :class="hasDescriptionSection ? 'justify-between' : 'justify-start'">
+    <div class="project-card__header" :class="project.contain_image ? 'bg-contain' : 'bg-cover'">
 
     </div>
-    <div class="project-card__stats">
+    <div class="project-card__stats" :class="hasDescriptionSection ? '' : 'md:ml-5'">
       <h2 class="font-bold">{{ project.name }}</h2>
-      <p class="project-card__header-category">{{ project.category }}</p>
-      <h3><span class="label">Investment:</span> ${{ project.total_amount_awarded }}</h3>
+      <p v-if="project.category" class="project-card__header-category">{{ project.category }}</p>
+      <h3 v-if="project.total_amount_awarded"><span class="label">Investment:</span> ${{ project.total_amount_awarded }}
+      </h3>
 
-      <h3><span class="label">Investor:</span>{{ project.investor }}</h3>
-      <h3><span class="label">Partners/Sponsors:</span> {{ project.sponsor }}</h3>
+      <h3 v-if="project.investor"><span class="label">Investor:</span>{{ project.investor }}</h3>
+      <h3 v-if="project.sponsor"><span class="label">Partners/Sponsors:</span> {{ project.sponsor }}</h3>
 
       <h3><span class="label">Year Awarded:</span> {{ project.year_awarded }}</h3>
 
@@ -34,7 +41,7 @@ if (props.project.image) {
       <h4 v-if="project.workforce_served ||
         project.businesses_served ||
         project.jobs_created
-        ">
+      ">
         Impact
       </h4>
       <h5 v-if="project.workforce_served">
@@ -54,7 +61,7 @@ if (props.project.image) {
 <style scoped>
 .project-card {
   max-width: 375px;
-  @apply flex flex-col md:flex-row w-full shadow-lg justify-between mb-12 rounded overflow-hidden;
+  @apply flex flex-col md:flex-row w-full shadow-lg mb-12 rounded overflow-hidden;
 
   @media (min-width: theme('screens.md')) {
     height: 250px;
@@ -80,7 +87,7 @@ if (props.project.image) {
     color: var(--white);
     width: 100%;
     height: 250px;
-    @apply bg-cover bg-no-repeat bg-center uppercase flex items-center justify-center flex-col text-center p-6;
+    @apply bg-no-repeat bg-center uppercase flex items-center justify-center flex-col text-center p-6;
 
     @media (min-width: theme('screens.md')) {
       width: 295px;

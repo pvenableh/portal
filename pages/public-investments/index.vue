@@ -45,6 +45,20 @@ const businessesServed = computed(() => {
     }
   }, 0)
 })
+const search = ref('')
+const filteredProjects = computed(() => {
+  if (!search.value) return projects
+  const term = search.value.toLowerCase()
+  return projects.filter((project) => {
+    return (
+      project.name?.toLowerCase().includes(term) ||
+      project.category?.toLowerCase().includes(term) ||
+      project.investor?.toLowerCase().includes(term) ||
+      project.sponsor?.toLowerCase().includes(term) ||
+      project.description?.toLowerCase().includes(term)
+    )
+  })
+})
 const colors = ref([
   {
     color: '#1bfa9b',
@@ -97,8 +111,35 @@ const colors = ref([
       <MapTwo :items="locations" collection="Projects" />
     </div> -->
     <div class="w-full px-6 flex items-center justify-center flex-col my-20">
-      <ProjectsProjectCard v-for="project in projects" :key="project.id" :project="project" />
+      <div class="w-full max-w-xl mb-8">
+        <input v-model="search" type="text" placeholder="Search projects..."
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent" />
+      </div>
+      <p v-if="search && filteredProjects.length === 0" class="text-gray-500 mb-8">No projects found matching "{{ search
+        }}"</p>
+      <TransitionGroup name="project-list" tag="div" class="w-full flex flex-col items-center">
+        <ProjectsProjectCard v-for="project in filteredProjects" :key="project.id" :project="project" />
+      </TransitionGroup>
     </div>
   </div>
 </template>
-<style></style>
+<style>
+.project-list-enter-active,
+.project-list-leave-active {
+  transition: all 0.4s ease;
+}
+
+.project-list-enter-from,
+.project-list-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.project-list-move {
+  transition: transform 0.4s ease;
+}
+
+.project-list-leave-active {
+  position: absolute;
+}
+</style>
