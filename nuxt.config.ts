@@ -15,7 +15,7 @@ export default defineNuxtConfig({
 	css: ['~/assets/css/tailwind.css', '~/assets/css/main.css'],
 
 	runtimeConfig: {
-		googleMapsApiKey: 'AIzaSyB1D-WWH7iRloGgME3afABm9s5EYGSSquQ',
+		googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
 		directusUrl: process.env.DIRECTUS_URL,
 		assetsUrl: process.env.ASSETS_URL,
 		public: {
@@ -49,7 +49,7 @@ export default defineNuxtConfig({
 		[
 			'nuxt-mapbox',
 			{
-				accessToken: 'pk.eyJ1IjoicHZlbmFibGVoIiwiYSI6ImNscGxobjF3cjAwNXUycm50aHRldnY5YW4ifQ.TqOx2tnYwtW_traThtFFng',
+				accessToken: process.env.MAPBOX_ACCESS_TOKEN,
 			},
 		],
 		'nuxt-qrcode',
