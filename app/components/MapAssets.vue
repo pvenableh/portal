@@ -52,6 +52,11 @@ function collection(items: MapPlace[]) {
   }
 }
 
+// Light or dark base map to match the theme. It is chosen when the map is created: the pages give this component a
+// `:key` of the colour mode, so toggling the theme builds a fresh map in the other style.
+const colorMode = useColorMode()
+const mapStyle = colorMode.value === 'dark' ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/light-v11'
+
 let map: import('mapbox-gl').Map | null = null
 let ready = false
 
@@ -220,7 +225,7 @@ watch(selected, showSelected)
     :map-id="mapId"
     class="!absolute inset-0 !h-full !w-full"
     :options="{
-      style: 'mapbox://styles/mapbox/light-v11',
+      style: mapStyle,
       center: REGION_CENTER,
       zoom: initialZoom,
       attributionControl: true,

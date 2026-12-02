@@ -27,8 +27,8 @@ watch(byDay, (days) => {
 })
 
 const attributes = computed(() => [
-  ...[...byDay.value.keys()].map((day) => ({ key: `day.${day}`, dates: parseDay(day), dot: { color: 'cyan' } })),
-  { key: 'selected', dates: parseDay(selected.value), highlight: { color: 'cyan', fillMode: 'light' } },
+  ...[...byDay.value.keys()].map((day) => ({ key: `day.${day}`, dates: [parseDay(day)], dot: { color: 'cyan' } })),
+  { key: 'selected', dates: [parseDay(selected.value)], highlight: { color: 'cyan', fillMode: 'light' as const } },
 ])
 const dayEvents = computed(() => byDay.value.get(selected.value) ?? [])
 

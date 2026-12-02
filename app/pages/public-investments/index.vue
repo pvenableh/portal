@@ -4,6 +4,7 @@ import type { Project } from '#shared/directus/rows'
 useHead({ title: 'Public investments' })
 useSeoMeta({ description: 'Public investments that are building the Southern Tier, on a map and in a list.' })
 
+const colorMode = useColorMode()
 const hasMap = !!useRuntimeConfig().public.mapbox?.accessToken
 const { data: projects, status } = await useFetch<Project[]>('/api/projects', { default: () => [] })
 
@@ -124,6 +125,7 @@ onMounted(() => {
         <ClientOnly>
           <LazyMapAssets
             v-if="showMap"
+            :key="colorMode.value"
             v-model:selected="selectedId"
             map-id="investments-map"
             :items="located"

@@ -4,6 +4,7 @@
  * token (the address and a directions link next to it still tell the visitor where it is). Client only.
  */
 const props = defineProps<{ coordinates: [number, number]; name: string }>()
+const colorMode = useColorMode()
 const hasToken = !!useRuntimeConfig().public.mapbox?.accessToken
 </script>
 
@@ -18,7 +19,7 @@ const hasToken = !!useRuntimeConfig().public.mapbox?.accessToken
         map-id="partner-map"
         class="size-full"
         :options="{
-          style: 'mapbox://styles/mapbox/light-v11',
+          style: colorMode.value === 'dark' ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/light-v11',
           center: props.coordinates,
           zoom: 11,
           scrollZoom: false,

@@ -22,3 +22,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Signed-out smoke and accessibility tests against a production build (node preset). No secrets: public pages read the
+      # live Directus as the public role, and DIRECTUS_SERVER_TOKEN is blanked for the test server.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/

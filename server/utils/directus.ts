@@ -61,7 +61,7 @@ export async function readCollection<T>(collection: PortalCollection, query: Que
   try {
     const items = (await getPublicDirectus().request(readItems(collection, query as never))) as Record<string, unknown>[]
     // Who created or submitted a row is internal: the pages never show it, so it never leaves the server.
-    for (const item of items) for (const key of INTERNAL_FIELDS) delete item[key]
+    for (const item of items) for (const key of INTERNAL_FIELDS) Reflect.deleteProperty(item, key)
     return items as unknown as T[]
   } catch (error) {
     console.error(`directus: reading ${collection} failed`, error)

@@ -11,6 +11,7 @@ import type { Asset } from '#shared/directus/rows'
 
 const props = defineProps<{ assets: Asset[] }>()
 
+const colorMode = useColorMode()
 const hasMap = !!useRuntimeConfig().public.mapbox?.accessToken
 const category = useQueryParam('category')
 const county = useQueryParam('county')
@@ -141,6 +142,7 @@ const directions = (item: Asset) =>
         <ClientOnly>
           <LazyMapAssets
             v-if="showMap"
+            :key="colorMode.value"
             v-model:selected="selectedId"
             :items="matching"
             :colors="DISCOVER_COLORS"
