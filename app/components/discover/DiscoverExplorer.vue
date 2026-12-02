@@ -17,17 +17,19 @@ const county = useQueryParam('county')
 const q = useQueryParam('q')
 const placeParam = useQueryParam('place')
 
-const search = ref(q.value)
-watchDebounced(search, (value) => (q.value = value.trim()), { debounce: 300 })
-watch(q, (value) => {
-  if (value !== search.value.trim()) search.value = value
-})
-
 const located = computed(() => props.assets.filter((item) => item.location?.coordinates))
 const counties = computed(() => countyNames(located.value))
 const filters = computed(() => ({ category: category.value, county: county.value, q: q.value }))
 const matching = computed(() => filterPlaces(located.value, filters.value))
 const chips = computed(() => categoryCounts(filterPlaces(located.value, filters.value, { ignoreCategory: true })))
+const chipOptions = computed(() =>
+  chips.value.map((chip) => ({
+    value: chip.category,
+    label: chip.category,
+    count: chip.count,
+    color: categoryColor(chip.category),
+  })),
+)
 const active = computed(() => !!(category.value || county.value || q.value))
 
 const selectedId = computed<number | null>({
@@ -75,7 +77,6 @@ function clear() {
   category.value = ''
   county.value = ''
   q.value = ''
-  search.value = ''
 }
 
 const showMap = ref(false)
@@ -104,63 +105,18 @@ const directions = (item: Asset) =>
     </div>
 
     <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
-      <label class="glass-field flex min-h-11 flex-1 items-center gap-2 px-3">
-        <Icon name="lucide:search" class="size-4 text-ink-muted" />
-        <span class="sr-only">Search places</span>
-        <input
-          v-model="search"
-          type="search"
-          inputmode="search"
-          placeholder="Search by name or town"
-          class="min-w-0 flex-1 bg-transparent py-2 outline-none"
-        />
-      </label>
-      <label class="glass-field flex min-h-11 items-center gap-2 px-3 md:w-60">
-        <span class="sr-only">County</span>
-        <Icon name="lucide:map-pinned" class="size-4 text-ink-muted" />
-        <select v-model="county" class="min-w-0 flex-1 bg-transparent py-2 outline-none">
-          <option value="">All eight counties</option>
-          <option v-for="name in counties" :key="name" :value="name">{{ name }} County</option>
-        </select>
-      </label>
+      <FiltersSearch v-model="q" placeholder="Search by name or town" label="Search places" class="flex-1" />
+      <FiltersSelect
+        v-model="county"
+        label="County"
+        all-label="All eight counties"
+        icon="map-pinned"
+        :options="counties.map((value) => ({ value, label: `${value} County` }))"
+        class="md:w-60"
+      />
     </div>
 
-    <div
-      class="-mx-4 mb-5 flex snap-x gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0"
-      role="group"
-      aria-label="Categories"
-    >
-      <button
-        type="button"
-        class="ios-press shrink-0 snap-start rounded-full px-4 py-2 text-sm font-bold"
-        :class="
-          !category
-            ? 'bg-brand-navy text-white dark:bg-brand-aqua dark:text-brand-navy'
-            : 'bg-foreground/[0.07] hover:bg-foreground/[0.12]'
-        "
-        :aria-pressed="!category"
-        @click="category = ''"
-      >
-        All
-      </button>
-      <button
-        v-for="chip in chips"
-        :key="chip.category"
-        type="button"
-        class="ios-press inline-flex shrink-0 snap-start items-center gap-2 rounded-full px-4 py-2 text-sm"
-        :class="
-          category === chip.category
-            ? 'bg-brand-navy font-bold text-white dark:bg-brand-aqua dark:text-brand-navy'
-            : 'bg-foreground/[0.07] hover:bg-foreground/[0.12]'
-        "
-        :aria-pressed="category === chip.category"
-        @click="category = category === chip.category ? '' : chip.category"
-      >
-        <span class="size-2.5 rounded-full" :style="{ background: categoryColor(chip.category) }" aria-hidden="true" />
-        {{ chip.category }}
-        <span class="opacity-70">{{ chip.count }}</span>
-      </button>
-    </div>
+    <FiltersChips v-model="category" label="Categories" :options="chipOptions" class="mb-5" />
 
     <div class="gap-4" :class="hasMap ? 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)]' : ''">
       <aside
