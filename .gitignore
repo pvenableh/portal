@@ -5,5 +5,10 @@ node_modules
 .cache
 .output
 .vercel
-.env
+.data
+.eslintcache
+.DS_Store
 dist
+.env
+.env.*
+!.env.example

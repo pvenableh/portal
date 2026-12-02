@@ -1,0 +1,285 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './fonts.css';
+
+/* Dark mode follows the `dark` class that @nuxtjs/color-mode puts on <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/* ── Brand tokens ─────────────────────────────────────────────────────────────────────────────────────────────────
+   Ported from the Tailwind 3 config and assets/css/variables.css of the Nuxt 3 portal. Class names that the pages
+   already use (`font-bold`, `font-light`, `tracking-wide`) keep their old meaning, see the utilities below. */
+@theme {
+  --font-sans: 'Proxima Nova W01 Light', -apple-system, Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: 'Proxima Nova W01 Light', -apple-system, Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-regular: 'Proxima Nova W01 Regular', -apple-system, Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-thin: 'Proxima Nova W01 Thin', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: 'Bauer Bodoni Pro_1 W05 Roman', Times, 'Times New Roman', serif;
+
+  /* The old config replaced Tailwind's letter-spacing scale. */
+  --tracking-tightest: -0.075em;
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.1em;
+  --tracking-wider: 0.25em;
+  --tracking-widest: 0.35em;
+
+  --color-brand-purple: #502989;
+  --color-brand-black: #191e22;
+  --color-brand-pink: #ff00cc;
+  --color-brand-red: #ff005c;
+  --color-brand-orange: #ffcc00;
+  --color-brand-blue: #00bfff;
+  --color-brand-navy: #011529;
+  --color-brand-cyan: #00bfff;
+  --color-brand-aqua: #00ffff;
+  --color-brand-green: rgb(26, 204, 184);
+  --color-brand-yellow: #e8fc00;
+  --color-brand-grey: #6c6c6c;
+  --color-brand-grey-light: #cccccc;
+  --color-brand-grey-dark: #454545;
+
+  --ease-curve: cubic-bezier(0.65, 0, 0.45, 1);
+  --ease-bounce: cubic-bezier(0.205, 0.47, 0.36, 1.385);
+  --ease-bounce-2: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-hover: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-return: cubic-bezier(0.445, 0.05, 0.55, 0.95);
+}
+
+/* ── shadcn-vue theme (neutral base, the portal's turquoise as the accent) ─────────────────────────────────────── */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.47 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --radius: 0.625rem;
+
+  /* The old portal's variables, still read by component styles. */
+  --white: #ffffff;
+  --black: #191e22;
+  --cyan2: #00ffff;
+  --red: #ff005c;
+  --grey: #6c6c6c;
+  --navy: #011529;
+  --lightGrey: #cccccc;
+  --curve: cubic-bezier(0.65, 0, 0.45, 1);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+}
+
+/* Tailwind 3 compatibility: borders and placeholders kept their old colors. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  body {
+    padding-bottom: 20px;
+    padding-bottom: env(safe-area-inset-bottom);
+    @apply bg-white font-sans text-brand-black antialiased;
+  }
+
+  a {
+    transition: all 0.3s var(--curve);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The old config gave `font-bold` and `font-light` a font family as well as a weight. */
+@utility font-bold {
+  font-family: var(--font-regular);
+  font-weight: 700;
+}
+
+@utility font-light {
+  font-family: var(--font-thin);
+  font-weight: 300;
+}
+
+@utility origin-0 {
+  transform-origin: 0%;
+}
+
+@utility z-neg {
+  z-index: -1;
+}
+
+/* ── Colour helpers used by the page markup ─────────────────────────────────────────────────────────────────────── */
+.white-txt {
+  color: var(--white) !important;
+}
+.purple-txt {
+  color: #502989 !important;
+}
+.grey-txt {
+  color: var(--grey) !important;
+}
+.black-txt {
+  color: var(--black) !important;
+}
+.green-txt {
+  color: rgb(26, 204, 184) !important;
+}
+.cyan-txt {
+  color: var(--cyan2) !important;
+}
+
+.heroicon-sw-2 path {
+  stroke-width: 2 !important;
+}
+.heroicon-sw-1\.75 path {
+  stroke-width: 1.75 !important;
+}
+.heroicon-sw-1\.5 path {
+  stroke-width: 1.5 !important;
+}
+.heroicon-sw-1\.2 path {
+  stroke-width: 1.2 !important;
+}
+.heroicon-sw-1 path {
+  stroke-width: 1 !important;
+}
+
+/* ── Page headings (BlocksPageHeadingOne / Two) ─────────────────────────────────────────────────────────────────── */
+.page__heading-one {
+  font-size: 6vw;
+  line-height: 1.2em;
+  border-bottom: 4px solid var(--cyan2);
+  @apply w-auto px-4 font-bold uppercase;
+}
+@media (min-width: 48rem) {
+  .page__heading-one {
+    font-size: 4vw;
+  }
+}
+.page__heading-one.text-shadow {
+  text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.9);
+}
+.page__heading-two {
+  font-size: 16px;
+  line-height: 1.2em;
+  @apply text-center font-bold uppercase;
+}
+@media (min-width: 48rem) {
+  .page__heading-two {
+    font-size: 20px;
+  }
+}
+.page__heading-three {
+  font-size: 12px;
+  @apply text-center uppercase;
+}
+@media (min-width: 48rem) {
+  .page__heading-three {
+    font-size: 14px;
+  }
+}
+
+/* ── Transitions ────────────────────────────────────────────────────────────────────────────────────────────────── */
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.page-enter-active,
+.page-leave-active {
+  opacity: 1;
+  transition: all 0.2s var(--curve);
+}
+.page-leave-to {
+  opacity: 0;
+}
+.list-move,
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.25s var(--curve);
+}
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(30px);
+}
+.list-leave-active {
+  position: absolute;
+}
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: all 0.25s ease-out;
+}
+.slide-left-enter-from,
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
+}
+.slide-left-leave-to,
+.slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(-30px);
+}

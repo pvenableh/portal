@@ -1,0 +1,8 @@
+app/components/ui/
+shared/directus/schema.ts
+pnpm-lock.yaml
+.nuxt/
+.output/
+node_modules/
+public/
+docs/

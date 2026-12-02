@@ -1,83 +1,118 @@
+import tailwindcss from '@tailwindcss/vite'
+
+const directusUrl = (process.env.DIRECTUS_URL || 'https://manage.so-tier.com').replace(/\/$/, '')
+
 export default defineNuxtConfig({
-	ssr: true,
+  compatibilityDate: '2026-10-01',
 
-	nitro: {
-		preset: 'vercel-edge',
-	},
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/fonts',
+    '@nuxt/icon',
+    '@nuxt/image',
+    '@nuxtjs/color-mode',
+    '@vueuse/nuxt',
+    'nuxt-mapbox',
+    'nuxt-qrcode',
+    'nuxt-swiper',
+  ],
 
-	app: {
-		pageTransition: {
-			name: 'page',
-			mode: 'out-in',
-		},
-	},
+  // Only .vue files are components: shadcn-vue folders also hold index.ts barrels, which Nuxt would register twice.
+  // app/components/ui is not auto-registered at all: import base components from their barrel
+  // (`import { Button } from '~/components/ui/button'`).
+  components: [{ path: '~/components', extensions: ['vue'], ignore: ['ui/**'] }],
 
-	css: ['~/assets/css/tailwind.css', '~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', 'vue-sonner/style.css'],
 
-	runtimeConfig: {
-		googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
-		directusUrl: process.env.DIRECTUS_URL,
-		assetsUrl: process.env.ASSETS_URL,
-		public: {
-			directusUrl: process.env.DIRECTUS_URL,
-		},
-	},
+  vite: {
+    plugins: [tailwindcss()],
+  },
 
-	modules: [
-		'@nuxt/devtools',
-		[
-			'@nuxt/ui',
-			{
-				icons: ['heroicons', 'mdi'],
-			},
-		],
-		'@nuxtjs/color-mode',
-		'@nuxt/icon',
-		['@vee-validate/nuxt', { autoImports: true }],
-		'@vueuse/motion/nuxt',
-		'@vueuse/nuxt',
-		'@samk-dev/nuxt-vcalendar',
-		[
-			'nuxt-directus-next',
-			{
-				url: process.env.DIRECTUS_URL,
-				moduleConfig: {
-					devtools: true,
-				},
-			},
-		],
-		[
-			'nuxt-mapbox',
-			{
-				accessToken: process.env.MAPBOX_ACCESS_TOKEN,
-			},
-		],
-		'nuxt-qrcode',
-		'nuxt-swiper',
-	],
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+    head: {
+      htmlAttrs: { lang: 'en' },
+      titleTemplate: 'So-Tier - The Southern Tier Regional Portal',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1' },
+        { name: 'description', content: '' },
+        { property: 'og:url', content: 'https://so-tier.com' },
+        { property: 'fb:app_id', content: '334107333990799' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'msapplication-TileColor', content: '#ffffff' },
+        { name: 'msapplication-TileImage', content: '/icons/ms-icon-144x144.png' },
+        { name: 'theme-color', content: '#ffffff' },
+      ],
+      link: [
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        { rel: 'apple-touch-icon', sizes: '57x57', href: '/icons/apple-icon-57x57.png' },
+        { rel: 'apple-touch-icon', sizes: '60x60', href: '/icons/apple-icon-60x60.png' },
+        { rel: 'apple-touch-icon', sizes: '72x72', href: '/icons/apple-icon-72x72.png' },
+        { rel: 'apple-touch-icon', sizes: '76x76', href: '/icons/apple-icon-76x76.png' },
+        { rel: 'apple-touch-icon', sizes: '114x114', href: '/icons/apple-icon-114x114.png' },
+        { rel: 'apple-touch-icon', sizes: '120x120', href: '/icons/apple-icon-120x120.png' },
+        { rel: 'apple-touch-icon', sizes: '144x144', href: '/icons/apple-icon-144x144.png' },
+        { rel: 'apple-touch-icon', sizes: '152x152', href: '/icons/apple-icon-152x152.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/apple-icon-180x180.png' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/android-icon-192x192.png' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/icons/favicon-32x32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/icons/favicon-96x96.png' },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/icons/favicon-16x16.png' },
+        { rel: 'manifest', href: '/manifest.json' },
+      ],
+    },
+  },
 
-	plugins: [],
+  runtimeConfig: {
+    // Server only. Empty unless set (NUXT_DIRECTUS_READ_TOKEN): the public client needs no token, and this is never the
+    // admin DIRECTUS_TOKEN, which is for scripts/ only.
+    directusReadToken: '',
+    // ChamberMaster event feeds (server/utils/chambermaster.ts). Keys come from the environment only.
+    chambermaster: {
+      otsegoKey: '',
+      cortlandKey: '',
+      tompkinsKey: '',
+      tiogaKey: '',
+    },
+    public: {
+      directusUrl,
+    },
+  },
 
-	devtools: { enabled: false },
-	postcss: {
-		plugins: {
-			'postcss-import': {},
-			'tailwindcss/nesting': {},
-			tailwindcss: {},
-			autoprefixer: {},
-		},
-	},
+  // The public Mapbox token (pk.*): MAPBOX_ACCESS_TOKEN at build time or NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN at runtime.
+  mapbox: {
+    accessToken: process.env.MAPBOX_ACCESS_TOKEN || '',
+  },
 
-	build: {
-		transpile: ['swiper', 'v-calendar', '@vueuse/core', '@sendgrid/mail'],
-	},
+  colorMode: {
+    classSuffix: '',
+    preference: 'light',
+    fallback: 'light',
+    storageKey: 'portal-color-mode',
+  },
 
-	vite: {
-		logLevel: 'info',
-		optimizeDeps: {
-			include: ['vue'],
-		},
-	},
+  icon: {
+    // Keep the icon CSS in a cascade layer so Tailwind size utilities win over its 1em default.
+    cssLayer: 'base',
+    serverBundle: 'local',
+    clientBundle: { scan: true },
+  },
 
-	compatibilityDate: '2024-10-10',
-});
+  image: {
+    provider: 'directus',
+    directus: { baseURL: `${directusUrl}/assets/` },
+  },
+
+  fonts: {
+    // Proxima Nova and Bauer Bodoni are self-hosted (app/assets/css/fonts.css); nothing is fetched from a provider.
+    providers: { google: false, googleicons: false, bunny: false, fontshare: false, fontsource: false, adobe: false },
+  },
+
+  nitro: {
+    preset: 'vercel',
+  },
+
+  typescript: {
+    strict: true,
+  },
+})
