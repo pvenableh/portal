@@ -36,14 +36,14 @@ const isActive = (to: string) => (to === '/manage' ? route.path === '/manage' : 
       <slot />
     </main>
 
-    <nav aria-label="Workspace" class="glass-bar fixed inset-x-0 bottom-0 z-40 pb-[var(--safe-bottom)] lg:hidden">
-      <div class="mx-auto flex h-[var(--toolbar-h)] max-w-lg px-2">
+    <nav aria-label="Workspace" class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full lg:hidden">
+      <div class="flex h-[var(--toolbar-h)] px-1.5">
         <NuxtLink
           v-for="item in MANAGE_NAV"
           :key="item.to"
           v-haptic
           :to="item.to"
-          class="ios-press flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-ink-muted"
+          class="ios-press flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-ink-muted"
           :class="{ '!text-foreground': isActive(item.to) }"
         >
           <Icon :name="`lucide:${item.icon}`" class="size-[22px]" />

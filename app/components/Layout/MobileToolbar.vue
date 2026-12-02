@@ -27,14 +27,14 @@ const theme = computed({
 <template>
   <nav
     aria-label="Sections"
-    class="glass-bar fixed inset-x-0 bottom-0 z-40 pb-[var(--safe-bottom)] lg:hidden"
+    class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full lg:hidden"
   >
     <div
       ref="trackEl"
-      class="relative mx-auto flex h-[var(--toolbar-h)] max-w-lg items-stretch px-2"
+      class="relative flex h-[var(--toolbar-h)] items-stretch px-1.5"
     >
       <span
-        class="glass-selected-fill pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-2xl transition-[transform,width,opacity] duration-[380ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
+        class="glass-selected-fill pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full transition-[transform,width,opacity] duration-[380ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
         :style="thumbStyle"
         aria-hidden="true"
       />
@@ -44,7 +44,7 @@ const theme = computed({
         :ref="setItemRef(i)"
         v-haptic
         :to="item.to"
-        class="ios-press relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-ink-muted"
+        class="ios-press relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-ink-muted"
         :class="{ '!text-foreground': i === activeIndex }"
         :aria-current="i === activeIndex ? 'page' : undefined"
       >
@@ -55,7 +55,7 @@ const theme = computed({
         :ref="setItemRef(items.length)"
         v-haptic
         type="button"
-        class="ios-press relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-ink-muted"
+        class="ios-press relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-ink-muted"
         :class="{ '!text-foreground': moreActive }"
         aria-haspopup="dialog"
         @click="more = true"

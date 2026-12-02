@@ -148,7 +148,7 @@
 }
 /* Room under the page for the phone toolbar. */
 @utility pb-toolbar {
-  padding-bottom: calc(var(--toolbar-h) + var(--safe-bottom));
+  padding-bottom: calc(var(--toolbar-h) + 1.75rem + var(--safe-bottom));
 }
 
 /* iOS zooms into inputs below 16px. */

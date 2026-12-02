@@ -63,7 +63,7 @@
   --press-overlay: color-mix(in srgb, #011529 6%, transparent);
 
   /* Layout. */
-  --header-h: 4.25rem;
+  --header-h: 5rem; /* floating pill: offset + height + gap */
   --toolbar-h: 3.5rem;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -104,7 +104,7 @@
 
 @media (min-width: 64rem) {
   :root {
-    --header-h: 4.5rem;
+    --header-h: 5rem;
   }
 }
 

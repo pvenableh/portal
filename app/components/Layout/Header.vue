@@ -19,21 +19,21 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
 
 <template>
   <header
-    class="glass-bar fixed inset-x-0 top-0 z-40 pt-[var(--safe-top)] transition-[height,box-shadow] duration-[var(--duration-slow)] ease-[var(--ease-ios)]"
-    :class="compact ? 'h-[calc(3.25rem+var(--safe-top))] lg:h-[calc(3.5rem+var(--safe-top))]' : 'h-[calc(var(--header-h)+var(--safe-top))]'"
+    class="glass fixed inset-x-3 top-[calc(var(--safe-top)+0.75rem)] z-40 mx-auto max-w-6xl rounded-full transition-[height] duration-[var(--duration-slow)] ease-[var(--ease-ios)]"
+    :class="compact ? 'h-12' : 'h-14'"
     :data-compact="compact || undefined"
   >
-    <div class="mx-auto flex h-full max-w-[100rem] items-center gap-3 px-4 pl-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] lg:px-6">
+    <div class="flex h-full items-center gap-2 pr-2 pl-5">
       <NuxtLink
         to="/"
         aria-label="So-Tier home"
-        class="ios-press grid shrink-0 place-items-center rounded-xl bg-brand-aqua transition-[height,width] duration-[var(--duration-slow)] ease-[var(--ease-ios)]"
-        :class="compact ? 'h-9 w-11' : 'h-11 w-14'"
+        class="ios-press flex shrink-0 items-center text-foreground transition-[height] duration-[var(--duration-slow)] ease-[var(--ease-ios)]"
+        :class="compact ? 'h-7' : 'h-9'"
       >
-        <IconsPortalLogo class="h-[70%] w-auto" />
+        <IconsPortalLogo color="currentColor" color2="var(--color-brand-aqua)" class="h-full w-auto" />
       </NuxtLink>
 
-      <nav ref="trackEl" aria-label="Primary" class="relative ml-3 hidden items-center lg:flex">
+      <nav ref="trackEl" aria-label="Primary" class="relative mx-auto hidden items-center md:flex">
         <span
           class="glass-selected-fill pointer-events-none absolute top-0 bottom-0 left-0 rounded-full transition-[transform,width,opacity] duration-[350ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
           :style="thumbStyle"
@@ -44,7 +44,7 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
           :key="item.to"
           :ref="setItemRef(i)"
           :to="item.to"
-          class="eyebrow relative z-10 rounded-full px-3 py-2.5 whitespace-nowrap text-ink-muted transition-colors hover:text-foreground xl:px-4"
+          class="eyebrow relative z-10 rounded-full px-2 py-2.5 text-[10px] tracking-[0.12em] whitespace-nowrap text-ink-muted transition-colors hover:text-foreground lg:px-3 lg:text-[11px] lg:tracking-[0.2em] xl:px-4"
           :class="{ '!text-foreground': i === activeIndex }"
         >
           <span class="xl:hidden">{{ item.short ?? item.label }}</span>
@@ -52,7 +52,7 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
         </NuxtLink>
       </nav>
 
-      <div class="ml-auto flex items-center gap-1">
+      <div class="ml-auto flex items-center gap-1 md:ml-0">
         <slot name="search">
           <button
             v-if="nav.flags.search"
@@ -65,7 +65,7 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
             <Icon name="lucide:search" class="size-5" />
           </button>
         </slot>
-        <LayoutThemeToggle class="hidden lg:grid" />
+        <LayoutThemeToggle class="hidden md:grid" />
         <slot name="account" />
       </div>
     </div>

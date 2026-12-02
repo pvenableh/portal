@@ -107,8 +107,8 @@ secondary, ghost, glass), `AppSheet` (phone bottom sheet with detents, dialog on
 
 **Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
 st8-auth pages), `manage.vue` (sidebar on desktop, toolbar on phone; `MANAGE_NAV` is a placeholder). `app/components/Layout/`:
-`Header` (compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (+ More sheet), `Footer`, `ThemeToggle`.
-The header is `fixed`: hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
+`Header` (floating glass pill, compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (floating glass pill below lg, + More sheet), `Footer`, `ThemeToggle`.
+The header is a fixed floating pill (nav from 768px): hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
 
 **Navigation** lives in `shared/utils/navigation.ts` (`NAV_ITEMS`, order = display order = page-slide order). Items with
 `flag` stay hidden until `runtimeConfig.public.features.<flag>` is true (env `NUXT_PUBLIC_FEATURES_REBUILDING=true`). Search and
