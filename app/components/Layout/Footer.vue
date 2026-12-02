@@ -41,7 +41,7 @@
     </div>
   </div>
 </template>
-<style lang="postcss">
+<style>
 @reference "~/assets/css/main.css";
 
 .footer {
