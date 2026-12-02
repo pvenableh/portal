@@ -190,8 +190,8 @@ function showSelected() {
 }
 
 onMounted(() => useMapbox(props.mapId, setup))
+// <MapboxMap> removes the map itself when it unmounts; removing it here too breaks its controls' cleanup.
 onBeforeUnmount(() => {
-  map?.remove()
   map = null
 })
 

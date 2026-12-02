@@ -1,172 +1,155 @@
 <script setup lang="ts">
 import type { PortalEvent } from '#shared/directus/rows'
 
-const route = useRoute()
-const { data: events } = await useFetch<PortalEvent[]>('/api/events', { default: () => [] })
+useHead({ title: 'Events' })
+useSeoMeta({
+  description: 'Upcoming meetings, workshops and community events across the eight Southern Tier counties.',
+})
 
-function formatDate(date: string) {
-  return new Date(date.replace(/-/g, '/')).toLocaleDateString('en-us', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-}
+const { data: events, status } = await useFetch<PortalEvent[]>('/api/events', { default: () => [] })
 
-const panel = ref<'calendar' | 'list'>('calendar')
-const previousPanelKey = ref(1)
-const animateName = ref('slide-right')
-function changePanel(newPanel: 'calendar' | 'list', key: number) {
-  animateName.value = previousPanelKey.value < key ? 'slide-left' : 'slide-right'
-  previousPanelKey.value = key
-  panel.value = newPanel
+const view = useQueryParam('view', 'calendar')
+const when = useQueryParam('when', 'upcoming')
+const county = useQueryParam('county')
+const category = useQueryParam('category')
+const q = useQueryParam('q')
+
+const today = todayISO()
+const filters = computed(() => ({
+  when: when.value as EventWhen,
+  county: county.value,
+  category: category.value,
+  q: q.value,
+}))
+const shown = computed(() => filterEvents(events.value, filters.value, today))
+const PAGE = 30
+const visible = ref(PAGE)
+watch(shown, () => (visible.value = PAGE))
+const months = computed(() => groupByMonth(shown.value.slice(0, visible.value)))
+const active = computed(() => !!(county.value || category.value || q.value))
+
+// Offer only counties and categories that some event in this time frame actually has.
+const inFrame = computed(() => filterEvents(events.value, { when: filters.value.when }, today))
+const counties = computed(() =>
+  [...new Set(inFrame.value.map((e) => e.county?.county).filter((c): c is string => !!c))]
+    .sort()
+    .map((value) => ({ value, label: `${value} County` })),
+)
+const categories = computed(() =>
+  [...new Set(inFrame.value.map((e) => e.category).filter((c): c is NonNullable<PortalEvent['category']> => !!c))].map(
+    (value) => ({
+      value,
+      label: EVENT_CATEGORY_LABELS[value] ?? value,
+    }),
+  ),
+)
+
+function clear() {
+  county.value = ''
+  category.value = ''
+  q.value = ''
 }
 </script>
 
 <template>
-  <div class="relative mb-24 flex flex-col items-center justify-center events">
-    <BlocksPageHeader v-if="route.name" :path="String(route.name)"></BlocksPageHeader>
+  <div class="flex flex-col">
+    <BlocksPageHero path="events" question="What is happening in the Southern Tier?" />
 
-    <div class="w-full mt-20 max-w-xl events__nav">
-      <div
-        class="events__nav-item justify-start"
-        :class="{ active: panel === 'calendar' }"
-        @click.prevent="changePanel('calendar', 1)"
-      >
-        <h5>Calendar</h5>
+    <section class="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-12" aria-label="Events">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <AppSegmented
+          v-model="when"
+          label="Time frame"
+          :options="[
+            { value: 'upcoming', label: 'Upcoming' },
+            { value: 'past', label: 'Past' },
+          ]"
+        />
+        <AppSegmented
+          v-model="view"
+          label="View"
+          :options="[
+            { value: 'calendar', label: 'Calendar', icon: 'calendar-days' },
+            { value: 'list', label: 'List', icon: 'list' },
+          ]"
+        />
       </div>
-      <div
-        class="events__nav-item justify-center"
-        :class="{ active: panel === 'list' }"
-        @click.prevent="changePanel('list', 2)"
-      >
-        <h5>List</h5>
-      </div>
-    </div>
-    <div class="events__container">
-      <transition :name="animateName" mode="out-in">
-        <div v-if="panel === 'calendar'" key="1" class="w-full flex items-center justify-center flex-col">
-          <EventsCalendar :events="events" class="w-full" />
+
+      <div class="mb-6 flex flex-col gap-3">
+        <div class="flex flex-col gap-3 md:flex-row">
+          <FiltersSearch
+            v-model="q"
+            placeholder="Search events, places or hosts"
+            label="Search events"
+            class="flex-1"
+          />
+          <FiltersSelect
+            v-if="counties.length"
+            v-model="county"
+            label="County"
+            all-label="All counties"
+            icon="map-pinned"
+            :options="counties"
+            class="md:w-60"
+          />
         </div>
-        <div v-else-if="panel === 'list'" key="2" class="w-full flex items-center justify-center flex-col max-w-xl">
-          <div v-for="(event, index) in events" :key="index" class="shadow-lg border-1 mb-12 p-4 w-full">
-            <h1 v-if="event.title" class="mb-4 uppercase leading-4">
-              {{ event.title }}
-            </h1>
-            <h2 class="uppercase text-xs tracking-wide">
-              {{ formatDate(event.date) }}
-            </h2>
-            <h3 v-if="event.partner" class="uppercase text-xs tracking-wide font-bold">
-              <span class="font-body opacity-50">Partner:</span>
-              {{ event.partner.partner }}
-            </h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <FiltersChips
+            v-if="categories.length > 1"
+            v-model="category"
+            label="Category"
+            all-label="All events"
+            :options="categories"
+          />
+          <AppButton v-if="active" variant="ghost" class="ml-auto" @click="clear">
+            <Icon name="lucide:x" />
+            Clear filters
+          </AppButton>
+        </div>
+      </div>
 
-            <div v-if="event.description" class="text-xs my-2" v-html="event.description"></div>
-            <div
-              v-if="event.registration_url || event.link"
-              class="flex items-center justify-center flex-row border-t pt-4 mt-4"
-            >
-              <a
-                v-if="event.link"
-                :href="event.link"
-                target="_blank"
-                class="flex-grow text-center uppercase text-xs tracking-wide"
-              >
-                Event Details
-                <Icon name="mdi-light:information" class="inline-block -mb-[2px]" />
-              </a>
-              <a
-                v-if="event.registration_url"
-                :href="event.registration_url"
-                target="_blank"
-                class="flex-grow text-center uppercase text-xs tracking-wide"
-              >
-                Register Online
-                <Icon name="mdi-light:clipboard-plus" class="inline-block -mb-[2px]" />
-              </a>
+      <div v-if="status === 'pending'" class="grid gap-3"><AppSkeleton v-for="n in 3" :key="n" shape="card" /></div>
+      <template v-else-if="shown.length">
+        <p class="mb-4 text-sm text-ink-muted" aria-live="polite">
+          {{ shown.length }} {{ when === 'past' ? 'past' : 'upcoming' }} {{ shown.length === 1 ? 'event' : 'events' }}
+        </p>
+        <EventsCalendar v-if="view === 'calendar'" :events="shown" :past="when === 'past'" />
+        <div v-else class="flex flex-col gap-8">
+          <section v-for="month in months" :key="month.key">
+            <h2 class="eyebrow mb-3 text-accent-ink">{{ month.label }}</h2>
+            <div class="flex flex-col gap-3">
+              <EventsEventItem v-for="event in month.events" :key="event.id" :event="event" show-date />
             </div>
-          </div>
+          </section>
+          <AppButton v-if="shown.length > visible" class="self-center" @click="visible += PAGE">
+            Show more ({{ shown.length - visible }} left)
+          </AppButton>
         </div>
-      </transition>
-    </div>
+      </template>
+      <AppEmpty
+        v-else
+        icon="calendar-x"
+        :title="when === 'past' ? 'No past events match' : 'No upcoming events match'"
+        :description="
+          active
+            ? 'Try removing a filter.'
+            : when === 'past'
+              ? 'Nothing has been listed here yet.'
+              : 'New events are added all the time, so check back soon.'
+        "
+      >
+        <AppButton v-if="active" @click="clear">Clear filters</AppButton>
+        <AppButton v-else-if="when === 'past'" @click="when = 'upcoming'">See upcoming events</AppButton>
+      </AppEmpty>
+    </section>
+
+    <AppNextStep
+      title="Hosting something? Put it on the calendar."
+      description="Chambers, partners and members can submit an event. Our staff review it before it appears here."
+      :actions="[
+        { label: 'Submit an event', to: '/manage' },
+        { label: 'Discover the region', to: '/discover-southern-tier', variant: 'outline' },
+      ]"
+    />
   </div>
 </template>
-<style lang="css">
-@reference "~/assets/css/main.css";
-
-.events {
-  &__nav {
-    @apply flex flex-row justify-around items-center mb-8;
-
-    &-item {
-      opacity: 0.5;
-      transition: all 0.3s var(--curve);
-
-      @apply tracking-wider uppercase cursor-pointer mb-2 w-1/2 flex items-center relative;
-
-      h5 {
-        width: 80%;
-        font-size: 10px;
-        @apply text-center;
-      }
-    }
-
-    .events__nav-item::after {
-      content: '';
-      display: block;
-      width: 0%;
-      height: 1px;
-      bottom: -5px;
-      left: 50%;
-      background: var(--grey);
-      transition: all 0.3s var(--curve);
-      transform-origin: center;
-      @apply absolute;
-    }
-
-    .events__nav-item.active {
-      opacity: 1;
-    }
-
-    .events__nav-item:hover {
-      opacity: 1;
-    }
-
-    .events__nav-item:hover::after,
-    .events__nav-item.active::after {
-      width: 80%;
-      left: 10%;
-    }
-
-    .events__nav-item:nth-of-type(1):hover::after,
-    .events__nav-item:nth-of-type(1).active::after {
-      width: 80%;
-      left: 0%;
-    }
-
-    .events__nav-item:nth-of-type(2):hover::after,
-    .events__nav-item:nth-of-type(2).active::after {
-      width: 80%;
-      left: 10%;
-    }
-  }
-
-  &__container {
-    @apply flex flex-col justify-center items-center w-full;
-
-    @media (min-width: 48rem) {
-    }
-
-    @media (min-width: 48rem) {
-    }
-  }
-
-  .transition-container {
-    @apply w-full;
-  }
-
-  &__panel {
-    @apply w-full max-w-xl;
-  }
-}
-</style>

@@ -1,280 +1,91 @@
 <script setup lang="ts">
+/**
+ * The month calendar: a dot on every day with events, and the chosen day's events beside it. v-calendar draws the grid
+ * (client only: it reads the window). The parent has already filtered the events; `past` lets the grid go back in time.
+ */
 import type { PortalEvent } from '#shared/directus/rows'
 
-const props = withDefaults(defineProps<{ events?: PortalEvent[] }>(), { events: () => [] })
+const props = defineProps<{ events: PortalEvent[]; past?: boolean }>()
+const colorMode = useColorMode()
 
-function formatTime(time: string | null | undefined) {
-  if (!time) return ''
-  const [hours, minutes] = time.split(':')
-  const date = new Date()
-  date.setHours(Number(hours), Number(minutes))
-  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
-}
-
-const parseDate = (date: string) => new Date(date.replace(/-/g, '/'))
-
-const attrs = computed(() =>
-  props.events.map((t) => ({
-    key: `event.${t.id}`,
-    dates: parseDate(t.date),
-    highlight: { color: '#00ffff', style: { backgroundColor: '#00ffff' } },
-    dot: { style: { backgroundColor: '#013e51' } },
-    popover: { label: t.title + ' @ ' + formatTime(t.time), labelClass: 'uppercase testClass' },
-    customData: t,
-  })),
-)
-
-type DayEvent = { customData: Pick<PortalEvent, 'title' | 'time' | 'description' | 'link' | 'partner'> }
-
-const todaysEvents = ref<DayEvent[]>([])
-const selectedDate = ref<ReturnType<typeof destructureDate> | null>(null)
-
-function dayClicked(day: { date: Date; attributes: DayEvent[] }) {
-  selectedDate.value = destructureDate(day.date)
-  todaysEvents.value = day.attributes
-}
-
-onMounted(() => {
-  const today = new Date()
-  todaysEvents.value = props.events
-    .filter((event) => {
-      const eventDate = parseDate(event.date)
-      return (
-        eventDate.getDate() === today.getDate() &&
-        eventDate.getMonth() === today.getMonth() &&
-        eventDate.getFullYear() === today.getFullYear()
-      )
-    })
-    .map((event) => ({
-      customData: {
-        title: event.title,
-        time: event.time,
-        description: event.description,
-        link: event.link,
-        partner: event.partner,
-      },
-    }))
+const byDay = computed(() => {
+  const map = new Map<string, PortalEvent[]>()
+  for (const event of props.events) {
+    const day = event.date.slice(0, 10)
+    map.set(day, [...(map.get(day) ?? []), event])
+  }
+  return map
 })
-</script>
-<template>
-  <div class="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center">
-    <client-only>
-      <VCalendar
-        :attributes="attrs"
-        class="flex flex-col items-center justify-center max-w-xl"
-        is-expanded
-        :min-date="new Date()"
-        @dayclick="dayClicked"
-      />
-    </client-only>
-    <div class="max-w-xl px-4 selected-day">
-      <h3 class="w-full text-sm font-bold uppercase selected-day__title">
-        <span v-if="selectedDate">
-          {{ selectedDate.dayName + ' ' + selectedDate.monthName + ' ' + selectedDate.day + ', ' + selectedDate.year }}
-        </span>
-        <span v-else>Today's</span>
-        Events
-      </h3>
-      <div v-if="!todaysEvents.length" class="text-sm text-gray-500">No events scheduled for this day</div>
-      <div v-for="(event, index) in todaysEvents" :key="index" class="selected-day-event">
-        <h5 v-if="event?.customData?.title" class="selected-day-event__title">
-          <span class="rounded-full inline-block bg-slate-500 h-3 w-3 badge"></span>
-          {{ event?.customData?.title }}
-        </h5>
-        <h5 v-if="event?.customData?.time" class="selected-day-event__subtitle">
-          <span class="opacity-30">Time:</span>
-          {{ formatTime(event?.customData?.time) }}
-        </h5>
 
-        <div
-          v-if="event?.customData?.description"
-          class="selected-day-event__description"
-          v-html="truncateString(event?.customData?.description, 140)"
-        ></div>
-        <AppButton v-if="event?.customData?.link" :to="event.customData.link" external size="xs" class="px-4 my-2">
-          Event Details
-          <Icon name="lucide:arrow-right" />
-        </AppButton>
-        <AppButton
-          v-else-if="event?.customData?.partner?.website"
-          :to="event.customData.partner.website"
-          external
-          size="xs"
-          class="px-4 my-2"
-        >
-          View Partner Website
-          <Icon name="lucide:arrow-right" />
-        </AppButton>
+const today = todayISO()
+const selected = ref(byDay.value.has(today) ? today : (props.events[0]?.date.slice(0, 10) ?? today))
+// The filters changed under us: if the chosen day lost its events, move to the first day that has some.
+watch(byDay, (days) => {
+  if (!days.has(selected.value)) selected.value = [...days.keys()][0] ?? today
+})
+
+const attributes = computed(() => [
+  ...[...byDay.value.keys()].map((day) => ({ key: `day.${day}`, dates: parseDay(day), dot: { color: 'cyan' } })),
+  { key: 'selected', dates: parseDay(selected.value), highlight: { color: 'cyan', fillMode: 'light' } },
+])
+const dayEvents = computed(() => byDay.value.get(selected.value) ?? [])
+
+function pick(day: { id: string }) {
+  selected.value = day.id
+}
+</script>
+
+<template>
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+    <div class="card-surface p-3 md:p-5">
+      <ClientOnly>
+        <VCalendar
+          :attributes="attributes"
+          :min-date="past ? undefined : new Date()"
+          :max-date="past ? new Date() : undefined"
+          :is-dark="colorMode.value === 'dark'"
+          is-expanded
+          borderless
+          transparent
+          class="events-calendar"
+          @dayclick="pick"
+        />
+        <template #fallback><AppSkeleton shape="image" class="aspect-[4/3]" /></template>
+      </ClientOnly>
+    </div>
+    <div>
+      <h3 class="mb-3 font-regular text-lg">{{ formatLongDate(selected) }}</h3>
+      <div v-if="dayEvents.length" class="flex flex-col gap-3">
+        <EventsEventItem v-for="event in dayEvents" :key="event.id" :event="event" />
       </div>
+      <p v-else class="rounded-[var(--radius-card)] bg-surface-sunken p-5 text-ink-muted">
+        Nothing is listed for this day. Days with a dot have events.
+      </p>
     </div>
   </div>
 </template>
+
 <style>
-@reference "~/assets/css/main.css";
-
-.vc-container {
-  border-radius: 0px;
-  border: none !important;
-  border-color: var(--white) !important;
-  font-family: var(--body-font);
-  background: none;
+/* v-calendar, on the portal's tokens. */
+.events-calendar {
+  --vc-font-family: var(--font-sans, inherit);
+  --vc-bg: transparent;
+  --vc-day-content-hover-bg: color-mix(in srgb, var(--accent-brand) 14%, transparent);
+  font-family: inherit;
   width: 100%;
-
-  @media (min-width: 48rem) {
-  }
-
-  .vc-pane-container {
-    display: flex;
-    justify-content: center;
-
-    @media (min-width: 48rem) {
-    }
-
-    .vc-pane-layout {
-      width: 100%;
-      max-width: 1200px;
-    }
-
-    .vc-header {
-      margin-bottom: 30px;
-    }
-
-    .vc-grid-container {
-      width: 100%;
-    }
-  }
-
-  .vc-arrows-container {
-    max-width: 500px;
-  }
-
-  .vc-day {
-    height: 60px !important;
-  }
-
-  .vc-title {
-    text-transform: uppercase;
-    letter-spacing: 0.35em;
-    font-weight: 400;
-  }
-
-  .vc-popover {
-    .vc-bar {
-      background-color: red;
-    }
-  }
-
-  .vc-dots {
-    .vc-dot:nth-of-type(1) {
-      opacity: 1;
-    }
-
-    .vc-dot:nth-of-type(2) {
-      opacity: 0.95;
-    }
-
-    .vc-dot:nth-of-type(3) {
-      opacity: 0.9;
-    }
-
-    .vc-dot:nth-of-type(4) {
-      opacity: 0.85;
-    }
-
-    .vc-dot:nth-of-type(5) {
-      opacity: 0.8;
-    }
-
-    .vc-dot:nth-of-type(6) {
-      opacity: 0.75;
-    }
-
-    .vc-dot:nth-of-type(7) {
-      opacity: 0.7;
-    }
-
-    .vc-dot:nth-of-type(8) {
-      opacity: 0.65;
-    }
-
-    .vc-dot:nth-of-type(9) {
-      opacity: 0.6;
-    }
-
-    .vc-dot:nth-of-type(10) {
-      opacity: 0.55;
-    }
-  }
 }
-
-.selected-day {
-  max-width: 600px;
-
-  @media (min-width: 48rem) {
-    width: 500px;
-  }
-
-  &__title {
-    border-bottom: 1px solid var(--cyan2);
-    @apply mb-4;
-  }
-
-  &-event {
-    @apply my-2;
-
-    &__title {
-      font-size: 14px;
-      @apply uppercase tracking-wide font-bold;
-
-      .badge {
-        background: var(--cyan2);
-      }
-    }
-
-    &__subtitle {
-      font-size: 10px;
-      margin-bottom: 5px;
-      @apply uppercase tracking-wide font-bold;
-    }
-
-    &__description {
-      font-size: 10px !important;
-
-      p,
-      span,
-      ul,
-      ol,
-      li {
-        font-size: 10px !important;
-        font-weight: normal !important;
-        font-family: var(--body-font) !important;
-      }
-    }
-  }
-
-  ul {
-    list-style: disc;
-
-    .selected-day-event {
-      list-style-type: disc;
-
-      h5 {
-        position: relative;
-        font-size: 13px;
-        padding-left: 12px;
-        margin-bottom: 5px;
-      }
-
-      h5:before {
-        content: '';
-        width: 5px;
-        position: absolute;
-        left: 0px;
-        top: 5px;
-        height: 10px;
-        background: var(--blue);
-      }
-    }
-  }
+.events-calendar .vc-day {
+  min-height: 3.5rem;
+}
+.events-calendar .vc-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.events-calendar .vc-weekday {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 </style>
