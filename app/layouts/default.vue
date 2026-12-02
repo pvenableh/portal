@@ -1,53 +1,27 @@
 <script setup lang="ts">
-
+// The public shell: glass header, page content, phone toolbar, footer. Pages render inside #page-container, where the
+// page-slide transition (plugins/page-slide.client.ts) overlaps outgoing and incoming pages.
+// SearchDialog is mounted once here; the header's search button opens it through useSearchOpen.
+// Later: fill LayoutHeader's #account slot (accounts session).
+useEdgeSwipeBack()
 </script>
+
 <template>
-  <div class="relative overflow-hidden bg-white transition duration-150 dark:bg-slate-900 lg:overflow-visible">
-    <input id="nav-drawer-toggle" type="checkbox" class="hidden" />
+  <div class="relative min-h-dvh bg-background text-foreground">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-full bg-brand-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+    >
+      Skip to content
+    </a>
     <LayoutHeader />
-    <div class="page-content">
-      <slot />
+    <div id="page-container">
+      <main id="main" class="min-h-[70dvh]">
+        <slot />
+      </main>
+      <LayoutFooter />
     </div>
     <LayoutMobileToolbar />
-    <LayoutFooter />
-    <LayoutNavDrawer />
     <SearchDialog />
-    <transition name="screen">
-      <LayoutScreen v-if="screen" />
-    </transition>
   </div>
 </template>
-
-<style>
-#page-icon {
-  position: fixed;
-  z-index: 0;
-  opacity: 0.5;
-  width: 100%;
-  height: auto;
-}
-
-.page-content {
-  transition: all 0.25s var(--curve);
-
-  .nuxt-page {
-    min-height: calc(90vh - 100px);
-    z-index: 5;
-    position: relative;
-  }
-}
-
-.screen-enter-from {
-  opacity: 0;
-}
-
-.screen-enter-active,
-.screen-leave-active {
-  transition: all 0.35s var(--curve);
-}
-
-.screen-enter,
-.screen-leave-to {
-  opacity: 0;
-}
-</style>

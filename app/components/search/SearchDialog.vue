@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/compone
 
 // The site search dialog. Mount it once in the layout; it opens from useSearchOpen (the header button toggles that)
 // and from Cmd/Ctrl+K and `/` anywhere that is not a text field. Closes on choosing a result and on route change.
-const { open } = useSearchOpen()
+const { isOpen: open } = useSearchOpen()
 const query = ref('')
 const route = useRoute()
 

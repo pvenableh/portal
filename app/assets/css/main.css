@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import './fonts.css';
+@import './tokens.css';
+@import './glass.css';
+@import './transitions.css';
 
 /* Dark mode follows the `dark` class that @nuxtjs/color-mode puts on <html>. */
 @custom-variant dark (&:is(.dark *));
@@ -72,15 +75,16 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+:root,
+.light {
+  --background: #ffffff;
+  --foreground: #011529;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #011529;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -90,7 +94,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: #00bfff;
   --radius: 0.625rem;
 
   /* The old portal's variables, still read by component styles. */
@@ -105,14 +109,14 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --background: #0a121c;
+  --foreground: #eef4f8;
+  --card: #111c2a;
+  --card-foreground: #eef4f8;
+  --popover: #111c2a;
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: #00d4ff;
+  --primary-foreground: #011529;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -122,7 +126,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: #00d4ff;
 }
 
 /* Tailwind 3 compatibility: borders and placeholders kept their old colors. */
@@ -135,10 +139,15 @@
     border-color: var(--color-gray-200, currentColor);
   }
 
+  html {
+    scroll-padding-top: calc(var(--header-h) + 0.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    padding-bottom: 20px;
-    padding-bottom: env(safe-area-inset-bottom);
-    @apply bg-white font-sans text-brand-black antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
   }
 
   a {
@@ -242,18 +251,6 @@
 }
 
 /* ── Transitions ────────────────────────────────────────────────────────────────────────────────────────────────── */
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-.page-enter-active,
-.page-leave-active {
-  opacity: 1;
-  transition: all 0.2s var(--curve);
-}
-.page-leave-to {
-  opacity: 0;
-}
 .list-move,
 .list-enter-active,
 .list-leave-active {

@@ -1,0 +1,61 @@
+/* ── Page transitions ───────────────────────────────────────────────────────────────────────────────────────────────
+   app/plugins/page-slide.client.ts chooses `slide` (forward/back) or `page` (cross-fade, reduced motion) per
+   navigation and writes the direction on <html data-page-nav>. Ported from the ST8 site. */
+#page-container {
+  position: relative;
+  /* An off-screen page must not widen the document. `clip` (not `hidden`) keeps sticky positioning working. */
+  overflow-x: clip;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform var(--duration-slow) var(--ease-ios);
+  background: var(--background);
+  will-change: transform;
+}
+[data-page-nav='forward'] .slide-enter-active,
+[data-page-nav='back'] .slide-leave-active {
+  position: relative;
+  z-index: 2;
+  box-shadow: -12px 0 32px -8px color-mix(in srgb, var(--color-brand-navy) 22%, transparent);
+}
+[data-page-nav='forward'] .slide-leave-active,
+[data-page-nav='back'] .slide-enter-active {
+  z-index: 1;
+}
+[data-page-nav='forward'] .slide-enter-from,
+[data-page-nav='back'] .slide-leave-to {
+  transform: translate3d(100%, 0, 0);
+}
+[data-page-nav='forward'] .slide-leave-to,
+[data-page-nav='back'] .slide-enter-from {
+  transform: translate3d(-30%, 0, 0);
+}
+
+/* Cross-fade: the reduced-motion transition, and the first paint. */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity var(--duration-base) var(--ease-ios);
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* Sheets, dialogs and the shell's own enters. */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--duration-base) var(--ease-ios);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+  }
+}
