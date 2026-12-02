@@ -22,20 +22,37 @@ const props = withDefaults(
   { title: undefined, eyebrow: undefined, image: null, size: 'lg', class: undefined },
 )
 const sizes = { sm: 'min-h-[18rem]', md: 'min-h-[26rem]', lg: 'min-h-[28rem] md:min-h-[36rem]' }
-const bg = computed(() => (props.image ? `url(${props.image})` : 'none'))
+// The photo is an <img>, not a CSS background: the browser finds it while parsing and, for a Directus file, picks a size
+// that fits the screen (Directus resizes on request: width, quality and format in the query).
+const photo = computed(() => {
+  if (!props.image) return null
+  const match = /^(.*\/assets\/[0-9a-f-]{36})(\?.*)?$/i.exec(props.image)
+  if (!match) return { src: props.image, srcset: undefined }
+  const at = (w: number) => `${match[1]}?width=${w}&quality=70&format=webp`
+  return { src: at(1024), srcset: [640, 1024, 1600].map((w) => `${at(w)} ${w}w`).join(', ') }
+})
 </script>
 
 <template>
   <header
     :class="
       cn(
-        'relative isolate flex w-full flex-col items-center justify-center overflow-hidden bg-brand-navy bg-cover bg-center px-6 pt-[calc(var(--header-h)+var(--safe-top)+2rem)] pb-12 text-white',
+        'relative isolate flex w-full flex-col items-center justify-center overflow-hidden bg-brand-navy px-6 pt-[calc(var(--header-h)+var(--safe-top)+2rem)] pb-12 text-white',
         sizes[props.size],
         props.class,
       )
     "
-    :style="{ backgroundImage: bg }"
   >
+    <img
+      v-if="photo"
+      :src="photo.src"
+      :srcset="photo.srcset"
+      sizes="100vw"
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+      class="absolute inset-0 -z-20 size-full object-cover object-center"
+    />
     <div
       class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-navy/80 via-brand-navy/55 to-brand-navy/80"
       aria-hidden="true"

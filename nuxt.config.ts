@@ -261,6 +261,12 @@ export default defineNuxtConfig({
     },
   },
 
+  experimental: {
+    // Prefetch a page's data when a link is hovered or focused, not for every link in view (the home page was pulling
+    // the payloads of Discover and Events before anyone asked for them).
+    defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } },
+  },
+
   typescript: {
     strict: true,
   },
