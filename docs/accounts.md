@@ -31,7 +31,7 @@ policies (`app_role_policies`), and the memberships Flow calls `POST /api/auth/s
 | Role | Who | In /manage | Directus policy |
 |---|---|---|---|
 | `member` | Everyone who signs in | Their profile; submit events, business listings, podcast episodes and featured spots; see their own submissions and return notes | Portal Member: reads their own submissions, no writes |
-| `contributor` | Partner staff (an active `partner_members` row) | Also their organization: profile, logo, services, and its events, stories, podcasts, opportunities and featured spots | Portal Contributor: also reads their partners' rows, through `$FOLLOW(partner_members, partner)` |
+| `contributor` | Partner staff (an active `partner_members` row) | Also their organization: profile, logo, services, and its events, stories, podcasts, opportunities and featured spots | Portal Contributor: meant to also read their partners' rows through `$FOLLOW(partner_members, partner)`; in practice Directus denies colleagues' items (see Reads) |
 | `moderator` | SO-TIER staff | Also the review queue and the People screen | Portal Moderator: reads every submission, sets `status` only |
 | `admin` | SO-TIER staff | Same as moderator | Same as moderator |
 
@@ -46,6 +46,17 @@ moderator's own token publishes.
 **Ownership.** A person may edit an item they submitted (`submitted_by`), and, as a contributor, any item of a partner
 they're linked to, whoever submitted it. Business listings are personal. Stories and opportunities always belong to a
 partner. Someone else's item answers 404.
+
+**Reads.** A person's own list ("My submissions") is read with their own token, so Directus's `submitted_by` rule
+applies too. A partner's items, and any single item opened for editing, are read by the Portal Server account, and only
+after the app's check: the person's portal membership is active and has the contributor (or a staff) role, and they have
+an active `partner_members` row for that partner, both read by the server (`buildActor`, `partnerItemsFilter`,
+`canEditRow` in `shared/utils/manage.ts`). The Directus contributor rule (`$FOLLOW`) doesn't let a contributor's own
+token read items a colleague submitted (Directus answers 403), so the app doesn't rely on it.
+
+**Known gap in Directus:** the Portal Server's create validation `submitted_by: { _nnull: true }` only runs when the
+field is sent, so a create without `submitted_by` goes through. The app always sends it. The fix belongs in
+`scripts/directus/portal-access.mjs` (see §7).
 
 ## 3. Submissions and review
 
@@ -127,13 +138,27 @@ Never deploy `DIRECTUS_TOKEN` or the admin token.
 
 `scripts/manage-probe.mjs` signs in as the three test accounts (`INSIDER_TEST_MEMBER`, `PARTNER`, `THIRD` in the file
 passed as `--test-env`) and checks: a member reads only their own unpublished items and nothing in `portal_reviews`, and
-can't write; a contributor reads its partner's drafts submitted by someone else (`$FOLLOW`) and no other partner's; the
-Portal Server can't update without a status (`_submitted`) or create without a submitter. It keeps one
+can't write; a contributor reads no other partner's unpublished items; the Portal Server can't update without a status
+(`_submitted`) or create without a submitter. The contributor's `$FOLLOW` read of a colleague's draft is printed as
+`KNOWN` (denied by Directus; the app reads those through the server account). It keeps one
 `[TEST] manage-probe fixture` draft event for this and never deletes anything. `--try-publish` also checks that the
 Portal Server can't publish. The accounts need a portal membership (sign in once); the contributor checks need PARTNER
 linked to a partner.
 
-Unit tests: `tests/manage/` (ownership, status moves, validators, rich text, upload tickets, join links, profile diff).
+Probe results on 2 December 2026 (run by the coordinator with the owner's approval): 25 of 27 pass. The `$FOLLOW` read
+is now reported as `KNOWN`. "Portal Server cannot create without a submitter" still fails: the create went through. Later
+runs find that row (`[TEST] manage-probe: must be refused (no submitter)`) and report it instead of creating another.
+The one-rule fix, in `portal-access.mjs`, `case 'server'`, the reviewable create rule, is to require the field to be
+sent as well as non-null:
+
+```js
+P(c, 'create', null, ['*'], { validation: { _and: [{ status: { _in: list.filter((s) => s !== 'deleted' && s !== 'archived') } }, { submitted_by: { _submitted: true } }, { submitted_by: { _nnull: true } }] } }),
+```
+
+The script never edits an existing permission row (it reports `!`), so applying this means changing that row in the
+Studio or a reviewed one-off step. It's the owner's call.
+
+Unit tests: `tests/manage/` (ownership, partner access, status moves, validators, rich text, upload tickets, join links, profile diff).
 
 ## 8. Staff how-to
 

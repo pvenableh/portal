@@ -9,14 +9,16 @@ import {
   type PortalRole,
   KIND_COLLECTION,
   KIND_PARTNER_LINK,
+  buildActor,
   firstIssue,
   isStaffRole,
 } from '#shared/utils/manage'
 
 // The /manage server side (docs/accounts.md). Every route starts with manageContext(event): the session (401 without
-// one), the person's portal role and the partners they act for. Lists and single reads use the person's own token, so
-// Directus applies their row rules too; every write is the Portal Server account's (getDirectus()), made only after
-// the shared rules in shared/utils/manage.ts said yes. Nothing here returns a token or another person's private data.
+// one), the person's portal role and the partners they act for. A person's own list is read with their own token, so
+// Directus applies their row rules too. A partner's items, single items and every write go through the Portal Server
+// account (getDirectus()), only after the shared rules in shared/utils/manage.ts said yes: Directus's contributor rule
+// doesn't let a contributor's token read colleagues' items, so the app's check is the one that counts there. Nothing here returns a token or another person's private data.
 
 type Loose = any
 
@@ -34,14 +36,14 @@ export async function manageContext(event: H3Event): Promise<ManageContext> {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   const { me, directus } = await getUserClient(event)
   const membership = await getSessionMembership(event)
-  const role = membership?.status === 'active' ? membership.role : null
-  const links = await serverRows<{ partner: number | null }>('partner_members', {
-    fields: ['partner'],
+  // Trusted reads only: the session's membership and this person's partner links, read by the server account.
+  const links = await serverRows<{ partner: number | null; status: string | null }>('partner_members', {
+    fields: ['partner', 'status'],
     filter: { user: { _eq: me }, status: { _eq: 'active' } },
     limit: -1,
   })
-  const partners = links.map((l) => Number(l.partner)).filter((p) => Number.isInteger(p) && p > 0)
-  return { event, me, user: directus, role, actor: { id: me, role, partners }, staff: isStaffRole(role) }
+  const actor = buildActor(me, membership as { role?: PortalRole | null; status?: string | null } | null, links)
+  return { event, me, user: directus, role: actor.role, actor, staff: isStaffRole(actor.role) }
 }
 
 export function requireStaff(ctx: ManageContext) {

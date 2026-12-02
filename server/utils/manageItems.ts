@@ -13,6 +13,7 @@ import {
   canEditRow,
   canSubmitterMove,
   canUsePartner,
+  partnerItemsFilter,
   retiredStatus,
 } from '#shared/utils/manage'
 import type { ManageItem, ManageListItem } from '#shared/types/manage'
@@ -159,19 +160,20 @@ function stampOf(kind: ManageKind, row: Record<string, unknown>): string | null 
   return null
 }
 
-/** One item for its edit form, read with the person's own token (Directus decides visibility), then the edit rule. */
+/** One item for its edit form: read by the server account, shown only if the edit rule allows it. */
 export async function readManageItem(ctx: ManageContext, kind: ManageKind, id: string | number): Promise<ManageItem> {
   const fields = ['id', 'status', 'submitted_by', ...KIND_FIELDS[kind], ...KIND_STAMPS[kind], ...partnerFields(kind)]
+  // Read by the server account, then the edit rule decides: own submission, or an item of a partner this person acts
+  // for (whoever submitted it). Anything else answers like a missing item.
   let row: Record<string, unknown> | undefined
   try {
-    ;[row] = await userRows<Record<string, unknown>>(ctx, KIND_COLLECTION[kind], {
+    ;[row] = await serverRows<Record<string, unknown>>(KIND_COLLECTION[kind], {
       fields,
       filter: { id: { _eq: id } },
       limit: 1,
     })
   } catch (err) {
-    if (directusError(err).status === 403) row = undefined
-    else directusFailed(err, 'open that')
+    directusFailed(err, 'open that')
   }
   if (!row) throw createError({ statusCode: 404, message: 'That item doesn’t exist.' })
   const owned = toOwned(row as Loose)
@@ -196,8 +198,8 @@ export async function readManageItem(ctx: ManageContext, kind: ManageKind, id: s
 }
 
 /**
- * A list for /manage: the person's own submissions (partner null), or one partner's items (they must act for it).
- * Read with their own token; return notes come from portal_reviews through the server account.
+ * A list for /manage: the person's own submissions (partner null, their own token), or one partner's items (they must
+ * act for it; read by the server account, every submitter). Return notes come from portal_reviews (server account).
  */
 export async function listManageItems(
   ctx: ManageContext,
@@ -208,15 +210,14 @@ export async function listManageItems(
     throw createError({ statusCode: 404, message: 'Unknown organization.' })
   const lists = await Promise.all(
     kinds.map(async (kind) => {
-      const link = KIND_PARTNER_LINK[kind]
-      if (partner !== null && !link) return []
-      const filter =
-        partner === null
-          ? { submitted_by: { _eq: ctx.me } }
-          : link === 'partner'
-            ? { partner: { _eq: partner } }
-            : { partners: { partners_id: { _eq: partner } } }
-      const rows = await userRows<Record<string, unknown>>(ctx, KIND_COLLECTION[kind], {
+      // A partner's items: the server account, with the filter only a person acting for that partner gets.
+      // One's own items: their own token (Directus's submitted_by rule).
+      const scoped = partner === null ? null : partnerItemsFilter(ctx.actor, kind, partner)
+      if (partner !== null && !scoped) return []
+      const filter = scoped ?? { submitted_by: { _eq: ctx.me } }
+      const read = <T>(query: Record<string, unknown>) =>
+        scoped ? serverRows<T>(KIND_COLLECTION[kind], query) : userRows<T>(ctx, KIND_COLLECTION[kind], query)
+      const rows = await read<Record<string, unknown>>({
         fields: [
           'id',
           'status',
@@ -234,11 +235,13 @@ export async function listManageItems(
         console.warn(`[manage] list ${kind} failed:`, directusError(err).status, directusError(err).message)
         return []
       })
+      // Belt and braces: whatever came back must pass the edit rule.
+      const visible = rows.filter((r) => canEditRow(ctx.actor, toOwned(r as Loose)))
       const history = await reviewHistory(
         KIND_COLLECTION[kind],
-        rows.map((r) => r.id as string | number),
+        visible.map((r) => r.id as string | number),
       )
-      return rows.map((r): ManageListItem => {
+      return visible.map((r): ManageListItem => {
         const owned = toOwned(r as Loose)
         const last = history.get(String(r.id))?.[0] ?? null
         return {

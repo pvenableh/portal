@@ -123,6 +123,36 @@ export function canCreate(actor: Actor, kind: ManageKind, partnerId: number | nu
   return PARTNER_KINDS.includes(kind) && canUsePartner(actor, partnerId)
 }
 
+/**
+ * The actor for a session, from trusted server reads: the portal membership (only an active one gives a role) and the
+ * person's partner_members rows (only active ones count).
+ */
+export function buildActor(
+  id: string,
+  membership: { role?: PortalRole | null; status?: string | null } | null | undefined,
+  links: { partner?: number | string | null; status?: string | null }[],
+): Actor {
+  const role = membership?.status === 'active' ? (membership.role ?? null) : null
+  const partners = links
+    .filter((l) => l.status === 'active')
+    .map((l) => Number(l.partner))
+    .filter((p) => Number.isInteger(p) && p > 0)
+  return { id, role, partners: [...new Set(partners)] }
+}
+
+/**
+ * The Directus filter for one partner's items of `kind`, or null when this person doesn't act for that partner (or the
+ * kind has no partner). The server account runs it: Directus's contributor rule (`$FOLLOW`) doesn't let contributors
+ * read colleagues' items with their own token, so the check is this one.
+ */
+export function partnerItemsFilter(actor: Actor, kind: ManageKind, partnerId: number): Record<string, unknown> | null {
+  if (!canUsePartner(actor, partnerId)) return null
+  const link = KIND_PARTNER_LINK[kind]
+  if (link === 'partner') return { partner: { _eq: partnerId } }
+  if (link === 'partners') return { partners: { _some: { partners_id: { _eq: partnerId } } } }
+  return null
+}
+
 // ── Statuses ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type ItemStatus = 'draft' | 'in_review' | 'published' | 'archived' | 'deleted'
