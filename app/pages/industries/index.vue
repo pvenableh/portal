@@ -138,7 +138,7 @@ function clear() {
           type="button"
           class="ios-press grid size-24 shrink-0 snap-start place-items-center rounded-full p-2 text-center text-[0.7rem] leading-tight font-bold uppercase shadow-sm ring-offset-2 ring-offset-surface md:size-28"
           :class="[
-            industry === item.name ? 'ring-4 ring-brand-navy dark:ring-brand-aqua' : industry ? 'opacity-45' : '',
+            industry === item.name ? 'ring-4 ring-brand-navy dark:ring-brand-aqua' : industry ? 'opacity-75' : '',
             textClass(item.color),
           ]"
           :style="{ backgroundColor: item.color ?? undefined }"

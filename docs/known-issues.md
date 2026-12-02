@@ -29,7 +29,6 @@ and not repeated here. Everything below was found on the merged `upgrade` branch
 | Low | Search-miss and Ask limits are per server instance in memory (the `/manage` limits use the shared store) | Serverless instances multiply the allowance; the miss route only bumps a counter, and Ask also has the API account's spend cap. Move them to the layer's shared store if abuse appears |
 | Low | Rate limiting trusts `X-Forwarded-For` (`clientAddress`) | Correct on Vercel, which overwrites it. Don't deploy behind another proxy without checking |
 | Low | `/styleguide` fails axe colour contrast in its side-by-side theme previews (`.dark` subtree inside a light page keeps the page's `ink-muted`) | Hidden, noindex, not in the sitemap. The theme tokens are resolved at `:root`; use `@theme inline` or re-declare per subtree to fix |
-| Low | Unselected industry bubbles drop to 45% opacity when another is chosen, below AA contrast for their labels | Intentional dimming; raise to ~70% if it matters |
 | Low | Header nav labels are 10-11px caps between 768 and 1279px | Fit is guaranteed (tested 320 to 1440); readability is marginal |
 | Low | The home hero lost its `background-attachment: fixed` parallax on large screens | Now a prioritised `<img>` for LCP; iOS ignored the effect anyway |
 | Low | `/codes` (QR generator) is still public | Disallowed in `robots.txt`, not in the sitemap, not linked. Remove or protect if staff don't use it |
