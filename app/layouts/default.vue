@@ -11,6 +11,7 @@
     <LayoutMobileToolbar />
     <LayoutFooter />
     <LayoutNavDrawer />
+    <SearchDialog />
     <transition name="screen">
       <LayoutScreen v-if="screen" />
     </transition>
