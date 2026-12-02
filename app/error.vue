@@ -10,7 +10,7 @@ const notFound = computed(() => props.error.statusCode === 404)
 const title = computed(() => (notFound.value ? 'We couldn’t find that page' : 'Something went wrong'))
 const message = computed(() =>
   notFound.value
-    ? props.error.statusMessage && props.error.statusMessage !== 'Page not found'
+    ? props.error.statusMessage && !/^Page not found/i.test(props.error.statusMessage)
       ? `${props.error.statusMessage}. It may have moved, or the link may be old.`
       : 'It may have moved, or the link may be old.'
     : 'Please try again in a moment. If it keeps happening, let us know.',
