@@ -1,0 +1,158 @@
+$ node scripts/directus/portal-access.mjs    (2026-12-02T16:38Z, dry-run: GET requests only)
+  ! not created yet (portal-schema.mjs adds them): podcast_shows, podcast_episodes, promotions, partner_members, partners_services, portal_reviews, search_misses, journeys, portal_globals
+
+Policies
+  + policy "Portal Member" (no admin, no Studio)
+  + policy "Portal Contributor" (no admin, no Studio)
+  + policy "Portal Moderator" (no admin, no Studio)
+  + policy "Portal Server" (no admin, no Studio)
+
+Permissions: Portal Member
+  + events.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + news.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + businesses.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + development_opportunities.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + podcast_shows.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + podcast_episodes.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + promotions.read: rows {"submitted_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + development_opportunities_partners.read: rows {"development_opportunities_id":{"submitted_by":{"_eq":"$CURRENT_USER"}}}; fields *
+  + development_opportunities_files.read: rows {"development_opportunities_id":{"submitted_by":{"_eq":"$CURRENT_USER"}}}; fields *
+  + development_opportunities_counties.read: rows {"development_opportunities_id":{"submitted_by":{"_eq":"$CURRENT_USER"}}}; fields *
+  + partner_members.read: rows {"user":{"_eq":"$CURRENT_USER"}}; fields id,partner,role,status
+
+Permissions: Portal Contributor
+  + partners.read: rows {"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}; fields *
+  + partners_services.read: rows {"partners_id":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields *
+  + partner_members.read: rows {"partner":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields id,user,partner,role,status
+  + events.read: rows {"partner":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields *
+  + news.read: rows {"partner":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields *
+  + podcast_shows.read: rows {"partner":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields *
+  + podcast_episodes.read: rows {"partner":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields *
+  + promotions.read: rows {"partner":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}; fields *
+  + development_opportunities.read: rows {"partners":{"_some":{"partners_id":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}}}; fields *
+  + development_opportunities_partners.read: rows {"development_opportunities_id":{"partners":{"_some":{"partners_id":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}}}}; fields *
+  + development_opportunities_files.read: rows {"development_opportunities_id":{"partners":{"_some":{"partners_id":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}}}}; fields *
+  + development_opportunities_counties.read: rows {"development_opportunities_id":{"partners":{"_some":{"partners_id":{"$FOLLOW(partner_members, partner)":{"_some":{"_and":[{"user":{"_eq":"$CURRENT_USER"}},{"status":{"_eq":"active"}}]}}}}}}}; fields *
+
+Permissions: Portal Moderator
+  + events.read: all rows; fields *
+  + news.read: all rows; fields *
+  + businesses.read: all rows; fields *
+  + development_opportunities.read: all rows; fields *
+  + podcast_shows.read: all rows; fields *
+  + podcast_episodes.read: all rows; fields *
+  + promotions.read: all rows; fields *
+  + development_opportunities_partners.read: all rows; fields *
+  + development_opportunities_files.read: all rows; fields *
+  + development_opportunities_counties.read: all rows; fields *
+  + partners.read: all rows; fields *
+  + partners_services.read: all rows; fields *
+  + partner_members.read: all rows; fields *
+  + portal_reviews.read: all rows; fields *
+  + search_misses.read: all rows; fields *
+  + events.update: all rows; validation {"status":{"_in":["published","draft","in_review","deleted"]}}; fields status
+  + news.update: all rows; validation {"status":{"_in":["published","draft","in_review","archived"]}}; fields status
+  + businesses.update: all rows; validation {"status":{"_in":["published","draft","in_review","archived"]}}; fields status
+  + development_opportunities.update: all rows; validation {"status":{"_in":["published","draft","in_review","archived"]}}; fields status
+  + podcast_shows.update: all rows; validation {"status":{"_in":["published","draft","in_review","archived"]}}; fields status
+  + podcast_episodes.update: all rows; validation {"status":{"_in":["published","draft","in_review","archived"]}}; fields status
+  + promotions.update: all rows; validation {"status":{"_in":["published","draft","in_review","archived"]}}; fields status
+
+Permissions: Portal Server
+  + directus_users.read: all rows; fields id,email,first_name,last_name,avatar,title,location,status,role,provider,last_access
+  + directus_users.create: rows: n/a; presets {"role":"b2574bf4-90a6-4f4a-8877-4970ee6d7bf9","status":"active"}; fields email,password,first_name,last_name,title,avatar
+  + directus_users.update: rows {"_and":[{"role":{"_nnull":true}},{"role":{"_neq":"945799de-3a67-4fd7-9ccb-fb7f5a9a46a7"}},{"policies":{"_none":{"policy":{"_in":["945799de-3a67-4fd7-9ccb-fb7f5a9a46a7"]}}}}]}; fields first_name,last_name,title,avatar,password
+  + memberships.read: all rows; fields *
+  + memberships.create: rows: n/a; validation {"_and":[{"app":{"_eq":"portal"}},{"role":{"_in":["member","contributor"]}}]}; fields *
+  + memberships.update: rows {"app":{"_eq":"portal"}}; validation {"role":{"_in":["member","contributor"]}}; fields status,role,suspended_until,suspended_reason
+  + profiles.create: all rows; fields *
+  + profiles.read: all rows; fields *
+  + profiles.update: all rows; fields *
+  + profiles_counties.create: all rows; fields *
+  + profiles_counties.read: all rows; fields *
+  + profiles_counties.update: all rows; fields *
+  + profiles_counties.delete: all rows; fields *
+  + password_reset_tokens.create: all rows; fields *
+  + password_reset_tokens.read: all rows; fields *
+  + password_reset_tokens.update: all rows; fields *
+  + app_role_policies.read: all rows; fields *
+  + industries.read: all rows; fields *
+  + counties.read: all rows; fields *
+  + directus_roles.read: all rows; fields id,name
+  + directus_policies.read: all rows; fields id,name
+  + directus_access.read: all rows; fields id,role,user,policy
+  + directus_access.create: rows: n/a; validation {"_and":[{"policy":{"_in":["<Portal Member>","<Portal Contributor>","<Portal Moderator>"]}},{"user":{"_nnull":true}}]}; fields user,policy
+  + directus_access.delete: rows {"_and":[{"policy":{"_in":["<Portal Member>","<Portal Contributor>","<Portal Moderator>"]}},{"user":{"_nnull":true}}]}; fields *
+  + directus_files.create: all rows; fields *
+  + directus_files.read: all rows; fields *
+  + directus_files.update: rows {"uploaded_by":{"_eq":"$CURRENT_USER"}}; fields *
+  + directus_files.delete: rows {"_or":[{"uploaded_by":{"_eq":"$CURRENT_USER"}},{"folder":{"_eq":"d99e89b0-2947-4163-b51c-7d5f4dd33f11"}}]}; fields *
+  + directus_folders.read: all rows; fields *
+  + partners.read: all rows; fields *
+  + partners.update: all rows; fields partner,description,email,phone,website,address,address_two,city,state,zip,location,logo,search_phrases
+  + partner_categories.read: all rows; fields *
+  + partners_services.create: all rows; fields *
+  + partners_services.read: all rows; fields *
+  + partners_services.delete: all rows; fields *
+  + partner_members.create: all rows; fields *
+  + partner_members.read: all rows; fields *
+  + partner_members.update: all rows; fields *
+  + events.read: all rows; fields *
+  + events.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + events.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","deleted"]}}]}; fields *
+  + news.read: all rows; fields *
+  + news.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + news.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","archived"]}}]}; fields *
+  + businesses.read: all rows; fields *
+  + businesses.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + businesses.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","archived"]}}]}; fields *
+  + development_opportunities.read: all rows; fields *
+  + development_opportunities.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + development_opportunities.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","archived"]}}]}; fields *
+  + podcast_shows.read: all rows; fields *
+  + podcast_shows.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + podcast_shows.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","archived"]}}]}; fields *
+  + podcast_episodes.read: all rows; fields *
+  + podcast_episodes.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + podcast_episodes.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","archived"]}}]}; fields *
+  + promotions.read: all rows; fields *
+  + promotions.create: rows: n/a; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_nnull":true}}]}; fields *
+  + promotions.update: all rows; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","archived"]}}]}; fields *
+  + development_opportunities_partners.create: all rows; fields *
+  + development_opportunities_partners.read: all rows; fields *
+  + development_opportunities_partners.update: all rows; fields *
+  + development_opportunities_partners.delete: all rows; fields *
+  + development_opportunities_files.create: all rows; fields *
+  + development_opportunities_files.read: all rows; fields *
+  + development_opportunities_files.update: all rows; fields *
+  + development_opportunities_files.delete: all rows; fields *
+  + development_opportunities_counties.create: all rows; fields *
+  + development_opportunities_counties.read: all rows; fields *
+  + development_opportunities_counties.update: all rows; fields *
+  + development_opportunities_counties.delete: all rows; fields *
+  + journeys.read: all rows; fields *
+  + portal_globals.read: all rows; fields *
+  + search_misses.create: all rows; fields *
+  + search_misses.read: all rows; fields *
+  + search_misses.update: all rows; fields *
+  + portal_reviews.create: all rows; fields *
+  + portal_reviews.read: all rows; fields *
+
+app_role_policies (app portal)
+  + portal/member → Portal Member
+  + portal/contributor → Portal Member
+  + portal/contributor → Portal Contributor
+  + portal/moderator → Portal Member
+  + portal/moderator → Portal Moderator
+  + portal/admin → Portal Member
+  + portal/admin → Portal Moderator
+
+Service account "Portal Server"
+  + user "Portal Server" (role none, status active, no token yet)
+  + "Portal Server" policy → user "Portal Server"
+
+IDs for the portal env (NUXT_PUBLIC_DIRECTUS_POLICY_* if the app needs them):
+{"role":"b2574bf4-90a6-4f4a-8877-4970ee6d7bf9","member":"<Portal Member>","contributor":"<Portal Contributor>","moderator":"<Portal Moderator>","server":"<Portal Server>","serverUser":"<Portal Server user>"}
+
+[portal-access] DRY-RUN: 136 to add, 0 to change, 0 already in place. 11 requests sent, 0 writes.
+exit 0
