@@ -132,8 +132,9 @@ export function summary(name) {
 /** Before the first write: the admin token must belong to an administrator (so a half-applied run can't happen). */
 export async function assertAdmin() {
   if (DRY) return
-  const me = await api('GET', '/users/me?fields=id,role.admin_access,policies.policy.admin_access')
-  const admin = me?.role?.admin_access || me?.policies?.some((p) => p?.policy?.admin_access)
+  const me = await api('GET', '/users/me?fields=id,role.policies.policy.admin_access,policies.policy.admin_access')
+  const isAdmin = (rows) => rows?.some((p) => p?.policy?.admin_access)
+  const admin = isAdmin(me?.role?.policies) || isAdmin(me?.policies)
   if (!admin) {
     console.error('DIRECTUS_ADMIN_TOKEN does not belong to an administrator. Nothing was written.')
     process.exit(1)
