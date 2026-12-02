@@ -37,7 +37,13 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Housing, infrastructure and the stories behind them',
     flag: 'rebuilding',
   },
-  { to: '/partners', label: 'Partners', icon: 'handshake', description: 'Find the right organization to help', toolbar: true },
+  {
+    to: '/partners',
+    label: 'Partners',
+    icon: 'handshake',
+    description: 'Find the right organization to help',
+    toolbar: true,
+  },
   { to: '/industries', label: 'Industry', icon: 'chart-column', description: 'The region’s industries in numbers' },
   {
     to: '/public-investments',
@@ -54,7 +60,13 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Sites and properties ready for development',
   },
   { to: '/events', label: 'Events', icon: 'calendar-days', description: 'What is coming up', toolbar: true },
-  { to: '/news-stories', label: 'News/Stories', short: 'News', icon: 'newspaper', description: 'Announcements and stories' },
+  {
+    to: '/news-stories',
+    label: 'News/Stories',
+    short: 'News',
+    icon: 'newspaper',
+    description: 'Announcements and stories',
+  },
 ]
 
 /** Items that are switched on, in order. `/` is excluded from the desktop header by `headerItems`. */
@@ -89,15 +101,17 @@ export function navRank(path: string): number | null {
   return index === -1 ? null : index
 }
 
-/** The /manage workspace (accounts session). Placeholder entries: the accounts session replaces them with the real ones. */
+/** The /manage workspace. `staff` items show for portal moderators and admins only (the routes check it too). */
 export interface ManageNavItem {
   to: string
   label: string
   icon: string
+  staff?: boolean
 }
 export const MANAGE_NAV: ManageNavItem[] = [
   { to: '/manage', label: 'Overview', icon: 'layout-dashboard' },
-  { to: '/manage/profile', label: 'Profile', icon: 'building-2' },
-  { to: '/manage/content', label: 'Content', icon: 'file-text' },
-  { to: '/manage/review', label: 'Review', icon: 'clipboard-check' },
+  { to: '/manage/new', label: 'Submit', icon: 'square-pen' },
+  { to: '/manage/profile', label: 'Profile', icon: 'user-round' },
+  { to: '/manage/review', label: 'Review', icon: 'clipboard-check', staff: true },
+  { to: '/manage/people', label: 'People', icon: 'users', staff: true },
 ]

@@ -2,7 +2,7 @@
 // The public shell: glass header, page content, phone toolbar, footer. Pages render inside #page-container, where the
 // page-slide transition (plugins/page-slide.client.ts) overlaps outgoing and incoming pages.
 // SearchDialog is mounted once here; the header's search button opens it through useSearchOpen.
-// Later: fill LayoutHeader's #account slot (accounts session).
+// The header's #account slot holds the account menu (client-only, behind features.accounts).
 useEdgeSwipeBack()
 </script>
 
@@ -14,7 +14,9 @@ useEdgeSwipeBack()
     >
       Skip to content
     </a>
-    <LayoutHeader />
+    <LayoutHeader>
+      <template #account><AccountMenu /></template>
+    </LayoutHeader>
     <div id="page-container">
       <main id="main" class="min-h-[70dvh]">
         <slot />
