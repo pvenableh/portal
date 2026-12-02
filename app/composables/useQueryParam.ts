@@ -1,35 +1,37 @@
 /**
- * A filter that lives in the address bar: `?county=Tioga`. Reading works on the server too, so a shared link renders
- * filtered; writing replaces the history entry (no new back-button stop, no page slide, no scroll jump).
+ * A filter that lives in the address bar: `?county=Tioga`. The first value comes from the route, so it works on the
+ * server too and a shared link renders filtered; later writes go straight to `history.replaceState`.
  *
  *   const county = useQueryParam('county')          // '' when absent
  *   const view = useQueryParam('view', 'map')       // the default is never written to the URL
  *   county.value = 'Tioga'                          // ?county=Tioga      county.value = '' removes it
+ *
+ * Why not `router.replace`? The shell's `scrollBehavior` sends every navigation, a query-only one included, to the top
+ * of the page, which would throw the visitor out of the list they are filtering. Writing the URL ourselves keeps the
+ * scroll, adds no back-button stops and does not start a page slide. A real navigation that changes the query (a link
+ * to `?category=Golf`, or a click on the nav item for this page) still arrives through the router and is picked up here.
  */
 export function useQueryParam(key: string, fallback = '') {
   const route = useRoute()
-  const router = useRouter()
+  const read = () => {
+    const value = route.query[key]
+    return (Array.isArray(value) ? value[0] : value) || fallback
+  }
+  const state = ref(read())
+  watch(
+    () => route.query[key],
+    () => (state.value = read()),
+  )
+
   return computed<string>({
-    get() {
-      const value = route.query[key]
-      return (Array.isArray(value) ? value[0] : value) || fallback
-    },
+    get: () => state.value,
     set(value) {
-      const query = { ...route.query }
-      if (!value || value === fallback) delete query[key]
-      else query[key] = value
-      router.replace({ query })
+      state.value = value || fallback
+      if (!import.meta.client) return
+      const url = new URL(window.location.href)
+      if (!value || value === fallback) url.searchParams.delete(key)
+      else url.searchParams.set(key, value)
+      window.history.replaceState(window.history.state, '', url)
     },
   })
-}
-
-/** Clears every listed filter in one navigation. */
-export function useClearQuery(keys: string[]) {
-  const route = useRoute()
-  const router = useRouter()
-  return () => {
-    const query = { ...route.query }
-    for (const key of keys) delete query[key]
-    router.replace({ query })
-  }
 }

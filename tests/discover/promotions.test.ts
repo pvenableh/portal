@@ -42,9 +42,18 @@ describe('what is exposed', () => {
   it('never carries submitter, status or stamp fields, nor asks Directus for them', () => {
     const dirty = row({ id: 'x', ...({ submitted_by: 'user-1', user_created: 'u', date_created: 'd' } as object) })
     const out = toPublicPromotion(dirty)!
-    expect(Object.keys(out).sort()).toEqual(
-      ['blurb', 'by', 'endsOn', 'id', 'image', 'kind', 'linkLabel', 'linkUrl', 'startsOn', 'title'],
-    )
+    expect(Object.keys(out).sort()).toEqual([
+      'blurb',
+      'by',
+      'endsOn',
+      'id',
+      'image',
+      'kind',
+      'linkLabel',
+      'linkUrl',
+      'startsOn',
+      'title',
+    ])
     expect(JSON.stringify(PROMOTION_FIELDS)).not.toMatch(/submitted_by|user_|status|date_/)
   })
 

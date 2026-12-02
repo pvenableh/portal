@@ -39,7 +39,12 @@ const PLACEMENTS: PromotionPlacement[] = ['discover_featured', 'discover_spotlig
 
 /** Today in the region's time zone, as YYYY-MM-DD: a spot ending "today" is live until midnight in New York. */
 export function todayInNewYork(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
 }
 
 /** Published, started, and not yet ended (both dates optional, both inclusive). Dates are plain YYYY-MM-DD. */
@@ -66,7 +71,10 @@ export function safeUrl(value: string | null | undefined): string | null {
 }
 
 function plain(value: string | null | undefined, max: number): string | null {
-  const text = value?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  const text = value
+    ?.replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (!text) return null
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
 }

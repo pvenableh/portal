@@ -24,11 +24,14 @@ export async function fetchPublishedPromotions(): Promise<PromotionRow[]> {
       .with(staticToken(token))
       .with(rest())
     const rows = await client.request(
-      readItems('promotions' as never, {
-        fields: [...PROMOTION_FIELDS],
-        filter: { status: { _eq: 'published' } },
-        limit: 200,
-      } as never),
+      readItems(
+        'promotions' as never,
+        {
+          fields: [...PROMOTION_FIELDS],
+          filter: { status: { _eq: 'published' } },
+          limit: 200,
+        } as never,
+      ),
     )
     return rows as unknown as PromotionRow[]
   } catch (error) {

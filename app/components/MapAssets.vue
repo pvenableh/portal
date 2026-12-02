@@ -1,181 +1,225 @@
 <script setup lang="ts">
+/**
+ * MapAssets: the Discover map. One GeoJSON source with clustering instead of one DOM marker per place (the data has
+ * about 940 places), so panning stays smooth on a phone. The parent owns the filters and the list; this component
+ * draws the `items` it is given and talks back through three things:
+ *
+ *   :items       the places to draw (already filtered)
+ *   v-model:selected  the place that is open (map flies to it; clicking a dot sets it)
+ *   @in-view     ids of the drawn places inside the current viewport (after every move), for the synced list
+ *
+ * `fit` says the filters are narrowing the region: the map then fits the drawn places; otherwise it returns to the
+ * whole region. Client only (nuxt-mapbox needs the DOM); the parent reserves the space so nothing shifts.
+ */
 import type { Asset } from '#shared/directus/rows'
 import type { MapColor } from '#shared/types/portal'
 
-const props = withDefaults(defineProps<{ items?: Asset[]; colors?: MapColor[]; collection?: string }>(), {
+const props = withDefaults(defineProps<{ items?: Asset[]; colors?: MapColor[]; fit?: boolean; mapId?: string }>(), {
   items: () => [],
   colors: () => [],
-  collection: '',
+  fit: false,
+  mapId: 'discover-map',
 })
+const selected = defineModel<number | null>('selected', { default: null })
+const emit = defineEmits<{ inView: [ids: number[]] }>()
 
-const findColorForCategory = (category: string) => props.colors.find((c) => c.category === category)?.color ?? null
+const FALLBACK_COLOR = '#5b7083'
+const REGION_CENTER: [number, number] = [-75.6667233, 42.3673604]
+const SOURCE = 'places'
 
-const categories = computed(() =>
-  props.items.reduce<Record<string, { items: Asset[]; color: string | null }>>((accumulator, item) => {
-    const bucket = (accumulator[item.category] ??= { items: [], color: findColorForCategory(item.category) })
-    bucket.items.push(item)
-    return accumulator
-  }, {}),
-)
-
-const selectedCategory = ref('')
-const markers = ref<Asset[]>(props.items.filter((item) => item.location?.coordinates))
-
-function selectCategory(category: { items: Asset[] }) {
-  selectedCategory.value = category.items[0]!.category
-  markers.value = category.items.filter((item) => item.location?.coordinates)
-}
-function clearCategory() {
-  selectedCategory.value = ''
-  markers.value = props.items
-}
-
+const colorOf = (category: string) => props.colors.find((c) => c.category === category)?.color ?? FALLBACK_COLOR
 const { width } = useWindowSize()
-const zoomLevel = computed(() => {
-  if (width.value >= 1500) return 8
-  if (width.value >= 1200) return 7.5
-  if (width.value >= 768) return 7
-  return 6.5
+const zoom = computed(() => (width.value >= 1500 ? 8 : width.value >= 1200 ? 7.5 : width.value >= 768 ? 7 : 6.2))
+const initialZoom = zoom.value
+
+function collection(items: Asset[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: items
+      .filter((item) => item.location?.coordinates)
+      .map((item) => ({
+        type: 'Feature' as const,
+        geometry: item.location!,
+        properties: { id: item.id, color: colorOf(item.category) },
+      })),
+  }
+}
+
+let map: import('mapbox-gl').Map | null = null
+let ready = false
+
+// A fly-to for a picked place must not shrink the list to what is around it: the visitor is reading that list.
+let quiet = false
+
+function reportInView() {
+  if (quiet) {
+    quiet = false
+    return
+  }
+  if (!map) return
+  const bounds = map.getBounds()
+  if (!bounds) return
+  emit(
+    'inView',
+    props.items
+      .filter((item) => item.location?.coordinates && bounds.contains(item.location.coordinates))
+      .map((item) => item.id),
+  )
+}
+
+function fitToItems() {
+  if (!map) return
+  const points = props.items.filter((item) => item.location?.coordinates).map((item) => item.location!.coordinates)
+  if (props.fit && points.length) {
+    const lngs = points.map((p) => p[0])
+    const lats = points.map((p) => p[1])
+    map.fitBounds(
+      [
+        [Math.min(...lngs), Math.min(...lats)],
+        [Math.max(...lngs), Math.max(...lats)],
+      ],
+      { padding: 56, maxZoom: 11.5, duration: 700 },
+    )
+  } else {
+    map.easeTo({ center: REGION_CENTER, zoom: zoom.value, duration: 700 })
+  }
+}
+
+function setup(m: import('mapbox-gl').Map) {
+  map = m
+  m.addSource('region', { type: 'geojson', data: '/json/southerntier8.geojson' })
+  m.addLayer({
+    id: 'region-line',
+    type: 'line',
+    source: 'region',
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
+  })
+  m.addSource(SOURCE, {
+    type: 'geojson',
+    data: collection(props.items),
+    cluster: true,
+    clusterRadius: 46,
+    clusterMaxZoom: 11,
+  })
+  m.addLayer({
+    id: 'clusters',
+    type: 'circle',
+    source: SOURCE,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': '#011529',
+      'circle-stroke-color': '#00ffff',
+      'circle-stroke-width': 2,
+      'circle-radius': ['step', ['get', 'point_count'], 16, 10, 20, 50, 26, 150, 32],
+    },
+  })
+  m.addLayer({
+    id: 'cluster-count',
+    type: 'symbol',
+    source: SOURCE,
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['get', 'point_count_abbreviated'],
+      'text-size': 13,
+      'text-font': ['DIN Pro Medium', 'Arial Unicode MS Bold'],
+    },
+    paint: { 'text-color': '#ffffff' },
+  })
+  m.addLayer({
+    id: 'places',
+    type: 'circle',
+    source: SOURCE,
+    filter: ['!', ['has', 'point_count']],
+    paint: {
+      'circle-color': ['get', 'color'],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 5, 12, 8],
+      'circle-stroke-color': '#ffffff',
+      'circle-stroke-width': 1.5,
+    },
+  })
+  m.addLayer({
+    id: 'place-selected',
+    type: 'circle',
+    source: SOURCE,
+    filter: ['==', ['get', 'id'], -1],
+    paint: {
+      'circle-color': 'rgba(0,0,0,0)',
+      'circle-radius': 14,
+      'circle-stroke-color': '#011529',
+      'circle-stroke-width': 3,
+    },
+  })
+
+  m.on('click', 'clusters', (e) => {
+    const feature = e.features?.[0] as
+      { properties?: Record<string, any>; geometry?: { coordinates?: number[] } } | undefined
+    const clusterId = feature?.properties?.cluster_id
+    if (clusterId === undefined) return
+    ;(m.getSource(SOURCE) as import('mapbox-gl').GeoJSONSource).getClusterExpansionZoom(
+      clusterId,
+      (error, expansion) => {
+        if (error || expansion == null) return
+        m.easeTo({ center: feature!.geometry!.coordinates as [number, number], zoom: expansion + 0.5 })
+      },
+    )
+  })
+  m.on('click', 'places', (e) => {
+    const id = (e.features?.[0] as { properties?: Record<string, any> } | undefined)?.properties?.id
+    if (id !== undefined) selected.value = Number(id)
+  })
+  for (const layer of ['clusters', 'places']) {
+    m.on('mouseenter', layer, () => (m.getCanvas().style.cursor = 'pointer'))
+    m.on('mouseleave', layer, () => (m.getCanvas().style.cursor = ''))
+  }
+  m.on('moveend', reportInView)
+  ready = true
+  reportInView()
+  if (props.fit) fitToItems()
+  showSelected()
+}
+
+function showSelected() {
+  if (!map || !ready) return
+  map.setFilter('place-selected', ['==', ['get', 'id'], selected.value ?? -1])
+  const item = props.items.find((i) => i.id === selected.value)
+  if (item?.location?.coordinates) {
+    quiet = true
+    map.easeTo({ center: item.location.coordinates, zoom: Math.max(map.getZoom(), 12), duration: 600 })
+  }
+}
+
+onMounted(() => useMapbox(props.mapId, setup))
+onBeforeUnmount(() => {
+  map?.remove()
+  map = null
 })
+
+watch(
+  () => props.items,
+  (items) => {
+    if (!map || !ready) return
+    ;(map.getSource(SOURCE) as import('mapbox-gl').GeoJSONSource).setData(collection(items))
+    fitToItems()
+    // setData settles after the next frame; the viewport list follows the move, or this when nothing moves.
+    map.once('idle', reportInView)
+  },
+)
+watch(selected, showSelected)
 </script>
+
 <template>
-  <div class="relative overflow-hidden mt-6 map-stats">
-    <div v-if="items.length" style="z-index: 10" class="w-full flex flex-row flex-wrap px-6 assets-map__directory">
-      <h3
-        v-for="(category, index) in categories"
-        :key="index"
-        class="uppercase tracking-wide font-bold cursor-pointer mb-3 text-[12px]"
-        :class="{
-          'text-[var(--red)]': selectedCategory === category.items[0]?.category,
-        }"
-        @click="selectCategory(category)"
-      >
-        <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{ category.items.length }}</span>
-        {{ category.items[0]?.category }}
-
-        <span class="h-2 w-2 mr-3 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
-      </h3>
-      <div class="w-full flex flex-row items-center justify-between">
-        <h5 class="uppercase text-[10px] tracking-wide">
-          Showing
-          <span class="font-bold">
-            {{ markers.length }}
-            <span v-if="selectedCategory">{{ selectedCategory }}</span>
-          </span>
-          {{ collection }}.
-        </h5>
-        <!-- <h5 v-if="selectedCategory" @click="clearCategory" class="uppercase text-[10px] clear-btn">
-        Show All {{ items.length }}
-      </h5> -->
-        <AppButton v-if="selectedCategory" class="inline-flex text-xs" @click="clearCategory">
-          Show All {{ items.length }}
-        </AppButton>
-      </div>
-    </div>
-    <div class="w-full h-[650px] relative">
-      <MapboxMap
-        map-id="map-stats__map-4"
-        :options="{
-          style: 'mapbox://styles/mapbox/light-v11',
-          center: [-75.6667233, 42.3673604],
-          zoom: zoomLevel,
-        }"
-      >
-        <MapMarkerAssets v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker" />
-
-        <MapboxSource
-          source-id="ST84"
-          :source="{
-            type: 'geojson',
-            data: '/json/southerntier8.geojson',
-          }"
-        />
-        <MapboxLayer
-          :layer="{
-            source: 'ST84',
-            id: 'geojson-layer-4',
-            type: 'line',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round',
-            },
-            paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
-          }"
-        />
-        <MapboxGeolocateControl position="top-right" />
-      </MapboxMap>
-    </div>
-  </div>
+  <MapboxMap
+    :map-id="mapId"
+    class="!absolute inset-0 !h-full !w-full"
+    :options="{
+      style: 'mapbox://styles/mapbox/light-v11',
+      center: REGION_CENTER,
+      zoom: initialZoom,
+      attributionControl: true,
+      cooperativeGestures: false,
+    }"
+  >
+    <MapboxGeolocateControl position="top-right" />
+  </MapboxMap>
 </template>
-<style>
-@reference "~/assets/css/main.css";
-
-.map-stats {
-  width: 100%;
-
-  min-height: 650px;
-
-  @media (min-width: 48rem) {
-  }
-}
-
-.assets-map___directory {
-  z-index: 10;
-  height: 50px;
-
-  h3 {
-    font-size: 12px;
-    @apply uppercase mr-6 pr-6 mb-6;
-
-    @media (min-width: 48rem) {
-    }
-
-    span {
-      background: var(--cyan2);
-      @apply p-2 hidden;
-    }
-  }
-
-  .clear-btn {
-    font-size: 10px;
-    background: #eeeeee;
-    z-index: 10;
-    @apply inline-block uppercase font-bold leading-4 rounded shadow px-2 my-2 cursor-pointer;
-  }
-}
-
-#map-stats__map,
-#map-stats__map-2,
-#map-stats__map-4 {
-  width: 100%;
-  height: 650px;
-  z-index: 5;
-  @apply absolute left-0 top-[40px];
-
-  @media (min-width: 48rem) {
-    height: 650px;
-  }
-}
-
-.mapboxgl-popup-close-button {
-  font-size: 20px !important;
-  right: 3px !important;
-  top: 3px !important;
-}
-
-.asset-popup {
-  background: rgba(255, 255, 255, 0.95);
-  @apply relative;
-
-  &__subheading {
-    font-size: 8px;
-    @apply uppercase font-bold leading-4;
-  }
-
-  &__badge {
-    font-size: 8px;
-    background: #eeeeee;
-    @apply uppercase font-bold leading-4 rounded shadow px-2 mr-2 mb-2;
-  }
-}
-</style>
