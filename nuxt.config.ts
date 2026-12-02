@@ -79,6 +79,8 @@ export default defineNuxtConfig({
     },
     public: {
       directusUrl,
+      // Switches for sections that are not built yet. NUXT_PUBLIC_FEATURES_REBUILDING=true turns the nav item on.
+      features: { rebuilding: false, search: false, accounts: false },
     },
   },
 

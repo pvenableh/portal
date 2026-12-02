@@ -1,22 +1,42 @@
-<template>
-  <div class="pt-0 pb-24 flex flex-col flex-wrap items-center justify-center mx-auto footer">
-    <nuxt-link to="/" class="block mt-8 uppercase tracking-wider font-bold text-[var(--navy)]" style="font-size: 9px">
-      Southern Tier 8 Regional Board
-    </nuxt-link>
+<script setup lang="ts">
+// Footer: solid surface (content, not chrome). Links come from shared/utils/navigation.ts. On phones it leaves room for
+// the bottom toolbar.
+const nav = useNav()
+</script>
 
-    <div class="flex items-center justify-center flex-col sm:flex-row mt-4 footer__contact-info">
-      <h5>49 Court Street</h5>
-      <h5>Suite 222</h5>
-      <h5>Binghamton, NY</h5>
-      <h5>13901</h5>
-      <h5>607.724.1327</h5>
+<template>
+  <footer class="pb-toolbar relative z-10 border-t border-glass-border bg-surface-sunken text-foreground lg:pb-0">
+    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.2fr_1fr] md:py-16">
+      <div class="flex flex-col gap-4">
+        <NuxtLink to="/" class="grid h-14 w-16 place-items-center rounded-2xl bg-brand-aqua" aria-label="So-Tier home">
+          <IconsPortalLogo class="h-9 w-auto" />
+        </NuxtLink>
+        <p class="eyebrow">Southern Tier 8 Regional Board</p>
+        <address class="text-sm leading-relaxed text-ink-muted not-italic">
+          49 Court Street, Suite 222<br />
+          Binghamton, NY 13901<br />
+          <a href="tel:6077241327" class="text-foreground underline-offset-4 hover:underline">607.724.1327</a>
+        </address>
+      </div>
+      <nav aria-label="Footer" class="grid grid-cols-2 gap-x-6 gap-y-1">
+        <NuxtLink
+          v-for="item in nav.all"
+          :key="item.to"
+          :to="item.to"
+          class="py-1.5 text-sm text-ink-muted transition-colors hover:text-foreground"
+        >
+          {{ item.label }}
+        </NuxtLink>
+      </nav>
     </div>
-    <div class="flex w-full flex-col items-center justify-center mt-16">
-      <h5 class="web-designer">
-        <a href="https://huestudios.com" target="_blank" rel="noopener" class="columns shrink body-font">
-          designed by
-          <svg id="hue-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.44 48.62">
-            <title>hue Creative Marketing - New York | Miami</title>
+    <div
+      class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-glass-border px-6 py-6 text-[11px] tracking-widest text-ink-muted uppercase sm:flex-row"
+    >
+      <span>&#169; {{ new Date().getFullYear() }} Southern Tier 8</span>
+      <a href="https://huestudios.com" target="_blank" rel="noopener" class="web-designer inline-flex items-center gap-1">
+        designed by
+        <svg id="hue-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.44 48.62">
+            
             <path
               class="h"
               d="M347.41,282.12h6.28v19.35c2-3.5,6.14-5.48,10.77-5.48,3.5,0,8.52,1.25,10.44,5.28.66,1.32,1.12,2.91,1.12,7.73v20.74h-3.56c-5.61,0-2.78-19.62-2.78-19.62,0-3,0-9.38-7.13-9.38a8.57,8.57,0,0,0-7.79,4.43c-1.06,1.85-1.06,5-1.06,7v17.57h-6.28Z"
@@ -33,83 +53,20 @@
               transform="translate(-347.41 -282.12)"
             />
           </svg>
-        </a>
-      </h5>
-      <h5 class="tracking-widest uppercase body-font copyright">
-        &#169; {{ new Date().getFullYear() }} Southern Tier 8
-      </h5>
+      </a>
     </div>
-  </div>
+  </footer>
 </template>
-<style>
-@reference "~/assets/css/main.css";
 
-.footer {
-  position: relative;
-  z-index: 10;
-  .st8-logo {
-    width: 100px;
-  }
-  &__col {
-    text-align: center;
-    width: 200px;
-    @media (min-width: 48rem) {
-      width: 250px;
-    }
-    a {
-      font-size: 10px;
-      color: var(--grey);
-      @apply uppercase tracking-widest py-1 mb-1 w-full;
-    }
-  }
-  &__contact-info {
-    h5 {
-      font-size: 9px;
-      @apply uppercase tracking-wider font-bold px-2;
-    }
-  }
+<style scoped>
+.web-designer svg {
+  width: 35px;
+  height: auto;
+  fill: currentColor;
+  stroke: none;
 }
-h5.web-designer {
-  margin-top: 0px;
-  margin-bottom: 0px;
-  letter-spacing: 0.2em;
-  a {
-    font-size: 10px;
-    color: var(--black);
-    svg {
-      width: 35px;
-      height: auto;
-      display: inline;
-      fill: rgba(0, 0, 0, 0.75);
-      stroke: none;
-      margin-top: -11px;
-      margin-left: 3px;
-      path {
-        transition: all 0.3s linear;
-      }
-      path:nth-of-type(1) {
-        transition-delay: 0.1s;
-      }
-      path:nth-of-type(2) {
-        transition-delay: 0.2s;
-      }
-      path:nth-of-type(3) {
-        transition-delay: 0.3s;
-      }
-    }
-  }
-  a:hover {
-    svg path {
-      fill: rgb(255, 0, 92);
-    }
-  }
-}
-h5.copyright {
-  font-size: 9px;
-
-  color: var(--black);
-  margin-top: 0px;
-  margin-bottom: 50px;
-  letter-spacing: 0.3em;
+.web-designer:hover svg path {
+  fill: var(--color-brand-red);
+  transition: fill 0.3s linear;
 }
 </style>

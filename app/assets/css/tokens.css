@@ -1,0 +1,113 @@
+/* ── Design tokens ──────────────────────────────────────────────────────────────────────────────────────────────────
+   Brand colors and fonts stay SO-TIER's own (see @theme in main.css). This file adds what the shell is built from:
+   surfaces, glass, motion, layout and safe-area variables, for light and dark. Dark is the `.dark` class that
+   @nuxtjs/color-mode puts on <html> before first paint (no flash). */
+
+@theme {
+  /* Motion. `ios` is the UIKit-style ease-out used for pages and sheets, `spring` overshoots slightly. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 480ms;
+
+  --radius-panel: 1.25rem;
+  --radius-card: 1.125rem;
+  --radius-control: 0.875rem;
+
+  /* Tailwind names for the glass colors: `bg-glass`, `border-glass-border`, `text-ink-muted`. */
+  --color-glass: var(--glass-fill);
+  --color-glass-strong: var(--glass-fill-strong);
+  --color-glass-border: var(--glass-border);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-page-from: var(--page-from);
+  --color-page-to: var(--page-to);
+  --color-accent-brand: var(--accent-brand);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Solid surfaces: all content lives on these. */
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f3f6f9;
+  --ink: #011529; /* brand navy */
+  --ink-muted: #5b6672;
+  --accent-brand: #00bfff; /* brand cyan, readable on white as an accent, not as text */
+  --accent-ink: #006f94; /* the same hue dark enough for text on light surfaces */
+  --page-from: #f6f9fc;
+  --page-to: #dff6fb;
+
+  /* Glass (chrome and floating controls only). Blur is capped at 20px. */
+  --glass-blur: 18px;
+  --glass-saturate: 170%;
+  --glass-fill: color-mix(in srgb, #ffffff 74%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #ffffff 88%, transparent);
+  --glass-solid: #ffffff; /* what glass becomes without backdrop-filter or with reduced transparency */
+  --glass-border: color-mix(in srgb, #011529 10%, transparent);
+  --glass-rim: color-mix(in srgb, #ffffff 80%, transparent);
+  --glass-shadow-near: 0 1px 2px -1px color-mix(in srgb, #011529 14%, transparent);
+  --glass-shadow-far: 0 12px 32px -16px color-mix(in srgb, #011529 28%, transparent);
+  --glass-focus: color-mix(in srgb, var(--accent-brand) 55%, transparent);
+  --glass-selected: color-mix(in srgb, #ffffff 96%, transparent);
+
+  /* Grouped lists, the iOS way. */
+  --group-bg: #ffffff;
+  --group-separator: color-mix(in srgb, #011529 9%, transparent);
+  --press-overlay: color-mix(in srgb, #011529 6%, transparent);
+
+  /* Layout. */
+  --header-h: 4.25rem;
+  --toolbar-h: 3.5rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* What the st8-auth layer reads from its host. */
+  --st8-auth-radius: var(--radius-control);
+  --st8-auth-panel-radius: var(--radius-panel);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --surface: #0a121c;
+  --surface-raised: #111c2a;
+  --surface-sunken: #060c14;
+  --ink: #eef4f8;
+  --ink-muted: #9aa8b6;
+  --accent-brand: #00d4ff;
+  --accent-ink: #4fe3ff;
+  --page-from: #050b13;
+  --page-to: #0b2233;
+
+  --glass-fill: color-mix(in srgb, #0f1b29 66%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #0f1b29 84%, transparent);
+  --glass-solid: #111c2a;
+  --glass-border: color-mix(in srgb, #ffffff 12%, transparent);
+  --glass-rim: color-mix(in srgb, #ffffff 16%, transparent);
+  --glass-shadow-near: 0 1px 2px -1px rgb(0 0 0 / 0.5);
+  --glass-shadow-far: 0 14px 36px -16px rgb(0 0 0 / 0.7);
+  --glass-selected: color-mix(in srgb, #ffffff 16%, transparent);
+
+  --group-bg: #111c2a;
+  --group-separator: color-mix(in srgb, #ffffff 10%, transparent);
+  --press-overlay: color-mix(in srgb, #ffffff 8%, transparent);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}
+
+/* Installed to a home screen (html[data-standalone], set before first paint): no browser chrome, so nothing to hide. */
+html[data-standalone] {
+  overscroll-behavior-y: none;
+}

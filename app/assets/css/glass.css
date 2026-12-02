@@ -1,0 +1,167 @@
+/* ── Materials ──────────────────────────────────────────────────────────────────────────────────────────────────────
+   Rules (docs/upgrade-plan.md §2): glass on chrome and floating controls only; content sits on solid surfaces; never
+   glass on glass (a glass element inside glass uses .glass-selected-fill or a solid, not another .glass); blur is
+   capped at 20px. Every material degrades to a solid fill without backdrop-filter, under reduced transparency and
+   under increased contrast. */
+
+/* Floating panels, popovers, the sheet: a frosted rim and a soft lift. */
+@utility glass {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim),
+    0 0 0 1px var(--glass-border),
+    var(--glass-shadow-near),
+    var(--glass-shadow-far);
+}
+
+/* Full-width chrome that meets a screen edge: the header and the phone toolbar. A hairline, no lift. */
+@utility glass-bar {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  box-shadow: inset 0 -1px 0 0 var(--glass-border);
+}
+
+/* Floating controls over content that must stay legible over photographs: thicker fill. */
+@utility glass-surface {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim),
+    0 0 0 1px var(--glass-border),
+    var(--glass-shadow-near);
+}
+
+/* Inputs on chrome (the search field, sheet forms). Solid enough to type into, 16px so iOS never zooms. */
+@utility glass-field {
+  background: var(--glass-fill-strong);
+  color: var(--ink);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  font-size: 1rem;
+  transition:
+    box-shadow var(--duration-fast) var(--ease-ios),
+    background-color var(--duration-fast) var(--ease-ios);
+  &:focus,
+  &:focus-visible,
+  &:focus-within {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px var(--accent-brand),
+      0 0 0 4px var(--glass-focus);
+  }
+  &[aria-invalid='true'] {
+    box-shadow:
+      inset 0 0 0 1px var(--destructive),
+      0 0 0 4px color-mix(in srgb, var(--destructive) 30%, transparent);
+  }
+}
+
+/* The chosen item inside glass or inside a segmented control: a lighter pill, not another glass layer. */
+@utility glass-selected-fill {
+  background: var(--glass-selected);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-rim),
+    0 1px 3px 0 color-mix(in srgb, #011529 18%, transparent);
+}
+
+/* Fallbacks: solid where blur is unavailable, unwanted or would hurt contrast. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-bar,
+  .glass-surface,
+  .glass-field {
+    background: var(--glass-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass,
+  .glass-bar,
+  .glass-surface,
+  .glass-field {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--glass-solid);
+  }
+}
+
+/* Grouped list (iOS "inset grouped"): rows on one solid surface with inset separators. */
+@utility ios-group {
+  background: var(--group-bg);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--glass-border);
+  & > * + * {
+    position: relative;
+  }
+  & > * + *::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 0;
+    height: 1px;
+    background: var(--group-separator);
+  }
+}
+
+/* Press feedback: a quick scale-down that springs back, plus a tint on rows. */
+@utility ios-press {
+  transition:
+    scale var(--duration-base) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-ios);
+  -webkit-tap-highlight-color: transparent;
+  &:active {
+    scale: 0.97;
+    background-color: var(--press-overlay);
+    transition-duration: 60ms;
+  }
+}
+
+/* The tiny uppercase label used above headings, in nav captions and in filters. */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Solid card for content: never glass. */
+@utility card-surface {
+  background: var(--surface-raised);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 1px var(--glass-border),
+    0 1px 2px color-mix(in srgb, #011529 6%, transparent),
+    0 8px 24px -12px color-mix(in srgb, #011529 18%, transparent);
+}
+
+@utility safe-pt {
+  padding-top: var(--safe-top);
+}
+@utility safe-pb {
+  padding-bottom: var(--safe-bottom);
+}
+/* Room under the page for the phone toolbar. */
+@utility pb-toolbar {
+  padding-bottom: calc(var(--toolbar-h) + var(--safe-bottom));
+}
+
+/* iOS zooms into inputs below 16px. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-press:active {
+    scale: 1;
+  }
+}
