@@ -21,6 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@directus/sdk": "^27.0.0",
     "@lucide/vue": "^1.54.0",
     "@nuxt/fonts": "^0.14.0",
@@ -46,7 +47,8 @@
     "v-calendar": "^3.1.2",
     "vue": "^3.5.43",
     "vue-router": "^5.4.0",
-    "vue-sonner": "^2.0.9"
+    "vue-sonner": "^2.0.9",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.142",
