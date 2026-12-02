@@ -1,5 +1,4 @@
 import tailwindcss from '@tailwindcss/vite'
-import { vueStyleNesting } from './build/vue-style-nesting'
 
 const directusUrl = (process.env.DIRECTUS_URL || 'https://manage.so-tier.com').replace(/\/$/, '')
 
@@ -30,8 +29,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css', 'vue-sonner/style.css'],
 
   vite: {
-    // The old components nest with `&__element`: flatten it before Tailwind sees the styles (build/vue-style-nesting.ts).
-    plugins: [vueStyleNesting(), tailwindcss()],
+    plugins: [tailwindcss()],
   },
 
   app: {

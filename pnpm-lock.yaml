@@ -135,9 +135,6 @@ importers:
       postcss:
         specifier: ^8.5.34
         version: 8.5.34
-      postcss-nested:
-        specifier: ^7.0.2
-        version: 7.0.2(postcss@8.5.34)
       prettier:
         specifier: ^3.8.0
         version: 3.10.1
@@ -4754,12 +4751,6 @@ packages:
     engines: {node: '>=12'}
     peerDependencies:
       postcss: ^8.3.5
-
-  postcss-nested@7.0.2:
-    resolution: {integrity: sha512-5osppouFc0VR9/VYzYxO03VaDa3e8F23Kfd6/9qcZTUI8P58GIYlArOET2Wq0ywSl2o2PjELhYOFI4W7l5QHKw==}
-    engines: {node: '>=18.0'}
-    peerDependencies:
-      postcss: ^8.2.14
 
   postcss-sass@0.5.0:
     resolution: {integrity: sha512-qtu8awh1NMF3o9j/x9j3EZnd+BlF66X6NZYl12BdKoG2Z4hmydOt/dZj2Nq+g0kfk2pQy3jeYFBmvG9DBwynGQ==}
@@ -11293,11 +11284,6 @@ snapshots:
   postcss-less@6.0.0(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-
-  postcss-nested@7.0.2(postcss@8.5.34):
-    dependencies:
-      postcss: 8.5.34
-      postcss-selector-parser: 7.2.1
 
   postcss-sass@0.5.0:
     dependencies:

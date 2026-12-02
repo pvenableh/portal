@@ -22,7 +22,7 @@ app/
   components/ui/     shadcn-vue CLI output only (see the UI rule)
   components/app/    App* wrappers on the shadcn base (see Design system)
   components/<area>/ feature components (Blocks, Cards, Events, Layout, Partners, Projects, Icons, Map*.vue)
-  composables/       useAssetUrl, useMapMarker, useScreen
+  composables/       useAssetUrl, search/manage/podcast composables
   layouts/ pages/ plugins/ utils/
 server/
   api/               cached read routes over Directus (+ ChamberMaster feed)
@@ -30,7 +30,6 @@ server/
 shared/
   directus/schema.ts generated Directus types; rows.ts the row shapes the routes return
   types/portal.ts    shapes shared by app and server
-build/               vue-style-nesting.ts (Vite plugin, see "Styles")
 scripts/             check-ui.mjs, generate-types.mjs
 tests/               Vitest
 ```
@@ -153,8 +152,7 @@ PWA: `public/site.webmanifest`, icons in `public/icons/`, `html[data-standalone]
 - `font-bold` and `font-light` keep their old meaning (they also switch to the Proxima Regular / Thin family), see the
   `@utility` rules in `main.css`.
 - `<style>` blocks that use `@apply` start with `@reference "~/assets/css/main.css";`.
-- Older components (Map, Calendar, cards, page blocks) still nest with `&__element`; `build/vue-style-nesting.ts` flattens that
-  before Tailwind sees it. Write new styles as plain CSS or utilities; delete the plugin when no `&_`/`&-` nesting is left.
+- Plain CSS (native nesting is fine) or utilities. The BEM-flattening Vite plugin is gone: don't write `&__x` / `&-x` selectors.
 
 ## Icons
 

@@ -51,6 +51,8 @@ useSeoMeta({
       </p>
     </section>
 
+    <HousingCallout />
+
     <AppNextStep
       title="Not sure where to start?"
       description="Tell us what you’re trying to do and we’ll point you to the right partner, or create an account to promote your own business, events and stories."
