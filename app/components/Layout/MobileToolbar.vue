@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Phone bottom toolbar: glass, safe-area aware, the main sections plus a "More" sheet for the rest (and the theme).
- * Hidden from lg up, where the header carries the navigation.
+ * Hidden from md up, where the header carries the navigation.
  */
 const route = useRoute()
 const nav = useNav()
@@ -27,7 +27,7 @@ const theme = computed({
 <template>
   <nav
     aria-label="Sections"
-    class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full lg:hidden"
+    class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full md:hidden"
   >
     <div
       ref="trackEl"

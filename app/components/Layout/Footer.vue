@@ -5,7 +5,7 @@ const nav = useNav()
 </script>
 
 <template>
-  <footer class="pb-toolbar relative z-10 border-t border-glass-border bg-surface-sunken text-foreground lg:pb-0">
+  <footer class="pb-toolbar relative z-10 border-t border-glass-border bg-surface-sunken text-foreground md:pb-0">
     <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.2fr_1fr] md:py-16">
       <div class="flex flex-col gap-4">
         <NuxtLink to="/" class="grid h-14 w-16 place-items-center rounded-2xl bg-brand-aqua" aria-label="So-Tier home">
