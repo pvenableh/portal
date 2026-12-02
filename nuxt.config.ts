@@ -6,6 +6,10 @@ const directusUrl = (process.env.DIRECTUS_URL || 'https://manage.so-tier.com').r
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
 
+  // Sign-in, the shared profile and per-app access come from the shared ST8 auth layer (hue-studios/st8-layers, pinned
+  // in package.json). Its README is the contract: node_modules/@hue-studios/st8-layers/st8-auth/README.md.
+  extends: ['@hue-studios/st8-layers/st8-auth/nuxt.config'],
+
   modules: [
     '@nuxt/eslint',
     '@nuxt/fonts',
@@ -81,6 +85,20 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Server only. Intentionally empty: the scoped "Portal Server" token is read from DIRECTUS_SERVER_TOKEN at runtime
+    // (server/utils/directus.ts), so it is never baked into the build. NUXT_DIRECTUS_SERVER_TOKEN also works.
+    directusServerToken: '',
+    // st8-auth: which ST8 app this is, and the apps a password-reset link may return to (app → origin; '' = APP_URL).
+    // ST8_ACCESS_SYNC_SECRET, SENDGRID_* and DIRECTUS_AVATAR_FOLDER are read from the environment at runtime.
+    st8Auth: {
+      app: 'portal',
+      apps: { portal: '' },
+    },
+    // /manage uploads (server/utils/manageMedia.ts). Each is a Directus Files folder id; empty = the folder of that name
+    // ("Events", "News", "Logos", "Development Opportunities"), else the Files root. NUXT_MANAGE_FOLDERS_<KEY>.
+    manage: {
+      folders: { events: '', news: '', logos: '', opportunities: '', podcasts: '', promotions: '' },
+    },
     // Server only. Empty unless set (NUXT_DIRECTUS_READ_TOKEN): the public client needs no token, and this is never the
     // admin DIRECTUS_TOKEN, which is for scripts/ only.
     directusReadToken: '',
@@ -93,8 +111,19 @@ export default defineNuxtConfig({
     },
     public: {
       directusUrl,
+      // This site's public origin: links in emails (password reset, partner invites). APP_URL at build time,
+      // NUXT_PUBLIC_APP_URL at runtime.
+      appUrl: process.env.APP_URL || 'http://localhost:3000',
+      st8Auth: {
+        appName: 'SO-TIER',
+        // Emails' accent. Navy, not aqua: white button text has to be readable on it.
+        brandColor: '#011529',
+        // The site is public; only the workspace needs a session (app/middleware from the layer).
+        defaultAccess: 'public' as const,
+        protectedRoutes: ['/manage/'],
+      },
       // Switches for sections that are not built yet. NUXT_PUBLIC_FEATURES_REBUILDING=true turns the nav item on.
-      features: { rebuilding: false, search: true, accounts: false },
+      features: { rebuilding: false, search: true, accounts: true },
     },
   },
 
@@ -129,6 +158,32 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'vercel',
+    // sanitize-html is CommonJS but require()s htmlparser2, which is ESM-only. Vercel's Node runtime can't require() ESM,
+    // so both are bundled (the same fix as Insider). Check with `node --no-experimental-require-module
+    // .output/server/index.mjs` after dependency updates.
+    externals: {
+      inline: [
+        'sanitize-html',
+        'htmlparser2',
+        'domhandler',
+        'domutils',
+        'dom-serializer',
+        'domelementtype',
+        'entities',
+      ],
+    },
+  },
+
+  hooks: {
+    // st8-auth's shared/utils/slug.ts exports a `slugify` that isn't null-safe, and as a shared util it would win over
+    // the portal's own app/utils/strings.ts one in Vue code (map markers pass null categories). Keep the portal's in the
+    // app; the layer's server code still gets its own through Nitro.
+    'imports:extend'(imports) {
+      for (let i = imports.length - 1; i >= 0; i--) {
+        const item = imports[i]!
+        if (item.name === 'slugify' && item.from.includes('st8-auth/shared/utils/slug')) imports.splice(i, 1)
+      }
+    },
   },
 
   typescript: {

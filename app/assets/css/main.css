@@ -5,6 +5,9 @@
 @import './glass.css';
 @import './transitions.css';
 
+/* The st8-auth layer's pages and forms use Tailwind classes: scan them too. */
+@source '../../../node_modules/@hue-studios/st8-layers/st8-auth';
+
 /* Dark mode follows the `dark` class that @nuxtjs/color-mode puts on <html>. */
 @custom-variant dark (&:is(.dark *));
 
