@@ -86,3 +86,14 @@ export function placesInBounds(assets: Asset[], bounds: [number, number, number,
     })
     .map((a) => a.id)
 }
+
+/** Legend colours for the public investment categories. */
+export const PROJECT_COLORS: MapColor[] = [
+  { color: '#1bfa9b', category: 'Economic Development' },
+  { color: '#fa3d1b', category: 'Asset / Infrastructure Development' },
+  { color: '#7a524b', category: 'Community Development' },
+  { color: '#49a57e', category: 'Shared Services / Planning' },
+  { color: '#ba5543', category: 'Workforce / Education Development' },
+]
+export const projectColor = (category: string | null) =>
+  PROJECT_COLORS.find((c) => c.category === category)?.color ?? FALLBACK_CATEGORY_COLOR

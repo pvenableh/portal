@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * MapAssets: the Discover map. One GeoJSON source with clustering instead of one DOM marker per place (the data has
+ * MapAssets: the map for Discover (places) and Public investments (projects). One GeoJSON source with clustering instead of one DOM marker per place (the data has
  * about 940 places), so panning stays smooth on a phone. The parent owns the filters and the list; this component
  * draws the `items` it is given and talks back through three things:
  *
@@ -11,10 +11,17 @@
  * `fit` says the filters are narrowing the region: the map then fits the drawn places; otherwise it returns to the
  * whole region. Client only (nuxt-mapbox needs the DOM); the parent reserves the space so nothing shifts.
  */
-import type { Asset } from '#shared/directus/rows'
+import type { Point } from '#shared/directus/rows'
 import type { MapColor } from '#shared/types/portal'
 
-const props = withDefaults(defineProps<{ items?: Asset[]; colors?: MapColor[]; fit?: boolean; mapId?: string }>(), {
+/** Anything with a spot on the map and a category to colour it by: a place on Discover, a public project. */
+export interface MapPlace {
+  id: number
+  category: string | null
+  location: Point | null
+}
+
+const props = withDefaults(defineProps<{ items?: MapPlace[]; colors?: MapColor[]; fit?: boolean; mapId?: string }>(), {
   items: () => [],
   colors: () => [],
   fit: false,
@@ -27,12 +34,12 @@ const FALLBACK_COLOR = '#5b7083'
 const REGION_CENTER: [number, number] = [-75.6667233, 42.3673604]
 const SOURCE = 'places'
 
-const colorOf = (category: string) => props.colors.find((c) => c.category === category)?.color ?? FALLBACK_COLOR
+const colorOf = (category: string | null) => props.colors.find((c) => c.category === category)?.color ?? FALLBACK_COLOR
 const { width } = useWindowSize()
 const zoom = computed(() => (width.value >= 1500 ? 8 : width.value >= 1200 ? 7.5 : width.value >= 768 ? 7 : 6.2))
 const initialZoom = zoom.value
 
-function collection(items: Asset[]) {
+function collection(items: MapPlace[]) {
   return {
     type: 'FeatureCollection' as const,
     features: items

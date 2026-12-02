@@ -4,161 +4,61 @@ import type { DevelopmentOpportunity } from '#shared/directus/rows'
 const props = defineProps<{ property: DevelopmentOpportunity }>()
 
 const assetUrl = useAssetUrl()
-const link = computed(() => (props.property.url ? '/development-opportunities/' + props.property.url : '/investments'))
-const imageOne = computed(() => props.property.images[0]?.directus_files_id)
-const truncate = (data: string, num: number) => data.slice(0, num)
+const link = computed(() => `/development-opportunities/${props.property.url}`)
+const image = computed(() => props.property.images[0]?.directus_files_id)
+const where = computed(() => [props.property.city, props.property.state].filter(Boolean).join(', '))
+const counties = computed(() =>
+  props.property.counties.map((c) => c.counties_id?.county).filter((c): c is string => !!c),
+)
+const partners = computed(() =>
+  props.property.partners.map((p) => p.partners_id?.partner).filter((p): p is string => !!p),
+)
+const excerpt = computed(() => truncateHTML(props.property.description, 180))
+const money = (value: number) => `$${value.toLocaleString('en-US')}`
 </script>
+
 <template>
-  <nuxt-link :to="link" class="flex items-center justify-center flex-col md:flex-row property-card">
-    <div
-      class="flex items-center justify-center flex-col bg-center bg-no-repeat bg-cover bg-center property-card__header"
-      :style="{ backgroundImage: imageOne ? `url(${assetUrl(imageOne, 'small')})` : undefined }"
-    >
-      <h1 v-if="property.title">{{ property.title }}</h1>
-      <h5 v-if="property.type">{{ property.type }}</h5>
-      <h3 v-if="property.size">Project Size</h3>
-      <h4 v-if="property.size">${{ property.size.toLocaleString('en-US') }}</h4>
-    </div>
-    <div class="flex items-center justify-center flex-col property-card__body">
-      <h3>Location</h3>
-      <h4 v-if="property.address">{{ property.address }} {{ property.city }}, {{ property.state }}</h4>
-      <h3 v-if="property.partners.length">Partners</h3>
-      <h4 v-if="property.partners.length">
-        <span v-for="(partner, index) in property.partners" :key="index" class="block uppercase">
-          {{ partner.partners_id?.partner }}
+  <AppCard :to="link" padding="none" class="flex h-full flex-col overflow-hidden">
+    <template #media>
+      <div class="relative aspect-[16/10] bg-brand-navy">
+        <img
+          v-if="image"
+          :src="assetUrl(image, 'medium')"
+          :alt="`Photo of ${property.title}`"
+          loading="lazy"
+          class="size-full object-cover"
+        />
+        <Icon v-else name="lucide:building-2" class="absolute inset-0 m-auto size-9 text-brand-aqua/70" />
+        <span
+          v-if="property.type"
+          class="absolute top-3 left-3 rounded-full bg-brand-navy px-3 py-1 text-xs font-bold tracking-wider text-brand-aqua uppercase"
+        >
+          {{ property.type }}
         </span>
-      </h4>
-      <h3 class="hidden">Sponsor</h3>
-    </div>
-    <div class="flex items-center justify-center flex-col property-card__footer">
-      <div v-if="property.description" v-html="truncate(property.description, 220)"></div>
-      <p class="more-btn">
-        Learn More
-        <Icon name="lucide:arrow-right" class="inline-block" />
+      </div>
+    </template>
+    <div class="flex flex-1 flex-col gap-2 p-5">
+      <h2 class="text-lg leading-snug font-bold">{{ property.title }}</h2>
+      <p v-if="where || counties.length" class="flex items-center gap-1 text-sm text-ink-muted">
+        <Icon name="lucide:map-pin" class="size-4 shrink-0" />
+        {{ [where, counties.length ? `${counties.join(', ')} County` : ''].filter(Boolean).join(' · ') }}
+      </p>
+      <dl v-if="property.size || property.equity" class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <div v-if="property.size">
+          <dt class="inline text-ink-muted">Project size:</dt>
+          <dd class="inline font-bold">{{ money(property.size) }}</dd>
+        </div>
+        <div v-if="property.equity">
+          <dt class="inline text-ink-muted">Equity sought:</dt>
+          <dd class="inline font-bold">{{ money(property.equity) }}</dd>
+        </div>
+      </dl>
+      <p v-if="excerpt" class="text-sm text-ink-muted">{{ excerpt }}</p>
+      <p v-if="partners.length" class="text-xs text-ink-muted">With {{ partners.join(', ') }}</p>
+      <p class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-ink">
+        See the details
+        <Icon name="lucide:arrow-right" class="size-4" />
       </p>
     </div>
-  </nuxt-link>
+  </AppCard>
 </template>
-<style scoped>
-@reference "~/assets/css/main.css";
-
-.property-card {
-  border: thin solid rgba(0, 0, 0, 0.05);
-  border-radius: 2px;
-  @apply shadow-lg mb-8;
-
-  @media (min-width: 48rem) {
-    height: 250px;
-  }
-
-  &__header {
-    background-color: rgba(0, 0, 0, 0.65);
-    background-blend-mode: darken;
-    color: var(--white);
-    height: 250px;
-    width: 350px;
-
-    @media (min-width: 48rem) {
-      height: 250px;
-      width: 300px;
-    }
-
-    @media (min-width: 64rem) {
-      height: 250px;
-    }
-
-    h1 {
-      font-size: 18px;
-      line-height: 20px;
-      color: var(--white);
-      @apply text-center tracking-wider font-bold uppercase mt-4 mb-6;
-
-      @media (min-width: 48rem) {
-        font-size: 16px;
-        line-height: 20px;
-      }
-
-      @media (min-width: 64rem) {
-        font-size: 18px;
-        line-height: 19px;
-      }
-    }
-
-    h1::after {
-      background: var(--white);
-    }
-
-    h5 {
-      font-size: 12px;
-      color: var(--cyan2);
-      @apply tracking-wider font-bold uppercase mb-4;
-    }
-
-    h3 {
-      font-size: 12px;
-      @apply tracking-wider font-bold uppercase mt-4;
-    }
-
-    h4 {
-      font-size: 12px;
-      color: var(--cyan2);
-      @apply tracking-wider font-bold uppercase mb-4;
-    }
-  }
-
-  &__body {
-    width: 350px;
-    @apply p-6 text-center;
-
-    @media (min-width: 48rem) {
-      height: 250px;
-      width: 250px;
-    }
-
-    @media (min-width: 64rem) {
-      height: 250px;
-      width: 350px;
-    }
-
-    h3 {
-      font-size: 12px;
-      color: var(--lightGrey);
-      @apply tracking-wider font-bold uppercase mt-4;
-    }
-
-    h4 {
-      font-size: 12px;
-      /* color: var(--grey); */
-      @apply tracking-wider font-bold uppercase mb-4;
-    }
-  }
-
-  &__footer {
-    font-size: 12px;
-    width: 350px;
-
-    @media (min-width: 48rem) {
-      height: 250px;
-      width: 250px;
-    }
-
-    @media (min-width: 64rem) {
-      height: 250px;
-      width: 350px;
-    }
-
-    @apply p-6;
-
-    .more-btn {
-      /* color: var(--cyan2); */
-      @apply uppercase font-bold tracking-wide mt-8;
-
-      .heroicon-sw-1 {
-        width: 20px;
-        margin-top: -3px;
-        @apply ml-2;
-      }
-    }
-  }
-}
-</style>
