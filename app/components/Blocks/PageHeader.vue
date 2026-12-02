@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Page } from '#shared/directus/schema'
+import type { Page } from '#shared/directus/rows'
 
 const props = defineProps<{ path: string }>()
 

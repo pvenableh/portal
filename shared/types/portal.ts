@@ -1,4 +1,4 @@
-import type { Asset, Project } from '../directus/schema'
+import type { Asset, Project } from '../directus/rows'
 
 /** A category's legend colour on a map. */
 export interface MapColor {

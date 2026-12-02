@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Industry } from '#shared/directus/schema'
+import type { Industry } from '#shared/directus/rows'
 import type { StatisticsRow } from '#shared/types/portal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~/components/ui/tooltip'

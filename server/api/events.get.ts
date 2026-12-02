@@ -1,4 +1,4 @@
-import type { PortalEvent } from '#shared/directus/schema'
+import type { PortalEvent } from '#shared/directus/rows'
 
 // Published events from the first day of the current month on, as the old page asked for them.
 export default defineCachedEventHandler(async () => {

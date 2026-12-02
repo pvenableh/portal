@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onClickOutside, useClipboard } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import type { Asset } from '#shared/directus/schema'
+import type { Asset } from '#shared/directus/rows'
 
 const props = defineProps<{ markerId: string; item: Asset }>()
 const markerRef = ref<HTMLElement | null>(null)

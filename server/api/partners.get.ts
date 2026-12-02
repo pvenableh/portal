@@ -1,4 +1,4 @@
-import type { Partner } from '#shared/directus/schema'
+import type { Partner } from '#shared/directus/rows'
 
 export default defineCachedEventHandler(
   () =>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Asset } from '#shared/directus/schema'
+import type { Asset } from '#shared/directus/rows'
 import type { MapColor } from '#shared/types/portal'
 
 const props = withDefaults(defineProps<{ items?: Asset[]; colors?: MapColor[]; collection?: string }>(), {

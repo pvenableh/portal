@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { News } from '#shared/directus/schema'
+import type { News } from '#shared/directus/rows'
 
 const props = defineProps<{ article: News }>()
 

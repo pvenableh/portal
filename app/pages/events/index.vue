@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PortalEvent } from '#shared/directus/schema'
+import type { PortalEvent } from '#shared/directus/rows'
 
 const route = useRoute()
 const { data: events } = await useFetch<PortalEvent[]>('/api/events', { default: () => [] })

@@ -1,4 +1,4 @@
-import type { Project } from '#shared/directus/schema'
+import type { Project } from '#shared/directus/rows'
 
 // `?limit=3` is how the home page asks for a few; anything else gets every project that is not archived.
 export default defineCachedEventHandler((event) => {
