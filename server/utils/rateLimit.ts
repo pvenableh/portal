@@ -54,8 +54,11 @@ export function clientAddress(event: H3Event): string | undefined {
   return getRequestIP(event, { xForwardedFor: true }) || undefined
 }
 
-/** Throws 429 with a Retry-After when `key` is over its limit. */
-export function enforceRateLimit(event: H3Event, key: string, limit: number, windowMs: number, message: string) {
+/**
+ * Throws 429 with a Retry-After when `key` is over its limit. Not named `enforceRateLimit`: that name is the st8-auth
+ * layer's (shared-store limits used by sign-in and /manage), and a host util with the same name would replace it.
+ */
+export function enforceLocalRateLimit(event: H3Event, key: string, limit: number, windowMs: number, message: string) {
   if (!overRateLimit(key, limit, windowMs)) return
   setResponseHeader(event, 'retry-after', Math.ceil(windowMs / 1000))
   throw createError({ statusCode: 429, statusMessage: message })
