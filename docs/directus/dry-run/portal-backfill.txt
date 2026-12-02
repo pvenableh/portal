@@ -1,0 +1,100 @@
+$ node scripts/directus/portal-backfill.mjs --slugs   (2026-12-02T16:38Z, dry-run: GET requests only)
+
+partners_services from service_one…service_four
+  ! partners_services does not exist yet (portal-schema.mjs adds it); planning against an empty junction
+  + partner 1 Binghamton Economic Development Office: Incentives & Capital, Site Selection, Visiting the Community
+  + partner 2 Commerce Chenango: Networking, Site Selection, Visiting the Community, Advice & Business Planning
+  + partner 4 Otsego Now: Manufacturing Help, Incentives & Capital, Site Selection, Start-Up Help
+  + partner 5 Alliance for Manufacturing and Technology: Advice & Business Planning, Manufacturing Help, Start-Up Help, Talent Connection / Workforce
+  + partner 6 Greater Binghamton Chamber of Commerce: Networking, Non-Profit & Community Support, Visiting the Community, Talent Connection / Workforce
+  + partner 7 Tioga County Chamber: Non-Profit & Community Support, Networking, Advice & Business Planning, A Learning Network
+  + partner 8 Union (Town of) Economic Development Office: Incentives & Capital, Site Selection, Advice & Business Planning, Start-Up Help
+  + partner 9 Otsego Chamber of Commerce: Networking, Start-Up Help, Talent Connection / Workforce, Advice & Business Planning
+  + partner 10 The Agency - BC IDA/LDC: Incentives & Capital, Site Selection, Advice & Business Planning, Non-Profit & Community Support
+  + partner 11 Cortland County Chamber of Commerce: Networking, Advice & Business Planning, Start-Up Help, Talent Connection / Workforce
+  + partner 12 Ithaca Area Economic Development: Advice & Business Planning, Incentives & Capital, Site Selection, Manufacturing Help
+  + partner 13 Tioga County Department of Economic Development & Planning: Advice & Business Planning, Site Selection, Non-Profit & Community Support, Manufacturing Help
+  + partner 14 Tompkins County Department of Planning and Sustainability: Non-Profit & Community Support
+  + partner 15 Visit Binghamton: Visiting the Community
+  + partner 16 Chenango County Department of Planning & Development: Non-Profit & Community Support, Site Selection, Statistics, Advice & Business Planning
+  + partner 17 Otsego County Planning & Solid Waste Department: Non-Profit & Community Support, Statistics, Site Selection, Visiting the Community
+  + partner 18 Schoharie Economic Enterprise Corporation: Non-Profit & Community Support, Talent Connection / Workforce, Advice & Business Planning, Networking
+  + partner 19 Delaware County Planning and Watershed Affairs Department: Non-Profit & Community Support, Advice & Business Planning, Visiting the Community
+  + partner 20 Tompkins County Chamber of Commerce: Networking, Talent Connection / Workforce, Advice & Business Planning, Start-Up Help
+  + partner 21 CADE Farms (Center for Agricultural Development & Entrepreneurship): Entrepreneurial Support from Others, Advice & Business Planning, A Learning Network, Networking
+  + partner 22 Center for Technology Licensing (CTL) at Cornell University: Start-Up Help, Entrepreneurial Support from Others, Commercializing, Research & Development
+  + partner 23 Broome County Planning Department: Site Selection, Statistics, Non-Profit & Community Support
+  + partner 24 Schoharie County Planning and Community Development Services: Site Selection, Networking, Visiting the Community, Start-Up Help
+  + partner 25 Cortland County Planning Department: Non-Profit & Community Support
+  + partner 26 Delaware County Chamber of Commerce: Networking
+  + partner 28 Cornell Cooperative Extension of Broome County: Non-Profit & Community Support, Start-Up Help, Visiting the Community, Talent Connection / Workforce
+  + partner 29 This Is Cooperstown: Visiting the Community, Non-Profit & Community Support, Statistics, Start-Up Help
+  + partner 30 Visit Schoharie County: Visiting the Community, Non-Profit & Community Support, Statistics, Start-Up Help
+  + partner 31 CDO Workforce : Talent Connection / Workforce, A Learning Network, Advice & Business Planning, Non-Profit & Community Support
+  + partner 32 Schoharie County IDA: Incentives & Capital, Start-Up Help, Advice & Business Planning, Networking
+  + partner 33 Delaware County Economic Development: Incentives & Capital, Site Selection, Start-Up Help, Advice & Business Planning
+  + partner 34 Delaware County Tourism: Visiting the Community
+  + partner 35 Tioga County Tourism: Visiting the Community
+  + partner 36 Broome-Tioga Workforce NY: Talent Connection / Workforce, A Learning Network
+  + partner 37 Tompkins County Tourism Program: Non-Profit & Community Support
+  + partner 38 GST BOCES: Talent Connection / Workforce
+  + partner 39 City of Ithaca Office of Economic Development: Advice & Business Planning, Site Selection, Entrepreneurial Support from Others, Visiting the Community
+  + partner 40 Otsego Northern Catskills BOCES: Talent Connection / Workforce, A Learning Network
+  + partner 41 Koffman Southern Tier Incubator: Start-Up Help, Advice & Business Planning, Entrepreneurial Support from Others, Networking
+  + partner 42 New Energy New York: Talent Connection / Workforce, Research & Development, Commercializing, Start-Up Help
+  + partner 43 FuzeHub: Start-Up Help, Manufacturing Help, Entrepreneurial Support from Others, Research & Development
+  + partner 44 Center for Regional Economic Advancement at Cornell University: Start-Up Help, Commercializing, Research & Development, Manufacturing Help
+  + partner 45 Herkimer-Fulton-Hamilton-Otsego BOCES: A Learning Network, Networking, Talent Connection / Workforce, Manufacturing Help
+  + partner 46 Chloe Capital: Incentives & Capital, Start-Up Help, Networking, Commercializing
+  + 145 partners_services rows for 44 partners
+  partners: 44, service links to add: 145, already there: 0, skipped: 0
+
+partners.slug for partners without one
+  ~ partner 1 Binghamton Economic Development Office: slug → binghamton-economic-development-office
+  ~ partner 2 Commerce Chenango: slug → commerce-chenango
+  ~ partner 4 Otsego Now: slug → otsego-now
+  ~ partner 5 Alliance for Manufacturing and Technology: slug → alliance-for-manufacturing-and-technology
+  ~ partner 6 Greater Binghamton Chamber of Commerce: slug → greater-binghamton-chamber-of-commerce
+  ~ partner 7 Tioga County Chamber: slug → tioga-county-chamber
+  ~ partner 8 Union (Town of) Economic Development Office: slug → union-town-of-economic-development-office
+  ~ partner 9 Otsego Chamber of Commerce: slug → otsego-chamber-of-commerce
+  ~ partner 10 The Agency - BC IDA/LDC: slug → the-agency-bc-ida-ldc
+  ~ partner 11 Cortland County Chamber of Commerce: slug → cortland-county-chamber-of-commerce
+  ~ partner 12 Ithaca Area Economic Development: slug → ithaca-area-economic-development
+  ~ partner 13 Tioga County Department of Economic Development & Planning: slug → tioga-county-department-of-economic-development-and-planning
+  ~ partner 14 Tompkins County Department of Planning and Sustainability: slug → tompkins-county-department-of-planning-and-sustainability
+  ~ partner 15 Visit Binghamton: slug → visit-binghamton
+  ~ partner 16 Chenango County Department of Planning & Development: slug → chenango-county-department-of-planning-and-development
+  ~ partner 17 Otsego County Planning & Solid Waste Department: slug → otsego-county-planning-and-solid-waste-department
+  ~ partner 18 Schoharie Economic Enterprise Corporation: slug → schoharie-economic-enterprise-corporation
+  ~ partner 19 Delaware County Planning and Watershed Affairs Department: slug → delaware-county-planning-and-watershed-affairs-department
+  ~ partner 20 Tompkins County Chamber of Commerce: slug → tompkins-county-chamber-of-commerce
+  ~ partner 21 CADE Farms (Center for Agricultural Development & Entrepreneurship): slug → cade-farms-center-for-agricultural-development-and-entrepreneurship
+  ~ partner 22 Center for Technology Licensing (CTL) at Cornell University: slug → center-for-technology-licensing-ctl-at-cornell-university
+  ~ partner 23 Broome County Planning Department: slug → broome-county-planning-department
+  ~ partner 24 Schoharie County Planning and Community Development Services: slug → schoharie-county-planning-and-community-development-services
+  ~ partner 25 Cortland County Planning Department: slug → cortland-county-planning-department
+  ~ partner 26 Delaware County Chamber of Commerce: slug → delaware-county-chamber-of-commerce
+  ~ partner 28 Cornell Cooperative Extension of Broome County: slug → cornell-cooperative-extension-of-broome-county
+  ~ partner 29 This Is Cooperstown: slug → this-is-cooperstown
+  ~ partner 30 Visit Schoharie County: slug → visit-schoharie-county
+  ~ partner 31 CDO Workforce : slug → cdo-workforce
+  ~ partner 32 Schoharie County IDA: slug → schoharie-county-ida
+  ~ partner 33 Delaware County Economic Development: slug → delaware-county-economic-development
+  ~ partner 34 Delaware County Tourism: slug → delaware-county-tourism
+  ~ partner 35 Tioga County Tourism: slug → tioga-county-tourism
+  ~ partner 36 Broome-Tioga Workforce NY: slug → broome-tioga-workforce-ny
+  ~ partner 37 Tompkins County Tourism Program: slug → tompkins-county-tourism-program
+  ~ partner 38 GST BOCES: slug → gst-boces
+  ~ partner 39 City of Ithaca Office of Economic Development: slug → city-of-ithaca-office-of-economic-development
+  ~ partner 40 Otsego Northern Catskills BOCES: slug → otsego-northern-catskills-boces
+  ~ partner 41 Koffman Southern Tier Incubator: slug → koffman-southern-tier-incubator
+  ~ partner 42 New Energy New York: slug → new-energy-new-york
+  ~ partner 43 FuzeHub: slug → fuzehub
+  ~ partner 44 Center for Regional Economic Advancement at Cornell University: slug → center-for-regional-economic-advancement-at-cornell-university
+  ~ partner 45 Herkimer-Fulton-Hamilton-Otsego BOCES: slug → herkimer-fulton-hamilton-otsego-boces
+  ~ partner 46 Chloe Capital: slug → chloe-capital
+  ! the PATCH uses a filter, so a slug set in the Studio after this run is never overwritten
+
+[portal-backfill] DRY-RUN: 1 to add, 44 to change, 0 already in place. 3 requests sent, 0 writes.
+exit 0

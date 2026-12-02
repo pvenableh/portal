@@ -1,0 +1,19 @@
+$ node scripts/directus/portal-flows.mjs --app-url https://so-tier.com --link-sync   (2026-12-02T16:38Z, dry-run: GET requests only)
+
+Flow "ST8 · Reconcile access on memberships": add the portal's sync-access call
+  chain today (active): sync_access → https://insider.so-tier.com/api/auth/sync-access  ⇒  sync_access_summit → https://southerntiersummit.com/api/auth/sync-access
+  + step "sync_access_portal": POST https://so-tier.com/api/auth/sync-access (headers: content-type, x-st8-sync-secret from PORTAL_ACCESS_SYNC_SECRET, x-st8-actor) — not linked yet
+  ~ link: sync_access_summit.resolve and .reject → sync_access_portal (runs after sync_access_summit, whether it succeeds or fails)
+
+Flow "Portal · Email staff when something enters review"
+  + Flow "Portal · Email staff when something enters review" (inactive) on events, news, businesses, development_opportunities, podcast_shows, podcast_episodes, promotions create/update
+  +   step "email" (mail)
+  +   step "send" (condition)
+  +   step "recipients" (exec)
+  +   step "globals" (item-read)
+  +   step "moderators" (item-read)
+  +   step "entered_review" (condition)
+  ~   link the first step
+
+[portal-flows] DRY-RUN: 8 to add, 2 to change, 0 already in place. 3 requests sent, 0 writes.
+exit 0
