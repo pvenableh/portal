@@ -24,7 +24,14 @@ export default defineEventHandler(async (event) => {
   if (query.length < SEARCH_MIN_LENGTH) return { ok: false }
 
   const address = clientAddress(event)
-  if (address && overRateLimit(`search-miss:${address}`, PER_ADDRESS.limit, PER_ADDRESS.windowMs)) return { ok: false }
+  // The layer's shared-store limit (Upstash on Vercel), so serverless instances can't multiply the allowance.
+  if (address) {
+    try {
+      await enforceRateLimit(event, `search-miss:${address}`, PER_ADDRESS.limit, PER_ADDRESS.windowMs / 1000)
+    } catch {
+      return { ok: false }
+    }
+  }
 
   if (!serverToken()) {
     console.info('[search] miss not logged: no DIRECTUS_SERVER_TOKEN')
