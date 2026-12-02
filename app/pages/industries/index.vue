@@ -82,6 +82,10 @@ const biggestInFocus = computed(() => {
     : null
 })
 
+const pickedRow = computed(() =>
+  industry.value ? statistics.value.find((row) => row.industry.name === industry.value) : null,
+)
+
 const formatNumber = (number: number) => new Intl.NumberFormat('en-US').format(number)
 const darkText = ['#00FFFF', '#D3D7DF', '#AEFF00', '#F0FF1A']
 const ariaSort = (key: string) =>
@@ -155,13 +159,18 @@ function clear() {
         with {{ formatNumber(biggestInFocus.jobs) }} jobs.
       </p>
 
+      <div v-if="pickedRow?.industry.description" class="card-surface mb-4 p-4 text-sm sm:hidden">
+        <p class="eyebrow mb-1 text-accent-ink">Sectors</p>
+        {{ pickedRow.industry.description }}
+      </div>
+
       <div v-if="status === 'pending'"><AppSkeleton :lines="6" /></div>
       <div v-else-if="rows.length" class="card-surface overflow-hidden">
         <TooltipProvider>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead class="sticky left-0 z-10 min-w-48 bg-surface-raised">Industry</TableHead>
+                <TableHead class="sticky left-0 z-10 min-w-36 bg-surface-raised sm:min-w-48">Industry</TableHead>
                 <TableHead v-for="county in COUNTIES" :key="county" :aria-sort="ariaSort(county)">
                   <button
                     type="button"
@@ -186,7 +195,9 @@ function clear() {
             </TableHeader>
             <TableBody>
               <TableRow v-for="row in rows" :key="row.industry.name">
-                <TableCell class="sticky left-0 z-10 min-w-48 bg-surface-raised align-top whitespace-normal">
+                <TableCell
+                  class="sticky left-0 z-10 min-w-36 bg-surface-raised align-top whitespace-normal sm:min-w-48"
+                >
                   <div class="flex items-start gap-2">
                     <span
                       class="mt-1 size-3 shrink-0 rounded-full"
@@ -194,7 +205,7 @@ function clear() {
                     />
                     <div>
                       <h3 class="text-xs font-bold tracking-wide uppercase">{{ row.industry.name }}</h3>
-                      <p v-if="row.industry.description" class="mt-1 text-xs text-ink-muted">
+                      <p v-if="row.industry.description" class="mt-1 hidden text-xs text-ink-muted sm:block">
                         <Tooltip>
                           <TooltipTrigger as-child>
                             <span class="mr-1 inline-flex items-center gap-1 font-bold text-accent-ink">
