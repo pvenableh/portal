@@ -1,69 +1,69 @@
-<script setup>
-const props = defineProps({
-  project: {
-    type: Object,
-    default: null,
-  },
-})
-const hasDescriptionSection = computed(() => {
-  return props.project.description ||
+<script setup lang="ts">
+import type { Project } from '#shared/directus/schema'
+
+const props = defineProps<{ project: Project }>()
+
+const assetUrl = useAssetUrl()
+const hasDescriptionSection = computed(
+  () =>
+    props.project.description ||
     props.project.workforce_served ||
-    props.project.businesses_served ||
-    props.project.jobs_created
-})
-const image = ref('')
-if (props.project.image) {
-  image.value =
-    'url(https://manage.so-tier.com/assets/' +
-    props.project.image +
-    '?key=medium)'
-}
+    props.project.business_served ||
+    props.project.jobs_created,
+)
+const image = computed(() => (props.project.image ? `url(${assetUrl(props.project.image, 'medium')})` : ''))
 </script>
 <template>
   <div class="project-card" :class="hasDescriptionSection ? 'justify-between' : 'justify-start'">
-    <div class="project-card__header" :class="project.contain_image ? 'bg-contain' : 'bg-cover'">
-
-    </div>
+    <div class="project-card__header" :class="project.contain_image ? 'bg-contain' : 'bg-cover'"></div>
     <div class="project-card__stats" :class="hasDescriptionSection ? '' : 'md:ml-5'">
       <h2 class="font-bold">{{ project.name }}</h2>
       <p v-if="project.category" class="project-card__header-category">{{ project.category }}</p>
-      <h3 v-if="project.total_amount_awarded"><span class="label">Investment:</span> ${{ project.total_amount_awarded }}
+      <h3 v-if="project.total_amount_awarded">
+        <span class="label">Investment:</span>
+        ${{ project.total_amount_awarded }}
       </h3>
 
-      <h3 v-if="project.investor"><span class="label">Investor:</span>{{ project.investor }}</h3>
-      <h3 v-if="project.sponsor"><span class="label">Partners/Sponsors:</span> {{ project.sponsor }}</h3>
+      <h3 v-if="project.investor">
+        <span class="label">Investor:</span>
+        {{ project.investor }}
+      </h3>
+      <h3 v-if="project.sponsor">
+        <span class="label">Partners/Sponsors:</span>
+        {{ project.sponsor }}
+      </h3>
 
-      <h3><span class="label">Year Awarded:</span> {{ project.year_awarded }}</h3>
-
+      <h3>
+        <span class="label">Year Awarded:</span>
+        {{ project.year_awarded }}
+      </h3>
     </div>
     <div class="project-card__description">
       <p>{{ project.description }}</p>
-      <h4 v-if="project.workforce_served ||
-        project.businesses_served ||
-        project.jobs_created
-      ">
-        Impact
-      </h4>
+      <h4 v-if="project.workforce_served || project.business_served || project.jobs_created">Impact</h4>
       <h5 v-if="project.workforce_served">
         Workforce Served:
         <span class="">{{ project.workforce_served }}</span>
       </h5>
-      <h5 v-if="project.businesses_served">
+      <h5 v-if="project.business_served">
         Businesses Served:
-        <span class="">{{ project.businesses_served }}</span>
+        <span class="">{{ project.business_served }}</span>
       </h5>
       <h5 v-if="project.jobs_created">
-        Jobs Created: <span class="">{{ project.jobs_created }}</span>
+        Jobs Created:
+        <span class="">{{ project.jobs_created }}</span>
       </h5>
     </div>
   </div>
 </template>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .project-card {
   max-width: 375px;
   @apply flex flex-col md:flex-row w-full shadow-lg mb-12 rounded overflow-hidden;
 
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     height: 250px;
     max-width: 1024px;
   }
@@ -89,7 +89,7 @@ if (props.project.image) {
     height: 250px;
     @apply bg-no-repeat bg-center uppercase flex items-center justify-center flex-col text-center p-6;
 
-    @media (min-width: theme('screens.md')) {
+    @media (min-width: 48rem) {
       width: 295px;
     }
 
@@ -119,7 +119,6 @@ if (props.project.image) {
     }
 
     .label {
-
       @apply opacity-50;
     }
 

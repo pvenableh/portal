@@ -1,19 +1,10 @@
 <template>
-  <div
-    class="pt-0 pb-24 flex flex-col flex-wrap items-center justify-center mx-auto footer"
-  >
-    <nuxt-link
-      to="/"
-      class="block mt-8 uppercase tracking-wider font-bold text-[var(--navy)]"
-      style="font-size: 9px"
-    >
-      <!-- <IconsSt8Logo />  -->
-      Southern Tier 8 Regional Board</nuxt-link
-    >
+  <div class="pt-0 pb-24 flex flex-col flex-wrap items-center justify-center mx-auto footer">
+    <nuxt-link to="/" class="block mt-8 uppercase tracking-wider font-bold text-[var(--navy)]" style="font-size: 9px">
+      Southern Tier 8 Regional Board
+    </nuxt-link>
 
-    <div
-      class="flex items-center justify-center flex-col sm:flex-row mt-4 footer__contact-info"
-    >
+    <div class="flex items-center justify-center flex-col sm:flex-row mt-4 footer__contact-info">
       <h5>49 Court Street</h5>
       <h5>Suite 222</h5>
       <h5>Binghamton, NY</h5>
@@ -22,17 +13,9 @@
     </div>
     <div class="flex w-full flex-col items-center justify-center mt-16">
       <h5 class="web-designer">
-        <a
-          href="https://huestudios.com"
-          target="_blank"
-          rel="noopener"
-          class="columns shrink body-font"
-          >designed by
-          <svg
-            id="hue-logo"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 98.44 48.62"
-          >
+        <a href="https://huestudios.com" target="_blank" rel="noopener" class="columns shrink body-font">
+          designed by
+          <svg id="hue-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98.44 48.62">
             <title>hue Creative Marketing - New York | Miami</title>
             <path
               class="h"
@@ -48,8 +31,9 @@
               class="h"
               d="M422,314.29c-.13,6.87,2.71,12,9.51,12,5.93,0,6.3-6.87,9.67-6.87h4.33a11.26,11.26,0,0,1-2.84,6.94c-1.45,1.65-4.76,4.43-11.43,4.43-10.44,0-15.39-6.47-15.39-17,0-6.54,1.32-12,6.54-15.59,3.17-2.25,7.13-2.44,9.05-2.44,14.86,0,14.53,13.15,14.4,18.56Zm17.51-4.36c.07-3.17-.53-9.78-8.19-9.78-4,0-8.92,2.44-9,9.78Z"
               transform="translate(-347.41 -282.12)"
-            /></svg
-        ></a>
+            />
+          </svg>
+        </a>
       </h5>
       <h5 class="tracking-widest uppercase body-font copyright">
         &#169; {{ new Date().getFullYear() }} Southern Tier 8
@@ -57,8 +41,9 @@
     </div>
   </div>
 </template>
-<script setup></script>
 <style lang="postcss">
+@reference "~/assets/css/main.css";
+
 .footer {
   position: relative;
   z-index: 10;
@@ -68,7 +53,7 @@
   &__col {
     text-align: center;
     width: 200px;
-    @media (min-width: theme('screens.md')) {
+    @media (min-width: 48rem) {
       width: 250px;
     }
     a {

@@ -1,8 +1,6 @@
 <template>
   <div id="screen" class="fixed h-screen w-full screen cursor-pointer"></div>
 </template>
-<script setup>
-</script>
 <style scoped>
 .screen {
   /* background-color: rgba(89, 89, 89, 0.4);

@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { vueStyleNesting } from './build/vue-style-nesting'
 
 const directusUrl = (process.env.DIRECTUS_URL || 'https://manage.so-tier.com').replace(/\/$/, '')
 
@@ -25,7 +26,8 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css', 'vue-sonner/style.css'],
 
   vite: {
-    plugins: [tailwindcss()],
+    // The old components nest with `&__element`: flatten it before Tailwind sees the styles (build/vue-style-nesting.ts).
+    plugins: [vueStyleNesting(), tailwindcss()],
   },
 
   app: {
@@ -44,6 +46,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#ffffff' },
       ],
       link: [
+        { rel: 'preconnect', href: directusUrl, crossorigin: 'anonymous' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '57x57', href: '/icons/apple-icon-57x57.png' },
         { rel: 'apple-touch-icon', sizes: '60x60', href: '/icons/apple-icon-60x60.png' },

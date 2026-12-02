@@ -1,15 +1,18 @@
 <template>
   <div id="nav-btn" @click.prevent="sideMenuToggle()">
-    <div id="nav-icon"><span></span> <span></span> <span></span></div>
+    <div id="nav-icon">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
   </div>
 </template>
-<script setup>
-import { openScreen } from '~~/composables/useScreen'
+<script setup lang="ts">
 function sideMenuToggle() {
   // const element = document.getElementById('nav-btn')
   // element.classList.toggle('open')
-  const navToggle = document.getElementById('nav-drawer-toggle')
-  navToggle.checked = !navToggle.checked
+  const navToggle = document.getElementById('nav-drawer-toggle') as HTMLInputElement | null
+  if (navToggle) navToggle.checked = !navToggle.checked
   openScreen()
 }
 </script>
@@ -26,7 +29,7 @@ function sideMenuToggle() {
   cursor: pointer;
   transition: 0.25s var(--curve);
 
-  @media (min-width: theme('screens.lg')) {
+  @media (min-width: 64rem) {
     display: none;
   }
 
@@ -38,7 +41,7 @@ function sideMenuToggle() {
     transform: rotate(0deg);
     cursor: pointer;
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       margin: 16px auto;
       width: 50px;
     }
@@ -55,7 +58,7 @@ function sideMenuToggle() {
       transform: rotate(0deg);
       transition: 0.25s var(--curve);
 
-      @media (min-width: theme('screens.sm')) {
+      @media (min-width: 40rem) {
         width: 100%;
       }
     }
@@ -64,7 +67,7 @@ function sideMenuToggle() {
       top: 11px;
       transform-origin: left center;
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         top: 9px;
       }
     }
@@ -79,7 +82,7 @@ function sideMenuToggle() {
       top: 20px;
       transform-origin: left center;
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         top: 22px;
       }
     }
@@ -89,7 +92,8 @@ function sideMenuToggle() {
 #nav-btn.open {
   bottom: calc(100% - 70px);
 
-  @media (min-width: theme('screens.lg')) {}
+  @media (min-width: 64rem) {
+  }
 
   #nav-icon {
     width: 55px;
@@ -104,7 +108,7 @@ function sideMenuToggle() {
       left: 8px;
       width: 80%;
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         top: 0;
         width: 100%;
       }
@@ -121,7 +125,7 @@ function sideMenuToggle() {
       left: 8px;
       width: 80%;
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         top: 35px;
         width: 100%;
       }

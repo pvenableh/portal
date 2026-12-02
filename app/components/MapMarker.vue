@@ -1,32 +1,12 @@
 <script setup lang="ts">
-import type { MarkerOptions } from 'mapbox-gl'
-import { defineMapboxMarker } from '#imports'
 import { onClickOutside } from '@vueuse/core'
+import type { Project } from '#shared/directus/schema'
 
-const props = defineProps<{
-  markerId: string
-  item: {
-    id: string
-    name: string
-    status: string
-    sponsor: string
-    category: string
-    counties: { counties_id: { county: string } }[]
-    location: { coordinates: [number, number] }
-  }
-  options: MarkerOptions & { lnglat: [number, number] }
-}>()
+const props = defineProps<{ markerId: string; item: Project }>()
 const markerRef = ref<HTMLElement | null>(null)
 const activeMarkerId = ref<string | null>(null)
 
-const marker = defineMapboxMarker(
-  props.markerId,
-  props.options,
-  markerRef,
-  (m) => {
-    m.setLngLat(props.options.lnglat)
-  }
-)
+useMapMarker(markerRef, () => props.item.location!.coordinates)
 
 const show = ref(false)
 
@@ -35,7 +15,7 @@ const handleClick = () => {
   activeMarkerId.value = show.value ? props.markerId : null
 }
 
-onClickOutside(() => {
+onClickOutside(markerRef, () => {
   show.value = false
   activeMarkerId.value = null
 })
@@ -43,27 +23,32 @@ onClickOutside(() => {
 
 <template>
   <div>
-    <div ref="markerRef" @click="handleClick" class="marker rounded-full relative"
-      :class="slugify(item.category) + '-marker'" :style="{ zIndex: activeMarkerId === markerId ? '999' : '1' }">
-
+    <div
+      ref="markerRef"
+      class="marker rounded-full relative"
+      :class="slugify(item.category) + '-marker'"
+      :style="{ zIndex: activeMarkerId === markerId ? '999' : '1' }"
+      @click="handleClick"
+    >
       <transition name="marker">
-        <div :id="'popup-' + markerId" v-if="show" class="marker-popup">
+        <div v-if="show" :id="'popup-' + markerId" class="marker-popup">
           <h4 class="marker-popup__subheading mb-4">{{ item.category }}</h4>
-          <h4 class="marker-popup__subheading mb-1"><span class="font-body opacity-50">Status:</span> {{ item.status }}
+          <h4 class="marker-popup__subheading mb-1">
+            <span class="font-body opacity-50">Status:</span>
+            {{ item.status }}
           </h4>
           <h1 class="uppercase font-bold leading-4 marker-popup__heading">
-            <span class="font-body opacity-50">Project:</span> {{ item.name }}
+            <span class="font-body opacity-50">Project:</span>
+            {{ item.name }}
           </h1>
           <h4 class="marker-popup__subheading mb-4">
             <span class="font-body opacity-50">Sponsor:</span>
             {{ item.sponsor }}
           </h4>
           <div class="w-full flex flex-row flex-wrap items-start font-bold">
-            <h4 class="w-full font-body opacity-50 marker-popup__subheading">
-              Counties served:
-            </h4>
+            <h4 class="w-full font-body opacity-50 marker-popup__subheading">Counties served:</h4>
             <h5 v-for="(county, index) in item.counties" :key="index" class="marker-popup__badge">
-              {{ county.counties_id.county }}
+              {{ county.counties_id?.county }}
             </h5>
           </div>
         </div>
@@ -72,6 +57,8 @@ onClickOutside(() => {
   </div>
 </template>
 <style>
+@reference "~/assets/css/main.css";
+
 .marker {
   border-radius: 50%;
   /* background: rgba(1, 21, 41, 0.05); */
@@ -82,7 +69,6 @@ onClickOutside(() => {
   width: 16px;
   height: 16px;
   /* box-shadow: 0 20px 30px rgba(0, 0, 0, 0.05), 0 10px 10px rgba(0, 0, 0, 0.075); */
-
 }
 
 .economic-development-marker {

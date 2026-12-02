@@ -1,19 +1,9 @@
 <template>
-  <svg
-    id="portal-logo"
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 79 63.16"
-  >
+  <svg id="portal-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 79 63.16">
     <g>
-      <path
-        class="cls-3"
-        d="m9.39,44.32v2.91h5.7v15.93h3.3v-15.93h5.7v-2.91h-14.7Z"
-      />
+      <path class="cls-3" d="m9.39,44.32v2.91h5.7v15.93h3.3v-15.93h5.7v-2.91h-14.7Z" />
       <rect class="cls-3" x="30.15" y="44.32" width="3.3" height="18.84" />
-      <path
-        class="cls-3"
-        d="m40.71,44.32v18.84h12.91v-2.91h-9.6v-5.22h9.4v-2.91h-9.4v-4.88h9.6v-2.91h-12.91Z"
-      />
+      <path class="cls-3" d="m40.71,44.32v18.84h12.91v-2.91h-9.6v-5.22h9.4v-2.91h-9.4v-4.88h9.6v-2.91h-12.91Z" />
       <path
         class="cls-3"
         d="m66.84,56.13h-3.28v7.03h-3.3v-18.84h8.27c3.73,0,6.16,2.43,6.16,5.9.16,2.72-1.77,5.12-4.46,5.53l4.6,7.4h-3.81l-4.18-7.03Zm1.24-8.9h-4.52v5.99h4.52c1.65.11,3.08-1.14,3.19-2.8.11-1.65-1.14-3.08-2.8-3.19-.13,0-.26,0-.39,0"
@@ -31,8 +21,8 @@
     </g>
   </svg>
 </template>
-<script setup>
-const props = defineProps({
+<script setup lang="ts">
+defineProps({
   color: {
     type: String,
     default: '#001529',

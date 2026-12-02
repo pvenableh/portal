@@ -2,7 +2,6 @@
   <header class="flex flex-row items-center justify-center lg:justify-start mx-auto relative z-10 header">
     <nuxt-link to="/" class="header__logo">
       <IconsPortalLogo />
-
     </nuxt-link>
     <div class="header__line"></div>
     <div class="relative header__nav">
@@ -17,14 +16,11 @@
        <span></span>
       </div>  -->
     </div>
-    <div class="absolute right-10 rounded-0 site-search hidden">
-      <UInput icon="i-heroicons-magnifying-glass" size="sm" color="white" :trailing="false" name="input"
-        style="border: none" placeholder="Search..." class="site-search__input" />
-    </div>
   </header>
 </template>
-<script setup></script>
 <style>
+@reference "~/assets/css/main.css";
+
 .header {
   height: 70px;
   position: fixed;
@@ -33,19 +29,11 @@
   z-index: 30;
   /* background: linear-gradient(to right, #ffffff 20%, #f5f5f5 50%, #ffffff 80%); */
 
-  @media (min-width: theme('screens.lg')) {
+  @media (min-width: 64rem) {
     position: relative;
     background: var(--white);
     height: 80px;
     width: 100%;
-  }
-
-  .site-search {
-    &__input {
-      input.form-input {
-        border-radius: 0px;
-      }
-    }
   }
 
   &__line {
@@ -54,22 +42,22 @@
     /* background-color: var(--white); */
     background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, #ffffff 50%, rgba(255, 255, 255, 0) 100%);
     @apply absolute mt-[4px] hidden;
-
   }
 
   &__logo {
-
     height: 70px;
 
     @apply flex items-center justify-center px-4;
     background: var(--cyan2);
-    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.15), -2px -2px 10px rgba(0, 0, 0, 0.15);
+    box-shadow:
+      2px 2px 10px rgba(0, 0, 0, 0.15),
+      -2px -2px 10px rgba(0, 0, 0, 0.15);
 
-    @media (min-width: theme('screens.sm')) {
+    @media (min-width: 40rem) {
       transform: scale(1);
     }
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       background: var(--cyan2);
       height: 80px;
     }
@@ -78,16 +66,14 @@
       width: auto;
       height: 40px;
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         height: 50px;
       }
     }
-
-
   }
 
   a:hover {
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       letter-spacing: 0.25em;
       transform-origin: center;
       /* transform: scale(0.9); */
@@ -97,7 +83,7 @@
   &__nav {
     display: none;
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       display: flex;
       margin-left: 20px;
     }
@@ -106,12 +92,12 @@
     label {
       @apply uppercase tracking-wider cursor-pointer;
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         font-size: 10px;
         letter-spacing: 0.15em;
       }
 
-      @media (min-width: theme('screens.xl')) {
+      @media (min-width: 80rem) {
         letter-spacing: 0.35em;
       }
     }
@@ -152,7 +138,7 @@
         height: 2px;
         background: var(--purple);
 
-        @media (min-width: theme('screens.sm')) {
+        @media (min-width: 40rem) {
           width: 40px;
         }
       }
@@ -160,7 +146,7 @@
   }
 
   &__logo {
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       margin-right: 20px;
     }
 
@@ -169,11 +155,12 @@
       width: auto;
       margin-top: 8px;
 
-      @media (min-width: theme('screens.sm')) {
+      @media (min-width: 40rem) {
         height: 45px;
       }
 
-      @media (min-width: theme('screens.md')) {}
+      @media (min-width: 48rem) {
+      }
     }
 
     h1 {
@@ -188,12 +175,12 @@
     width: 30px;
     @apply flex items-center justify-between flex-row;
 
-    @media (min-width: theme('screens.sm')) {
+    @media (min-width: 40rem) {
       left: calc(25% - 40px);
       margin-bottom: 0px;
     }
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       display: none;
     }
 
@@ -212,13 +199,13 @@
     width: 70px;
     @apply flex items-center justify-between flex-row;
 
-    @media (min-width: theme('screens.sm')) {
+    @media (min-width: 40rem) {
       right: calc(25% - 105px);
       width: 130px;
       margin-bottom: 0px;
     }
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       display: flex;
       position: relative;
       right: auto;
@@ -226,7 +213,7 @@
       margin-left: 15px;
     }
 
-    @media (min-width: theme('screens.xl')) {
+    @media (min-width: 80rem) {
       margin-left: 10%;
     }
 
@@ -262,25 +249,25 @@
   }
 }
 
-.header__nav .header__nav-link:nth-of-type(1).router-link-exact-active~.header-indicator {
+.header__nav .header__nav-link:nth-of-type(1).router-link-exact-active ~ .header-indicator {
   left: calc(48px + 2rem);
 
   opacity: 1;
 }
 
-.header__nav .header__nav-link:nth-of-type(2).router-link-exact-active~.header-indicator {
+.header__nav .header__nav-link:nth-of-type(2).router-link-exact-active ~ .header-indicator {
   left: calc(108px + 4rem);
 
   opacity: 1;
 }
 
-.header__nav .header__nav-link:nth-of-type(3).router-link-exact-active~.header-indicator {
+.header__nav .header__nav-link:nth-of-type(3).router-link-exact-active ~ .header-indicator {
   left: calc(267px + 6rem);
 
   opacity: 1;
 }
 
-.header__nav .header__nav-link:nth-of-type(4).router-link-exact-active~.header-indicator {
+.header__nav .header__nav-link:nth-of-type(4).router-link-exact-active ~ .header-indicator {
   left: calc(358px + 8rem);
 
   opacity: 1;

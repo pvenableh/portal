@@ -1,37 +1,19 @@
-<script setup>
-const props = defineProps({
-  property: {
-    type: Object,
-    default: null,
-  },
-})
-let link
-if (props.property.url) {
-  link = '/development-opportunities/' + props.property.url
-} else {
-  link = '/investments'
-}
-let imageOne
-let imageTwo
-if (props.property.images.length) {
-  imageOne = props.property.images[0].directus_files_id
-}
-if (props.property.images.length > 1) {
-  imageTwo = props.property.images[1].directus_files_id
-}
-function truncate(data, num) {
-  const reqdString = data.split('').slice(0, num).join('')
-  return reqdString
-}
+<script setup lang="ts">
+import type { DevelopmentOpportunity } from '#shared/directus/schema'
+
+const props = defineProps<{ property: DevelopmentOpportunity }>()
+
+const assetUrl = useAssetUrl()
+const link = computed(() => (props.property.url ? '/development-opportunities/' + props.property.url : '/investments'))
+const imageOne = computed(() => props.property.images[0]?.directus_files_id)
+const truncate = (data: string, num: number) => data.slice(0, num)
 </script>
 <template>
   <nuxt-link :to="link" class="flex items-center justify-center flex-col md:flex-row property-card">
     <div
       class="flex items-center justify-center flex-col bg-center bg-no-repeat bg-cover bg-center property-card__header"
-      :style="'background-image:url(https://manage.so-tier.com/assets/' +
-    imageOne +
-    '?key=small)'
-    ">
+      :style="{ backgroundImage: imageOne ? `url(${assetUrl(imageOne, 'small')})` : undefined }"
+    >
       <h1 v-if="property.title">{{ property.title }}</h1>
       <h5 v-if="property.type">{{ property.type }}</h5>
       <h3 v-if="property.size">Project Size</h3>
@@ -42,28 +24,30 @@ function truncate(data, num) {
       <h4 v-if="property.address">{{ property.address }} {{ property.city }}, {{ property.state }}</h4>
       <h3 v-if="property.partners.length">Partners</h3>
       <h4 v-if="property.partners.length">
-
-        <span v-for="(partner, index) in property.partners" :key="index" class="block uppercase">{{
-    partner.partners_id.partner }}</span>
+        <span v-for="(partner, index) in property.partners" :key="index" class="block uppercase">
+          {{ partner.partners_id?.partner }}
+        </span>
       </h4>
       <h3 class="hidden">Sponsor</h3>
     </div>
     <div class="flex items-center justify-center flex-col property-card__footer">
-      <div v-if="property.description" v-html="truncate(property.description, 220) "></div>
+      <div v-if="property.description" v-html="truncate(property.description, 220)"></div>
       <p class="more-btn">
         Learn More
-        <UIcon name="i-heroicons-arrow-right inline-block heroicon-sw-1" />
+        <Icon name="lucide:arrow-right" class="inline-block" />
       </p>
     </div>
   </nuxt-link>
 </template>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .property-card {
   border: thin solid rgba(0, 0, 0, 0.05);
   border-radius: 2px;
   @apply shadow-lg mb-8;
 
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     height: 250px;
   }
 
@@ -74,12 +58,12 @@ function truncate(data, num) {
     height: 250px;
     width: 350px;
 
-    @media (min-width: theme('screens.md')) {
+    @media (min-width: 48rem) {
       height: 250px;
       width: 300px;
     }
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       height: 250px;
     }
 
@@ -89,12 +73,12 @@ function truncate(data, num) {
       color: var(--white);
       @apply text-center tracking-wider font-bold uppercase mt-4 mb-6;
 
-      @media (min-width: theme('screens.md')) {
+      @media (min-width: 48rem) {
         font-size: 16px;
         line-height: 20px;
       }
 
-      @media (min-width: theme('screens.lg')) {
+      @media (min-width: 64rem) {
         font-size: 18px;
         line-height: 19px;
       }
@@ -126,12 +110,12 @@ function truncate(data, num) {
     width: 350px;
     @apply p-6 text-center;
 
-    @media (min-width: theme('screens.md')) {
+    @media (min-width: 48rem) {
       height: 250px;
       width: 250px;
     }
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       height: 250px;
       width: 350px;
     }
@@ -153,12 +137,12 @@ function truncate(data, num) {
     font-size: 12px;
     width: 350px;
 
-    @media (min-width: theme('screens.md')) {
+    @media (min-width: 48rem) {
       height: 250px;
       width: 250px;
     }
 
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       height: 250px;
       width: 350px;
     }

@@ -1,98 +1,57 @@
-<script setup>
-const props = defineProps({
-  items: {
-    type: Array,
-    default: [],
-  },
-  colors: {
-    type: Array,
-    default: [],
-  },
-  collection: {
-    type: String,
-    default: '',
-  },
+<script setup lang="ts">
+import type { Asset } from '#shared/directus/schema'
+import type { MapColor } from '#shared/types/portal'
+
+const props = withDefaults(defineProps<{ items?: Asset[]; colors?: MapColor[]; collection?: string }>(), {
+  items: () => [],
+  colors: () => [],
+  collection: '',
 })
 
-const findColorForCategory = (category) => {
-  let colorObj = props.colors.find(
-    (colorItem) => colorItem.category === category
-  )
-  return colorObj ? colorObj.color : null
-}
+const findColorForCategory = (category: string) => props.colors.find((c) => c.category === category)?.color ?? null
 
-const categories = computed(() => {
-  return props.items.reduce((accumulator, item) => {
-    const category = item.category
-    if (!accumulator[category]) {
-      accumulator[category] = {
-        items: [],
-        color: findColorForCategory(category),
-      }
-    }
-    accumulator[category].items.push(item)
+const categories = computed(() =>
+  props.items.reduce<Record<string, { items: Asset[]; color: string | null }>>((accumulator, item) => {
+    const bucket = (accumulator[item.category] ??= { items: [], color: findColorForCategory(item.category) })
+    bucket.items.push(item)
     return accumulator
-  }, {})
-})
+  }, {}),
+)
 
 const selectedCategory = ref('')
+const markers = ref<Asset[]>(props.items.filter((item) => item.location?.coordinates))
 
-const markers = ref([])
-
-markers.value = props.items.filter((item) => item.location && item.location.coordinates);
-
-function selectCategory(category) {
-  selectedCategory.value = category.items[0].category
-  markers.value = category.items.filter(
-    (item) => item.location && item.location.coordinates
-  )
+function selectCategory(category: { items: Asset[] }) {
+  selectedCategory.value = category.items[0]!.category
+  markers.value = category.items.filter((item) => item.location?.coordinates)
 }
 function clearCategory() {
-  console.log('clear')
   selectedCategory.value = ''
   markers.value = props.items
 }
 
-const screenWidth = ref(window.innerWidth);
-
-// Watch for screen size changes
-const updateScreenWidth = () => {
-  screenWidth.value = window.innerWidth;
-};
-window.addEventListener('resize', updateScreenWidth);
-
+const { width } = useWindowSize()
 const zoomLevel = computed(() => {
-  if (screenWidth.value >= 1500) {
-    return 8; // Desktop
-  } else if (screenWidth.value >= 1200) {
-    return 7.5; // Desktop
-  } else if (screenWidth.value >= 768) {
-    return 7; // Tablet
-  } else {
-    return 6.5; // Mobile
-  }
-});
-
-onMounted(() => {
-  window.addEventListener('resize', updateScreenWidth);
-});
-onUnmounted(() => {
-  window.removeEventListener('resize', updateScreenWidth);
-});
-
-
+  if (width.value >= 1500) return 8
+  if (width.value >= 1200) return 7.5
+  if (width.value >= 768) return 7
+  return 6.5
+})
 </script>
 <template>
   <div class="relative overflow-hidden mt-6 map-stats">
     <div v-if="items.length" style="z-index: 10" class="w-full flex flex-row flex-wrap px-6 assets-map__directory">
-      <h3 v-for="(category, index) in categories" :key="index"
-        class="uppercase tracking-wide font-bold cursor-pointer mb-3 text-[12px]" :class="{
-          'text-[var(--red)]': selectedCategory === category.items[0].category,
-        }" @click="selectCategory(category)">
-        <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{
-          category.items.length
-          }}</span>
-        {{ category.items[0].category }}
+      <h3
+        v-for="(category, index) in categories"
+        :key="index"
+        class="uppercase tracking-wide font-bold cursor-pointer mb-3 text-[12px]"
+        :class="{
+          'text-[var(--red)]': selectedCategory === category.items[0]?.category,
+        }"
+        @click="selectCategory(category)"
+      >
+        <span class="font-bold p-2 hidden" style="background: var(--cyan2)">{{ category.items.length }}</span>
+        {{ category.items[0]?.category }}
 
         <span class="h-2 w-2 mr-3 rounded-full inline-block" :style="'background-color: ' + category.color"></span>
       </h3>
@@ -101,57 +60,63 @@ onUnmounted(() => {
           Showing
           <span class="font-bold">
             {{ markers.length }}
-            <span v-if="selectedCategory">{{ selectedCategory }}</span></span>
+            <span v-if="selectedCategory">{{ selectedCategory }}</span>
+          </span>
           {{ collection }}.
         </h5>
         <!-- <h5 v-if="selectedCategory" @click="clearCategory" class="uppercase text-[10px] clear-btn">
         Show All {{ items.length }}
       </h5> -->
-        <UButton v-if="selectedCategory" @click="clearCategory" :ui="{ rounded: 'rounded-full' }" color="gray"
-          variant="outline" class="uppercase inline-block text-xs font-bold ">
-          Show All {{ items.length }}</UButton>
+        <AppButton v-if="selectedCategory" class="inline-flex text-xs" @click="clearCategory">
+          Show All {{ items.length }}
+        </AppButton>
       </div>
     </div>
     <div class="w-full h-[650px] relative">
-      <MapboxMap map-id="map-stats__map-4" :options="{
-        style: 'mapbox://styles/mapbox/light-v11', // style URL ,
-        center: [-75.6667233, 42.3673604], // starting position
-        zoom: zoomLevel, // starting zoom
-      }">
-        <MapMarkerAssets v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker"
-          :options="{
-            color: '#ff0000',
-            lnglat: marker.location.coordinates,
-          }" :lnglat="marker.location.coordinates" />
+      <MapboxMap
+        map-id="map-stats__map-4"
+        :options="{
+          style: 'mapbox://styles/mapbox/light-v11',
+          center: [-75.6667233, 42.3673604],
+          zoom: zoomLevel,
+        }"
+      >
+        <MapMarkerAssets v-for="marker in markers" :key="marker.id" :marker-id="'marker-' + marker.id" :item="marker" />
 
-
-        <MapboxSource source-id="ST84" :source="{
-          type: 'geojson',
-          data: '/json/southerntier8.geojson',
-        }" />
-        <MapboxLayer :layer="{
-          source: 'ST84',
-          id: 'geojson-layer-4',
-          type: 'line',
-          layout: {
-            'line-join': 'round',
-            'line-cap': 'round',
-          },
-          paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
-        }" />
+        <MapboxSource
+          source-id="ST84"
+          :source="{
+            type: 'geojson',
+            data: '/json/southerntier8.geojson',
+          }"
+        />
+        <MapboxLayer
+          :layer="{
+            source: 'ST84',
+            id: 'geojson-layer-4',
+            type: 'line',
+            layout: {
+              'line-join': 'round',
+              'line-cap': 'round',
+            },
+            paint: { 'line-color': 'rgb(0,255,255)', 'line-width': 2 },
+          }"
+        />
         <MapboxGeolocateControl position="top-right" />
       </MapboxMap>
-
     </div>
   </div>
 </template>
 <style>
+@reference "~/assets/css/main.css";
+
 .map-stats {
   width: 100%;
 
   min-height: 650px;
 
-  @media (min-width: theme('screens.md')) {}
+  @media (min-width: 48rem) {
+  }
 }
 
 .assets-map___directory {
@@ -162,16 +127,14 @@ onUnmounted(() => {
     font-size: 12px;
     @apply uppercase mr-6 pr-6 mb-6;
 
-    @media (min-width: theme('screens.md')) {}
+    @media (min-width: 48rem) {
+    }
 
     span {
       background: var(--cyan2);
       @apply p-2 hidden;
     }
   }
-
-
-
 
   .clear-btn {
     font-size: 10px;
@@ -189,7 +152,7 @@ onUnmounted(() => {
   z-index: 5;
   @apply absolute left-0 top-[40px];
 
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     height: 650px;
   }
 }
@@ -201,11 +164,8 @@ onUnmounted(() => {
 }
 
 .asset-popup {
-
   background: rgba(255, 255, 255, 0.95);
   @apply relative;
-
-
 
   &__subheading {
     font-size: 8px;

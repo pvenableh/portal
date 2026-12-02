@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { screen } from '~~/composables/useScreen';
 
 </script>
 <template>
@@ -43,7 +42,7 @@ import { screen } from '~~/composables/useScreen';
 
 .screen-enter-active,
 .screen-leave-active {
-  transition: all .35s var(--curve);
+  transition: all 0.35s var(--curve);
 }
 
 .screen-enter,

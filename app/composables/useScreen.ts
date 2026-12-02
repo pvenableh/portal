@@ -1,12 +1,12 @@
-import { ref } from 'vue';
+import { ref } from 'vue'
 
 export const screen = ref(false)
 export function toggleScreen() {
-	screen.value = !screen.value
+  screen.value = !screen.value
 }
 export function closeScreen() {
-	screen.value = false
+  screen.value = false
 }
 export function openScreen() {
-	screen.value = true
+  screen.value = true
 }

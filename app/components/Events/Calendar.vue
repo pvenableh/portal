@@ -1,126 +1,118 @@
-<script setup>
-const props = defineProps({
-  events: {
-    type: Array,
-    default: null,
-  },
-})
-function formatTime(time) {
-  if (time) {
-    const [hours, minutes] = time.split(':')
-    const date = new Date()
-    date.setHours(Number(hours), Number(minutes))
-    return date.toLocaleTimeString([], {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    })
-  }
+<script setup lang="ts">
+import type { PortalEvent } from '#shared/directus/schema'
+
+const props = withDefaults(defineProps<{ events?: PortalEvent[] }>(), { events: () => [] })
+
+function formatTime(time: string | null | undefined) {
+  if (!time) return ''
+  const [hours, minutes] = time.split(':')
+  const date = new Date()
+  date.setHours(Number(hours), Number(minutes))
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
 }
-const attrs = computed(() => {
-  return props.events.map((t) => ({
+
+const parseDate = (date: string) => new Date(date.replace(/-/g, '/'))
+
+const attrs = computed(() =>
+  props.events.map((t) => ({
     key: `event.${t.id}`,
-    // bar: {
-    //   style: {
-    //     backgroundColor: '#1effbc'
-    //   }
-    // },
-    dates: new Date(t.date.replace(/-/g, '\/')),
-    highlight: {
-      color: '#00ffff',
-      style: {
-        backgroundColor: '#00ffff',
-      },
-    },
-    dot: {
-      style: {
-        backgroundColor: '#013e51',
-      },
-    },
-    popover: {
-      label: t.title + ' @ ' + formatTime(t.time),
-      labelClass: 'uppercase testClass',
-    },
+    dates: parseDate(t.date),
+    highlight: { color: '#00ffff', style: { backgroundColor: '#00ffff' } },
+    dot: { style: { backgroundColor: '#013e51' } },
+    popover: { label: t.title + ' @ ' + formatTime(t.time), labelClass: 'uppercase testClass' },
     customData: t,
-  }))
-})
-const todaysEvents = ref([]);
-const selectedDate = ref(null);
+  })),
+)
 
+type DayEvent = { customData: Pick<PortalEvent, 'title' | 'time' | 'description' | 'link' | 'partner'> }
 
-function dayClicked(day) {
-  // console.log(destructureDate(day.date))
-  // console.log(getFriendlyDate(date.value))
+const todaysEvents = ref<DayEvent[]>([])
+const selectedDate = ref<ReturnType<typeof destructureDate> | null>(null)
+
+function dayClicked(day: { date: Date; attributes: DayEvent[] }) {
   selectedDate.value = destructureDate(day.date)
   todaysEvents.value = day.attributes
-
 }
+
 onMounted(() => {
-  // Get today's date
-  const today = new Date();
-  // Find events for today
-  const todayEvents = props.events.filter(event => {
-    const eventDate = new Date(event.date.replace(/-/g, '/'));
-    return (
-      eventDate.getDate() === today.getDate() &&
-      eventDate.getMonth() === today.getMonth() &&
-      eventDate.getFullYear() === today.getFullYear()
-    );
-  });
-  // Assign today's events to todaysEvents and format them
-  todaysEvents.value = todayEvents.map(event => ({
-    ...event,
-    customData: {
-      title: event.title,
-      time: event.time,
-      description: event.description,
-      link: event.link,
-      partner: event.partner,
-    },
-  }));
-});
+  const today = new Date()
+  todaysEvents.value = props.events
+    .filter((event) => {
+      const eventDate = parseDate(event.date)
+      return (
+        eventDate.getDate() === today.getDate() &&
+        eventDate.getMonth() === today.getMonth() &&
+        eventDate.getFullYear() === today.getFullYear()
+      )
+    })
+    .map((event) => ({
+      customData: {
+        title: event.title,
+        time: event.time,
+        description: event.description,
+        link: event.link,
+        partner: event.partner,
+      },
+    }))
+})
 </script>
 <template>
   <div class="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center">
     <client-only>
-      <VCalendar :model-value="date" :attributes="attrs" class="flex flex-col items-center justify-center max-w-xl"
-        :events="events" is-expanded @update:model-value="date = $event" @dayclick="dayClicked"
-        :min-date="new Date()" />
+      <VCalendar
+        :attributes="attrs"
+        class="flex flex-col items-center justify-center max-w-xl"
+        is-expanded
+        :min-date="new Date()"
+        @dayclick="dayClicked"
+      />
     </client-only>
     <div class="max-w-xl px-4 selected-day">
       <h3 class="w-full text-sm font-bold uppercase selected-day__title">
-        <span v-if="selectedDate">{{ selectedDate.dayName + ' ' + selectedDate.monthName + ' ' +
-        selectedDate.day + ', ' + selectedDate.year }}</span><span v-else>Today's</span> Events
+        <span v-if="selectedDate">
+          {{ selectedDate.dayName + ' ' + selectedDate.monthName + ' ' + selectedDate.day + ', ' + selectedDate.year }}
+        </span>
+        <span v-else>Today's</span>
+        Events
       </h3>
       <div v-if="!todaysEvents.length" class="text-sm text-gray-500">No events scheduled for this day</div>
       <div v-for="(event, index) in todaysEvents" :key="index" class="selected-day-event">
+        <h5 v-if="event?.customData?.title" class="selected-day-event__title">
+          <span class="rounded-full inline-block bg-slate-500 h-3 w-3 badge"></span>
+          {{ event?.customData?.title }}
+        </h5>
+        <h5 v-if="event?.customData?.time" class="selected-day-event__subtitle">
+          <span class="opacity-30">Time:</span>
+          {{ formatTime(event?.customData?.time) }}
+        </h5>
 
-        <h5 class="selected-day-event__title" v-if="event?.customData?.title"><span
-            class="rounded-full inline-block bg-slate-500 h-3 w-3 badge"></span>
-          {{
-        event?.customData?.title }}</h5>
-        <h5 v-if="event?.customData?.time" class="selected-day-event__subtitle"><span class="opacity-30">Time:</span> {{
-        formatTime(event?.customData?.time)
-      }}</h5>
-
-        <div v-if="event?.customData?.description" v-html="truncateString(event?.customData?.description, 140)"
-          class="selected-day-event__description"></div>
-        <UButton v-if="event?.customData?.link" :to="event.customData.link" target="_blank"
-          icon="i-heroicons-arrow-right" size="xs" color="gray" variant="outline" label="Event Details" :trailing="true"
-          :ui="{ rounded: 'rounded-full' }" class="uppercase font-bold px-4 my-2" />
-        <UButton v-else-if="event?.customData?.partner?.website" :to="event?.customData?.partner?.website"
-          target="_blank" icon="i-heroicons-arrow-right" size="xs" color="gray" variant="outline"
-          label="View Partner Website" :trailing="true" :ui="{ rounded: 'rounded-full' }"
-          class="uppercase font-bold px-4 my-2" />
+        <div
+          v-if="event?.customData?.description"
+          class="selected-day-event__description"
+          v-html="truncateString(event?.customData?.description, 140)"
+        ></div>
+        <AppButton v-if="event?.customData?.link" :to="event.customData.link" external size="xs" class="px-4 my-2">
+          Event Details
+          <Icon name="lucide:arrow-right" />
+        </AppButton>
+        <AppButton
+          v-else-if="event?.customData?.partner?.website"
+          :to="event.customData.partner.website"
+          external
+          size="xs"
+          class="px-4 my-2"
+        >
+          View Partner Website
+          <Icon name="lucide:arrow-right" />
+        </AppButton>
       </div>
-
     </div>
   </div>
 </template>
 <style>
+@reference "~/assets/css/main.css";
+
 .vc-container {
-
-
   border-radius: 0px;
   border: none !important;
   border-color: var(--white) !important;
@@ -128,19 +120,19 @@ onMounted(() => {
   background: none;
   width: 100%;
 
-  @media (min-width: theme('screens.md')) {}
+  @media (min-width: 48rem) {
+  }
 
   .vc-pane-container {
     display: flex;
     justify-content: center;
 
-    @media (min-width: theme('screens.md')) {}
+    @media (min-width: 48rem) {
+    }
 
     .vc-pane-layout {
       width: 100%;
       max-width: 1200px;
-
-
     }
 
     .vc-header {
@@ -218,7 +210,7 @@ onMounted(() => {
 .selected-day {
   max-width: 600px;
 
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     width: 500px;
   }
 
@@ -231,7 +223,6 @@ onMounted(() => {
     @apply my-2;
 
     &__title {
-
       font-size: 14px;
       @apply uppercase tracking-wide font-bold;
 
@@ -247,7 +238,6 @@ onMounted(() => {
     }
 
     &__description {
-
       font-size: 10px !important;
 
       p,

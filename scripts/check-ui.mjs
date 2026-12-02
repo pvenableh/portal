@@ -21,7 +21,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const UI = join(ROOT, 'app/components/ui')
 const keep = process.argv.includes('--keep')
 
-const components = readdirSync(UI).filter((name) => statSync(join(UI, name)).isDirectory()).sort()
+const components = readdirSync(UI)
+  .filter((name) => statSync(join(UI, name)).isDirectory())
+  .sort()
 if (!components.length) {
   console.log('check:ui: app/components/ui is empty, nothing to compare.')
   process.exit(0)
@@ -30,13 +32,20 @@ if (!components.length) {
 // A minimal Nuxt 4 project: enough for the CLI's framework, Tailwind v4 and alias detection, and nothing to install
 // besides the components' own dependencies.
 const tmp = mkdtempSync(join(tmpdir(), 'portal-ui-check-'))
-writeFileSync(join(tmp, 'package.json'), JSON.stringify({ name: 'portal-ui-check', private: true, type: 'module' }, null, 2))
+writeFileSync(
+  join(tmp, 'package.json'),
+  JSON.stringify({ name: 'portal-ui-check', private: true, type: 'module' }, null, 2),
+)
 writeFileSync(join(tmp, 'nuxt.config.ts'), 'export default {}\n')
 writeFileSync(join(tmp, 'tsconfig.json'), '{}\n')
 mkdirSync(join(tmp, '.nuxt'))
 writeFileSync(
   join(tmp, '.nuxt/tsconfig.json'), // the CLI finds this one walking up from .nuxt/tsconfig.app.json
-  JSON.stringify({ compilerOptions: { paths: { '~': ['../app'], '~/*': ['../app/*'], '@': ['../app'], '@/*': ['../app/*'] } } }, null, 2),
+  JSON.stringify(
+    { compilerOptions: { paths: { '~': ['../app'], '~/*': ['../app/*'], '@': ['../app'], '@/*': ['../app/*'] } } },
+    null,
+    2,
+  ),
 )
 cpSync(join(ROOT, 'components.json'), join(tmp, 'components.json'))
 mkdirSync(join(tmp, 'app/assets/css'), { recursive: true })
@@ -76,7 +85,8 @@ const theirs = new Set(list(generatedDir))
 const problems = []
 for (const file of ours) {
   if (!theirs.has(file)) problems.push(`  + ${file} (not produced by the CLI)`)
-  else if (readFileSync(join(UI, file), 'utf8') !== readFileSync(join(generatedDir, file), 'utf8')) problems.push(`  ~ ${file} (differs from CLI output)`)
+  else if (readFileSync(join(UI, file), 'utf8') !== readFileSync(join(generatedDir, file), 'utf8'))
+    problems.push(`  ~ ${file} (differs from CLI output)`)
 }
 for (const file of theirs) if (!ours.has(file)) problems.push(`  - ${file} (missing; the CLI generates it)`)
 

@@ -1,64 +1,32 @@
-<script setup>
-const props = defineProps({
-  path: {
-    type: String,
-    default: null,
-  },
-  stats: {
-    type: Array,
-    default: null,
-  },
-})
-const { readItems } = useDirectusItems();
-const page = await readItems('pages', {
-  fields: ['*, seo.*'],
-  filter: {
-    url: {
-      _eq: props.path,
-    },
-  },
-})
-console.log("page", props.path)
-console.log("page", page)
-const word = ref(null)
-const caption = ref(null)
-const backgroundImage = ref(null)
-if (page.length) {
-  if (page[0].title_word) word.value = page[0].title_word
+<script setup lang="ts">
+import type { Page } from '#shared/directus/schema'
 
-  if (page[0].caption) caption.value = page[0].caption
+const props = defineProps<{ path: string }>()
 
-  if (page[0].background_image) {
-    backgroundImage.value = `url(https://manage.so-tier.com/assets/${page[0].background_image}?key=large)`
-  } else {
-    backgroundImage.value =
-      'url(https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61?key=large)'
-  }
-}
-//   if(props.stats) {
-// const filteredStats = computed(() => {
-//   return props.stats.filter((obj) => {
-//     return obj.number > 2
-//   })
-// })
-//   }
+const assetUrl = useAssetUrl()
+const DEFAULT_BACKGROUND = '387825b1-f1d4-41d9-aca5-66eff7a8da61'
+
+const { data: page } = await useFetch<Page | null>(() => `/api/page/${props.path}`)
+
+const word = computed(() => page.value?.title_word ?? null)
+const caption = computed(() => page.value?.caption ?? null)
+const backgroundImage = computed(() =>
+  page.value ? `url(${assetUrl(page.value.background_image || DEFAULT_BACKGROUND, 'large')})` : null,
+)
 </script>
 <template>
   <div class="page-header">
     <h2 v-if="word" class="page-header__title">
-      <BlocksSo /> {{ word }}
+      <BlocksSo />
+      {{ word }}
     </h2>
-    <div v-if="stats && filteredStats" class="w-full flex flex-row items-center justify-center">
-      <BlocksStatisticsText v-for="(stat, index) in filteredStats" :key="index" :number="stat.number"
-        :text="stat.text" />
-    </div>
     <div v-if="caption" class="page-header__caption" v-html="caption"></div>
-    <h5 v-if="word" class="page-header__closing">
-      It's SO {{ word }}. It's So-Tier.
-    </h5>
+    <h5 v-if="word" class="page-header__closing">It's SO {{ word }}. It's So-Tier.</h5>
   </div>
 </template>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .page-header {
   min-height: 440px;
   background-image: v-bind(backgroundImage);
@@ -69,18 +37,18 @@ if (page.length) {
 
   @apply bg-cover bg-center bg-no-repeat lg:bg-fixed flex flex-col items-center justify-center relative w-full p-6;
 
-
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     min-height: 600px;
   }
 
-  @media (min-width: theme('screens.lg')) {}
+  @media (min-width: 64rem) {
+  }
 
   &__title {
     font-size: 10vw;
     @apply uppercase;
 
-    @media (min-width: theme('screens.sm')) {
+    @media (min-width: 40rem) {
       font-size: 8vw;
     }
 

@@ -1,22 +1,13 @@
-<script setup>
-const route = useRoute();
+<script setup lang="ts">
+import type { News } from '#shared/directus/schema'
 
-const { readItems } = useDirectusItems();
-const news = await readItems('news', {
-  fields: ['*'],
-  sort: '-date_published',
-  filter: {
-    status: {
-      _eq: 'published',
-    },
-  },
-});
-
+const route = useRoute()
+const { data: news } = await useFetch<News[]>('/api/news', { default: () => [] })
 </script>
 
 <template>
   <div class="w-full relative mb-24 flex flex-col items-center justify-center stories">
-    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
+    <BlocksPageHeader v-if="route.name" :path="String(route.name)"></BlocksPageHeader>
     <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Get the Scoop" class="" />
       <div class="w-full max-w-7xl grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 my-12">
@@ -25,4 +16,3 @@ const news = await readItems('news', {
     </div>
   </div>
 </template>
-<style></style>

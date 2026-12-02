@@ -1,25 +1,12 @@
-<script setup>
-const props = defineProps({
-  title: {
-    type: String,
-    default: null,
-  },
-  color: {
-    type: String,
-    default: 'var(--navy)',
-  },
-  shadow: {
-    type: Boolean,
-    default: false,
-  },
+<script setup lang="ts">
+withDefaults(defineProps<{ title?: string; color?: string; shadow?: boolean }>(), {
+  title: '',
+  color: 'var(--navy)',
+  shadow: false,
 })
 </script>
 <template>
-  <h1
-    class="page__heading-one"
-    :style="'color: ' + color"
-    :class="{ 'text-shadow': shadow }"
-  >
+  <h1 class="page__heading-one" :style="'color: ' + color" :class="{ 'text-shadow': shadow }">
     {{ title }}
   </h1>
 </template>

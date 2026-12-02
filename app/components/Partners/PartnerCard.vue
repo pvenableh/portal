@@ -1,41 +1,29 @@
-<script setup>
-const props = defineProps({
-  partner: {
-    type: Object,
-    default: null,
-  },
-})
-const image = ref('')
-if (props.partner.logo) {
-  image.value =
-    'url(https://manage.so-tier.com/assets/' +
-    props.partner.logo +
-    '?key=medium)'
-}
+<script setup lang="ts">
+import type { Partner } from '#shared/directus/schema'
+
+const props = defineProps<{ partner: Partner }>()
+
+const assetUrl = useAssetUrl()
+const image = computed(() => (props.partner.logo ? `url(${assetUrl(props.partner.logo, 'medium')})` : ''))
+const serviceName = (service: Partner['service_one']) => (service && typeof service === 'object' ? service.name : null)
+const services = computed(() =>
+  [props.partner.service_one, props.partner.service_two, props.partner.service_three, props.partner.service_four]
+    .map(serviceName)
+    .filter((name): name is string => !!name),
+)
 </script>
 <template>
   <div class="relative partner-card">
     <div class="partner-card__front"></div>
     <div class="partner-card__back">
       <div class="partner-card__button">
-        <UIcon name="i-heroicons-plus" />
+        <Icon name="lucide:plus" />
       </div>
       <div class="w-full partner-card__back-text">
         <h2>{{ partner.partner }}</h2>
         <div class="w-full flex flex-row flex-wrap my-4">
           <h5>Services:</h5>
-          <p v-if="partner.service_one" class="partner-card__back-text-tag">
-            {{ partner.service_one.name }}
-          </p>
-          <p v-if="partner.service_two" class="partner-card__back-text-tag">
-            {{ partner.service_two.name }}
-          </p>
-          <p v-if="partner.service_three" class="partner-card__back-text-tag">
-            {{ partner.service_three.name }}
-          </p>
-          <p v-if="partner.service_four" class="partner-card__back-text-tag">
-            {{ partner.service_four.name }}
-          </p>
+          <p v-for="name in services" :key="name" class="partner-card__back-text-tag">{{ name }}</p>
         </div>
         <div class="w-full flex flex-row mt-4">
           <a
@@ -44,7 +32,7 @@ if (props.partner.logo) {
             target="_blank"
             class="mr-2 hover:scale-[1.2] transition-all duration-200 ease-out"
           >
-            <UAvatar icon="i-heroicons-computer-desktop-20-solid" size="sm" />
+            <span class="partner-card__avatar"><Icon name="lucide:monitor" /></span>
           </a>
           <a
             v-if="partner.phone"
@@ -52,7 +40,7 @@ if (props.partner.logo) {
             target="_blank"
             class="mr-2 hover:scale-[1.2] transition-all duration-200 ease-out"
           >
-            <UAvatar icon="i-heroicons-phone" size="sm" />
+            <span class="partner-card__avatar"><Icon name="lucide:phone" /></span>
           </a>
           <a
             v-if="partner.email"
@@ -60,7 +48,7 @@ if (props.partner.logo) {
             target="_blank"
             class="hover:scale-[1.2] transition-all duration-200 ease-out"
           >
-            <UAvatar icon="i-mdi-light-email" size="sm" />
+            <span class="partner-card__avatar"><Icon name="lucide:mail" /></span>
           </a>
         </div>
       </div>
@@ -68,11 +56,13 @@ if (props.partner.logo) {
   </div>
 </template>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .partner-card {
   height: 225px;
   width: 225px;
   @apply shadow-md overflow-hidden;
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     height: 225px;
     width: 225px;
   }
@@ -133,5 +123,9 @@ if (props.partner.logo) {
     transform: translateY(-20px);
     opacity: 0.5;
   }
+}
+
+.partner-card__avatar {
+  @apply inline-flex size-8 items-center justify-center rounded-full bg-gray-100 text-gray-500;
 }
 </style>

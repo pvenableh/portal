@@ -1,10 +1,12 @@
 <template>
-  <div @click="closeNavDrawer" id="nav-drawer" class="flex items-center justify-center flex-col nav-drawer"
-    ref="navDrawerRef">
+  <div
+    id="nav-drawer"
+    ref="navDrawerRef"
+    class="flex items-center justify-center flex-col nav-drawer"
+    @click="closeNavDrawer"
+  >
     <div class="nav-drawer__menu-box p-4 overflow-y-auto relative">
-
-      <UIcon name="i-heroicons-x-mark"
-        class="cursor-pointer h-6 w-6 -ml-[5px] -mt-[10px] mb-[10px] heroicon-sw-1.2 close-btn" />
+      <Icon name="lucide:x" class="cursor-pointer h-6 w-6 -ml-[5px] -mt-[10px] mb-[10px] heroicon-sw-1.2 close-btn" />
       <ul tabindex="0" class="nav-drawer__menu">
         <li><nuxt-link to="/" class="mr-4">Home</nuxt-link></li>
         <li>
@@ -20,20 +22,21 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
-import { closeScreen } from '~~/composables/useScreen'
-const navDrawerRef = ref(null)
+const navDrawerRef = ref<HTMLElement | null>(null)
 function closeNavDrawer() {
-  const element = document.getElementById('nav-drawer-toggle')
-  element.checked = false
+  const element = document.getElementById('nav-drawer-toggle') as HTMLInputElement | null
+  if (element) element.checked = false
   closeScreen()
 }
-onClickOutside(navDrawerRef, (event) => {
+onClickOutside(navDrawerRef, () => {
   closeNavDrawer()
 })
 </script>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .nav-drawer {
   min-height: 100vh;
   max-height: 100vh;
@@ -57,7 +60,8 @@ onClickOutside(navDrawerRef, (event) => {
     @apply absolute; */
   }
 
-  &__menu-box {}
+  &__menu-box {
+  }
 
   &__menu {
     @apply overflow-hidden;
@@ -83,7 +87,7 @@ onClickOutside(navDrawerRef, (event) => {
   }
 }
 
-#nav-drawer-toggle:checked~.nav-drawer {
+#nav-drawer-toggle:checked ~ .nav-drawer {
   transform: translateX(0%);
 
   li {
@@ -124,7 +128,7 @@ onClickOutside(navDrawerRef, (event) => {
   }
 }
 
-#nav-drawer-toggle:checked~.page-content {
+#nav-drawer-toggle:checked ~ .page-content {
   /* transform: matrix(1, 0, 0, 1, 8, 0); */
   transform: translateX(8px);
   filter: blur(2px);

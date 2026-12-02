@@ -1,11 +1,12 @@
 <script setup lang="ts">
-const mode = ref<'url' | 'vcard'>('url');
-const inputValue = ref('https://so-tier.com');
-const trimmedValue = computed(() => trimUrl(inputValue.value));
-const qrCodeRef = ref();
-const scaleFactor = ref(1);
-const fgColor = ref('#000000'); // Default black
-const bgColor = ref('#ffffff'); // Default white
+import { Input } from '~/components/ui/input'
+const mode = ref<'url' | 'vcard'>('url')
+const inputValue = ref('https://so-tier.com')
+const trimmedValue = computed(() => trimUrl(inputValue.value))
+const qrCodeRef = ref<{ $el: SVGElement } | null>(null)
+const scaleFactor = ref(1)
+const fgColor = ref('#000000') // Default black
+const bgColor = ref('#ffffff') // Default white
 
 const vCardData = ref({
   firstName: '',
@@ -15,10 +16,10 @@ const vCardData = ref({
   email: '',
   company: '',
   imageUrl: 'https://admin.huestudios.company/assets/cf9d5f4f-9a30-418d-b48e-acb037c3c2c9?key=email-small',
-});
+})
 
 function trimUrl(url: string): string {
-  return url.replace(/^https?:\/\//, '').toLowerCase();
+  return url.replace(/^https?:\/\//, '').toLowerCase()
 }
 
 function handleImageError(event: Event) {
@@ -50,60 +51,60 @@ ORG:${data.company}`
 // Computed property for QR code value
 const qrValue = computed(() => {
   if (mode.value === 'url') {
-    return inputValue.value;
+    return inputValue.value
   } else {
-    return generateVCardString();
+    return generateVCardString()
   }
-});
+})
 
 const exportSvgAsPng = async () => {
-  if (!qrCodeRef.value) return;
+  if (!qrCodeRef.value) return
 
   try {
     // Get the SVG element
-    const svgElement = qrCodeRef.value.$el;
+    const svgElement = qrCodeRef.value.$el
 
     // Create a canvas element
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
 
     // Get original SVG dimensions
-    const svgRect = svgElement.getBoundingClientRect();
-    const scale = Number(scaleFactor.value);
+    const svgRect = svgElement.getBoundingClientRect()
+    const scale = Number(scaleFactor.value)
 
     // Set canvas size with scale factor
-    canvas.width = svgRect.width * scale;
-    canvas.height = svgRect.height * scale;
+    canvas.width = svgRect.width * scale
+    canvas.height = svgRect.height * scale
 
     // Convert SVG to data URL
-    const svgData = new XMLSerializer().serializeToString(svgElement);
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    const DOMURL = window.URL || window.webkitURL || window;
-    const url = DOMURL.createObjectURL(svgBlob);
+    const svgData = new XMLSerializer().serializeToString(svgElement)
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
+    const DOMURL = window.URL || window.webkitURL || window
+    const url = DOMURL.createObjectURL(svgBlob)
 
     // Create image from SVG
-    const img = new Image();
+    const img = new Image()
 
     img.onload = () => {
       // Draw image to canvas at larger size
-      ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-      DOMURL.revokeObjectURL(url);
+      ctx?.drawImage(img, 0, 0, canvas.width, canvas.height)
+      DOMURL.revokeObjectURL(url)
 
       // Convert canvas to PNG and trigger download
-      const pngUrl = canvas.toDataURL('image/png');
-      const downloadLink = document.createElement('a');
-      downloadLink.href = pngUrl;
-      downloadLink.download = `${trimmedValue.value}-qrcode-${scale}x.png`;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-    };
+      const pngUrl = canvas.toDataURL('image/png')
+      const downloadLink = document.createElement('a')
+      downloadLink.href = pngUrl
+      downloadLink.download = `${trimmedValue.value}-qrcode-${scale}x.png`
+      document.body.appendChild(downloadLink)
+      downloadLink.click()
+      document.body.removeChild(downloadLink)
+    }
 
-    img.src = url;
+    img.src = url
   } catch (error) {
-    console.error('Error exporting PNG:', error);
+    console.error('Error exporting PNG:', error)
   }
-};
+}
 </script>
 <template>
   <div class="min-h-[500px] w-full flex items-center justify-center flex-col">
@@ -117,32 +118,52 @@ const exportSvgAsPng = async () => {
     </div>
     <div v-if="mode === 'url'" class="flex flex-row items-center justify-center my-6">
       <label for="url" class="text-xs mr-1">URL:</label>
-      <input id="url" v-model="inputValue" type="text" placeholder="Enter a valid URL"
-        class="rounded px-4 py-1 shadow" />
+      <input
+        id="url"
+        v-model="inputValue"
+        type="text"
+        placeholder="Enter a valid URL"
+        class="rounded px-4 py-1 shadow"
+      />
     </div>
     <div v-else class="my-6 grid gap-3 grid-cols-2" style="width: 100%; max-width: 400px">
-      <UInput v-model="vCardData.firstName" type="text" placeholder="First Name" class="" />
-      <UInput v-model="vCardData.lastName" type="text" placeholder="Last Name" class="" />
-      <UInput v-model="vCardData.title" type="text" placeholder="Title" class="" />
-      <UInput v-model="vCardData.phone" type=" text" placeholder="Phone" class="" />
-      <UInput v-model="vCardData.email" type="text" placeholder="Email" class="" />
-      <UInput v-model="vCardData.company" type="text" placeholder="Company" class="" />
+      <Input v-model="vCardData.firstName" type="text" placeholder="First Name" />
+      <Input v-model="vCardData.lastName" type="text" placeholder="Last Name" />
+      <Input v-model="vCardData.title" type="text" placeholder="Title" />
+      <Input v-model="vCardData.phone" type="text" placeholder="Phone" />
+      <Input v-model="vCardData.email" type="text" placeholder="Email" />
+      <Input v-model="vCardData.company" type="text" placeholder="Company" />
       <!-- Image URL input -->
       <div class="flex flex-col gap-2">
         <label class="text-sm text-gray-600">Profile Image URL (optional)</label>
-        <input type="url" v-model="vCardData.imageUrl" placeholder="https://example.com/photo.jpg"
-          class="rounded px-4 py-1 shadow" />
+        <input
+          v-model="vCardData.imageUrl"
+          type="url"
+          placeholder="https://example.com/photo.jpg"
+          class="rounded px-4 py-1 shadow"
+        />
         <p class="text-xs text-gray-500">Enter a public URL to your profile image</p>
 
         <!-- Image preview -->
-        <img v-if="vCardData.imageUrl" :src="vCardData.imageUrl" class="w-16 h-16 object-cover rounded mt-2"
-          @error="handleImageError" />
+        <img
+          v-if="vCardData.imageUrl"
+          :src="vCardData.imageUrl"
+          class="w-16 h-16 object-cover rounded mt-2"
+          @error="handleImageError"
+        />
       </div>
     </div>
     <div>
-      <Qrcode ref="qrCodeRef" style="width: 100%; max-width: 400px; min-width: 350px" :color="fgColor"
-        :background="bgColor" :value="qrValue" pixel-style="rounded" marker-inner-style="rounded"
-        marker-style="rounded" />
+      <Qrcode
+        ref="qrCodeRef"
+        style="width: 100%; max-width: 400px; min-width: 350px"
+        :color="fgColor"
+        :background="bgColor"
+        :value="qrValue"
+        pixel-style="rounded"
+        marker-inner-style="rounded"
+        marker-style="rounded"
+      />
     </div>
     <div class="flex flex-row flex-wrap gap-4 items-center justify-center mt-6">
       <div class="flex flex-row items-center uppercase tracking-wide">
@@ -151,8 +172,11 @@ const exportSvgAsPng = async () => {
       </div>
       <div class="flex items-center text-xs">
         <label for="scaleFactorSelect" class="uppercase tracking-wide mr-1">Export size:</label>
-        <select id="scaleFactorSelect" v-model="scaleFactor"
-          class="rounded px-2 py-1 border border-gray-300 uppercase tracking-wide text-xs">
+        <select
+          id="scaleFactorSelect"
+          v-model="scaleFactor"
+          class="rounded px-2 py-1 border border-gray-300 uppercase tracking-wide text-xs"
+        >
           <option value="1">1x (Original)</option>
           <option value="2">2x</option>
           <!-- <option value="3">3x</option>
@@ -160,9 +184,7 @@ const exportSvgAsPng = async () => {
         </select>
       </div>
       <div class="w-full flex items-center justify-center">
-        <UButton color="gray" variant="outline" class="uppercase tracking-wide mt-4" @click="exportSvgAsPng">
-          Export PNG
-        </UButton>
+        <AppButton class="mt-4" @click="exportSvgAsPng">Export PNG</AppButton>
       </div>
     </div>
   </div>

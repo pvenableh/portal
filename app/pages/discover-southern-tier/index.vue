@@ -1,36 +1,26 @@
-<script setup>
+<script setup lang="ts">
+import type { Asset } from '#shared/directus/schema'
+import type { MapColor } from '#shared/types/portal'
+
 const route = useRoute()
-const { readItems } = useDirectusItems();
-const assets = await readItems('assets', {
-  fields: ['*'],
-  filter: {
-    status: {
-      _eq: 'published',
-    },
-  },
-  limit: 1000,
-})
+// The maps need a public Mapbox token (MAPBOX_ACCESS_TOKEN); without one the rest of the page still renders.
+const hasMapToken = !!useRuntimeConfig().public.mapbox?.accessToken
+const assetUrl = useAssetUrl()
+const { data: assets } = await useFetch<Asset[]>('/api/assets', { default: () => [] })
 
 const assetTotals = computed(() => {
-  const counts = assets.reduce((accumulator, item) => {
+  const counts = assets.value.reduce<Record<string, number>>((accumulator, item) => {
     accumulator[item.category] = (accumulator[item.category] || 0) + 1
     return accumulator
   }, {})
-
-  return Object.keys(counts).map((category) => ({
-    category,
-    count: counts[category],
-  }))
+  return Object.keys(counts).map((category) => ({ category, count: counts[category] }))
 })
 
-const universityData = computed(() => {
-  return assets.filter((item) => item.category === 'University / College')
-})
+const universityData = computed(() => assets.value.filter((item) => item.category === 'University / College'))
 
-function pluralizeCategory(category) {
-  const irregulars = {
-    'Museum / Library / Cultural Center':
-      'Museums / Libraries / Cultural Centers',
+function pluralizeCategory(category: string): string {
+  const irregulars: Record<string, string> = {
+    'Museum / Library / Cultural Center': 'Museums / Libraries / Cultural Centers',
     'University / College': 'Universities / Colleges',
     Caves: 'Caves',
     'Craft Beverages': 'Craft Beverages',
@@ -43,11 +33,7 @@ function pluralizeCategory(category) {
   if (irregulars[category]) {
     return irregulars[category]
   }
-  if (
-    category.endsWith('x') ||
-    category.endsWith('ch') ||
-    category.endsWith('sh')
-  ) {
+  if (category.endsWith('x') || category.endsWith('ch') || category.endsWith('sh')) {
     return `${category}es`
   }
   if (category.endsWith('s')) {
@@ -58,23 +44,20 @@ function pluralizeCategory(category) {
     return `${category}s`
   }
 }
-const locations = computed(() => {
-  return assets.filter(
-    (item) => item.location && item.location.coordinates
-  )
-})
 
-const colors = ref([
+const locations = computed(() => assets.value.filter((item) => item.location?.coordinates))
+
+const colors: MapColor[] = [
   {
     color: '#12efff',
-    category: 'Medical Facility'
+    category: 'Medical Facility',
   },
   {
     color: '#7a524b',
     category: 'Airports',
   },
   {
-    color: '#04d13b;',
+    color: '#04d13b',
     category: 'Parks / Campgrounds / Trails',
   },
   {
@@ -86,68 +69,66 @@ const colors = ref([
     category: 'Golf',
   },
   {
-    color: '#003870;',
+    color: '#003870',
     category: 'Carousel',
   },
   {
-    color: '#ffe712;',
+    color: '#ffe712',
     category: 'Museum / Library / Cultural Center',
   },
   {
-    color: '#80695b;',
+    color: '#80695b',
     category: 'Caves',
   },
   {
-    color: '#a6850f;',
+    color: '#a6850f',
     category: 'Craft Beverages',
   },
   {
-    color: '#ba5543;',
+    color: '#ba5543',
     category: 'Ski Resort',
   },
   {
-    color: '#8505fc;',
+    color: '#8505fc',
     category: 'Arts & Entertainment',
   },
   {
-    color: '#ffa812;',
+    color: '#ffa812',
     category: 'Racing',
   },
   {
-    color: '#00bfff;',
+    color: '#00bfff',
     category: 'Family Fun / Amusement',
   },
   {
-    color: ' #fa3d1b;',
+    color: '#fa3d1b',
     category: 'Outdoor Fun & Sports',
   },
   {
-    color: '#de1cfc;',
+    color: '#de1cfc',
     category: 'Indoor Fun & Sports',
   },
   {
-    color: '#a66435;',
+    color: '#a66435',
     category: 'Fairgrounds',
   },
-])
+]
 
-
+const zenImage = `url(${assetUrl('9cc0f31c-22d5-4d86-b10e-9f697ad4ccb1', 'large')})`
 </script>
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center assets">
-    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
+    <BlocksPageHeader v-if="route.name" :path="String(route.name)"></BlocksPageHeader>
     <div class="w-full flex items-center justify-center flex-col my-12">
       <BlocksPageHeadingOne title="Discover" class="" />
       <div class="w-full min-h-[400px]">
-        <client-only>
+        <client-only v-if="hasMapToken">
           <MapAssets :items="locations" :colors="colors" collection="Assets" />
         </client-only>
       </div>
     </div>
     <div class="w-full flex flex-col assets__stats">
-      <h2 class="w-full cyan-txt uppercase tracking-wider font-bold">
-        So-tier has
-      </h2>
+      <h2 class="w-full cyan-txt uppercase tracking-wider font-bold">So-tier has</h2>
       <div class="">
         <h3 v-for="(total, index) in assetTotals" :key="index" class="uppercase tracking-wide font-bold">
           <span class="font-bold">{{ total.count }}</span>
@@ -155,32 +136,34 @@ const colors = ref([
         </h3>
       </div>
     </div>
-    <div class="flex flex-col items-center justify-center assets__callout-zen py-32 my-20">
+    <div
+      class="flex flex-col items-center justify-center assets__callout-zen py-32 my-20"
+      :style="{ '--zen-image': zenImage }"
+    >
       <BlocksPageHeadingOne title="Find your Zen" color="var(--white)" class="w-full mb-6" :shadow="true" />
       <h5 class="mb-12 text-white">
-        The Southern Tier has over 150 waterfalls and 6,000 sq miles of state
-        lands & forests
+        The Southern Tier has over 150 waterfalls and 6,000 sq miles of state lands & forests
       </h5>
     </div>
     <div class="w-auto mx-auto flex-col justify-center items-center my-20">
       <BlocksPageHeadingOne title="Elevate Your Mind" class="w-auto mx-auto mb-6 text-center" />
       <h2 class="page__heading-two my-6">
-        <BlocksSo height="2px" /> Academic / Higher Education
+        <BlocksSo height="2px" />
+        Academic / Higher Education
       </h2>
-      <h5 class="page__heading-three mb-12">
-        Southern Tier Universities
-        &amp; Colleges
-      </h5>
+      <h5 class="page__heading-three mb-12">Southern Tier Universities &amp; Colleges</h5>
       <div class="w-full flex items-center justify-center">
         <div class="w-full flex flex-row flex-wrap gap-8 justify-center items-center max-w-7xl">
           <div v-for="(item, index) in universityData" :key="index" class="flex items-center justify-center">
             <div class="flex flex-col items-center justify-center university-card">
               <div class="university-card__image">
-                <img v-if="item.image" :src="'https://manage.so-tier.com/assets/' +
-                  item.image +
-                  '?key=medium'
-                  " :alt="item.title" class="w-full h-full object-cover" />
-                <UIcon v-else name="i-fa-university" class="university-card__icon" />
+                <img
+                  v-if="item.image"
+                  :src="assetUrl(item.image, 'medium')"
+                  :alt="item.name"
+                  class="w-full h-full object-cover"
+                />
+                <Icon v-else name="lucide:university" class="university-card__icon" />
               </div>
               <h4 class="uppercase text-center university-card__title">
                 {{ item.name }}
@@ -193,11 +176,10 @@ const colors = ref([
   </div>
 </template>
 <style>
+@reference "~/assets/css/main.css";
+
 .assets {
   &__stats {
-    /* background-image: url(https://manage.so-tier.com/assets/387825b1-f1d4-41d9-aca5-66eff7a8da61?key=large);
-    background-color: rgba(255, 255, 255, 0.65);
-    background-blend-mode: darken; */
     @apply flex flex-col flex-wrap justify-center items-center my-20;
 
     h2 {
@@ -205,11 +187,11 @@ const colors = ref([
       font-size: 54px;
       @apply text-left mb-8 leading-10 md:leading-4;
 
-      @media (min-width: theme('screens.md')) {
+      @media (min-width: 48rem) {
         width: 900px;
       }
 
-      @media (min-width: theme('screens.xl')) {
+      @media (min-width: 80rem) {
         width: 1020px;
       }
     }
@@ -218,11 +200,11 @@ const colors = ref([
       width: 100%;
       @apply flex flex-row flex-wrap justify-start items-center;
 
-      @media (min-width: theme('screens.md')) {
+      @media (min-width: 48rem) {
         width: 900px;
       }
 
-      @media (min-width: theme('screens.xl')) {
+      @media (min-width: 80rem) {
         width: 1020px;
       }
 
@@ -231,7 +213,7 @@ const colors = ref([
         border-right: 2px solid var(--cyan2);
         @apply uppercase mr-6 pr-6 mb-6;
 
-        @media (min-width: theme('screens.md')) {
+        @media (min-width: 48rem) {
           font-size: 22px;
         }
 
@@ -248,7 +230,7 @@ const colors = ref([
   }
 
   &__callout-zen {
-    background-image: url(https://manage.so-tier.com/assets/9cc0f31c-22d5-4d86-b10e-9f697ad4ccb1?key=large);
+    background-image: var(--zen-image);
     background-color: rgba(255, 255, 255, 0.65);
     background-blend-mode: darken;
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);

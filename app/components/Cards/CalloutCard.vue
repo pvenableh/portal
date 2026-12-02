@@ -1,51 +1,39 @@
-<script setup>
-const props = defineProps({
-  image: {
-    type: String,
-    default: '47b6f3dc-c307-4d60-be2b-63a2bbb89d78',
+<script setup lang="ts">
+const props = withDefaults(
+  defineProps<{ image?: string; title?: string; text?: string; link?: { url: string | null; text: string } }>(),
+  {
+    image: '47b6f3dc-c307-4d60-be2b-63a2bbb89d78',
+    title: '',
+    text: '',
+    link: () => ({ url: null, text: 'View' }),
   },
-  title: {
-    type: String,
-    default: null,
-  },
-  text: {
-    type: String,
-    default: null,
-  },
-  link: {
-    type: Object,
-    default: {
-      url: null,
-      text: 'View'
-    },
-  }
-})
-const image = ref('')
+)
 
-if (props.image) {
-  image.value =
-    'url(https://manage.so-tier.com/assets/' + props.image + '?key=medium)'
-}
+const assetUrl = useAssetUrl()
+const image = computed(() => (props.image ? `url(${assetUrl(props.image, 'medium')})` : ''))
 </script>
 <template>
   <div class="callout-card">
-    <div class="callout-card__image" :style="'background-image:' + image"></div>
+    <div class="callout-card__image" :style="{ backgroundImage: image }"></div>
     <h5 class="callout-card__title">{{ title }}</h5>
     <div class="callout-card__text" v-html="text"></div>
     <a v-if="link.url" :href="link.url" class="uppercase text-xs tracking-wide font-bold">
       {{ link.text }}
-      <UIcon name="i-heroicons-arrow-right" class="-mb-0.5 ml-1" />
+      <Icon name="lucide:arrow-right" class="-mb-0.5 ml-1" />
     </a>
   </div>
 </template>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .callout-card {
   border-radius: 4px;
   max-width: 300px;
   height: 350px;
   @apply w-full text-white flex items-center justify-center flex-col shadow-lg mb-8 relative overflow-hidden;
 
-  @media (min-width: theme('screens.md')) {}
+  @media (min-width: 48rem) {
+  }
 
   &__image {
     height: 350px;
@@ -65,12 +53,10 @@ if (props.image) {
   &__text {
     transition: all 0.3s var(--curve);
     @apply text-xs font-bold tracking-wide z-[10];
-
   }
 
   a {
-
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       transform: translateY(100px);
     }
 
@@ -85,17 +71,15 @@ if (props.image) {
   }
 
   .callout-card__title {
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       transform: translateY(-15px);
     }
-
   }
 
   .callout-card__text {
-    @media (min-width: theme('screens.lg')) {
+    @media (min-width: 64rem) {
       transform: translateY(-20px);
     }
-
   }
 
   a {

@@ -1,19 +1,19 @@
 <template>
   <div id="mobile-toolbar" class="mobile-toolbar flex flex-row items-center justify-center">
     <nuxt-link to="/">
-      <UIcon name="i-heroicons-home-modern-solid" />
+      <Icon name="lucide:house" />
       <h5>Home</h5>
     </nuxt-link>
     <nuxt-link to="/discover-southern-tier">
-      <UIcon name="i-heroicons-map-solid" />
+      <Icon name="lucide:map" />
       <h5>Discover</h5>
     </nuxt-link>
     <nuxt-link to="/news-stories">
-      <UIcon name="i-heroicons-newspaper-solid" />
+      <Icon name="lucide:newspaper" />
       <h5>News</h5>
     </nuxt-link>
     <nuxt-link to="/industries">
-      <UIcon name="i-heroicons-chart-bar-solid" />
+      <Icon name="lucide:chart-column" />
       <h5>Indusrtries</h5>
     </nuxt-link>
     <LayoutNavButton />
@@ -22,8 +22,9 @@
     </div>
   </div>
 </template>
-<script setup></script>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .mobile-toolbar {
   position: fixed;
   bottom: 0px;
@@ -38,7 +39,7 @@
   z-index: 20;
   backdrop-filter: blur(10px);
 
-  @media (min-width: theme('screens.lg')) {
+  @media (min-width: 64rem) {
     display: none;
   }
 
@@ -97,32 +98,32 @@
       height: 2px;
       background: var(--cyan2);
 
-      @media (min-width: theme('screens.sm')) {
+      @media (min-width: 40rem) {
         width: 60px;
       }
     }
   }
 }
 
-.mobile-toolbar a:nth-of-type(1).router-link-exact-active~.indicator {
+.mobile-toolbar a:nth-of-type(1).router-link-exact-active ~ .indicator {
   left: 0%;
   top: 0px;
   opacity: 1;
 }
 
-.mobile-toolbar a:nth-of-type(2).router-link-exact-active~.indicator {
+.mobile-toolbar a:nth-of-type(2).router-link-exact-active ~ .indicator {
   left: 20%;
   top: 0px;
   opacity: 1;
 }
 
-.mobile-toolbar a:nth-of-type(3).router-link-exact-active~.indicator {
+.mobile-toolbar a:nth-of-type(3).router-link-exact-active ~ .indicator {
   left: 40%;
   top: 0px;
   opacity: 1;
 }
 
-.mobile-toolbar a:nth-of-type(4).router-link-exact-active~.indicator {
+.mobile-toolbar a:nth-of-type(4).router-link-exact-active ~ .indicator {
   left: 60%;
   top: 0px;
   opacity: 1;

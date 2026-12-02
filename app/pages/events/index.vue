@@ -1,29 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { PortalEvent } from '#shared/directus/schema'
+
 const route = useRoute()
-const currentDate = new Date();
-const currentYear = currentDate.getFullYear();
-const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0'); // Add 1 because getMonth() is zero-based; padStart to ensure two digits
-const firstDayOfMonth = `${currentYear}-${currentMonth}-01`;
+const { data: events } = await useFetch<PortalEvent[]>('/api/events', { default: () => [] })
 
-const { readItems } = useDirectusItems();
-const events = await readItems('events', {
-  fields: ['*,partner.*'], filter: {
-    status: {
-      _eq: 'published',
-    },
-    date: {
-      _gte: firstDayOfMonth,
-    },
-  },
-  sort: ['start', 'time'],
-  limit: 500,
-})
-
-
-function formatDate(date) {
-  // console.log(useDateFormat(date.replace(/-/g, '\/'), 'dddd, MMM D, YYYY'))
-  // console.log(date + ' - ' + new Date(date.replace(/-/g, '\/')).toLocaleDateString('en-us', { weekday: "long", year: "numeric", month: "short", day: "numeric" }))
-  return new Date(date.replace(/-/g, '\/')).toLocaleDateString('en-us', {
+function formatDate(date: string) {
+  return new Date(date.replace(/-/g, '/')).toLocaleDateString('en-us', {
     weekday: 'long',
     year: 'numeric',
     month: 'short',
@@ -31,15 +13,11 @@ function formatDate(date) {
   })
 }
 
-const panel = ref('calendar')
+const panel = ref<'calendar' | 'list'>('calendar')
 const previousPanelKey = ref(1)
 const animateName = ref('slide-right')
-function changePanel(newPanel, key) {
-  if (previousPanelKey.value < key) {
-    animateName.value = 'slide-left'
-  } else {
-    animateName.value = 'slide-right'
-  }
+function changePanel(newPanel: 'calendar' | 'list', key: number) {
+  animateName.value = previousPanelKey.value < key ? 'slide-left' : 'slide-right'
   previousPanelKey.value = key
   panel.value = newPanel
 }
@@ -47,24 +25,26 @@ function changePanel(newPanel, key) {
 
 <template>
   <div class="relative mb-24 flex flex-col items-center justify-center events">
-    <!-- <EventsUpdateEvents :events="events" /> -->
-    <BlocksPageHeader v-if="route.name" :path="route.name"></BlocksPageHeader>
-    <!-- <h1 class="uppercase page__title">Events</h1>
-        <h5 class="page__subtitle">Business / Economic Development / Arts + Cultural + Music / Athletic + Sports</h5>
-        <p class="page__intro"><span class="font-bold py-1 px-2" style="background: var(--cyan2)">{{ events.length }}+</span> Regional Events from <span class="font-bold py-1 px-2" style="background: var(--cyan2)">4+</span> Partners</p> -->
+    <BlocksPageHeader v-if="route.name" :path="String(route.name)"></BlocksPageHeader>
 
     <div class="w-full mt-20 max-w-xl events__nav">
-      <div @click.prevent="changePanel('calendar', 1)" class="events__nav-item justify-start"
-        :class="{ active: panel === 'calendar' }">
+      <div
+        class="events__nav-item justify-start"
+        :class="{ active: panel === 'calendar' }"
+        @click.prevent="changePanel('calendar', 1)"
+      >
         <h5>Calendar</h5>
       </div>
-      <div @click.prevent="changePanel('list', 2)" class="events__nav-item justify-center"
-        :class="{ active: panel === 'list' }">
+      <div
+        class="events__nav-item justify-center"
+        :class="{ active: panel === 'list' }"
+        @click.prevent="changePanel('list', 2)"
+      >
         <h5>List</h5>
       </div>
     </div>
     <div class="events__container">
-      <transition :name="animateName" mode="out-in" class="relative transition-container">
+      <transition :name="animateName" mode="out-in">
         <div v-if="panel === 'calendar'" key="1" class="w-full flex items-center justify-center flex-col">
           <EventsCalendar :events="events" class="w-full" />
         </div>
@@ -77,20 +57,32 @@ function changePanel(newPanel, key) {
               {{ formatDate(event.date) }}
             </h2>
             <h3 v-if="event.partner" class="uppercase text-xs tracking-wide font-bold">
-              <span class="font-body opacity-50">Partner: </span>{{ event.partner.partner }}
+              <span class="font-body opacity-50">Partner:</span>
+              {{ event.partner.partner }}
             </h3>
 
-            <div v-if="event.content" v-html="event.content.rendered" class="text-xs my-2"></div>
-            <div v-if="event.description" v-html="event.description" class="text-xs my-2"></div>
-            <div v-if="event.registration_url || event.link"
-              class="flex items-center justify-center flex-row border-t pt-4 mt-4">
-              <a v-if="event.link" :href="event.link" target="_blank"
-                class="flex-grow text-center uppercase text-xs tracking-wide">Event Details
-                <UIcon name="i-mdi-light-information inline-block -mb-[2px]" />
+            <div v-if="event.description" class="text-xs my-2" v-html="event.description"></div>
+            <div
+              v-if="event.registration_url || event.link"
+              class="flex items-center justify-center flex-row border-t pt-4 mt-4"
+            >
+              <a
+                v-if="event.link"
+                :href="event.link"
+                target="_blank"
+                class="flex-grow text-center uppercase text-xs tracking-wide"
+              >
+                Event Details
+                <Icon name="mdi-light:information" class="inline-block -mb-[2px]" />
               </a>
-              <a v-if="event.registration_url" :href="event.registration_url" target="_blank"
-                class="flex-grow text-center uppercase text-xs tracking-wide">Register Online
-                <UIcon name="i-mdi-light-clipboard-plus inline-block -mb-[2px]" />
+              <a
+                v-if="event.registration_url"
+                :href="event.registration_url"
+                target="_blank"
+                class="flex-grow text-center uppercase text-xs tracking-wide"
+              >
+                Register Online
+                <Icon name="mdi-light:clipboard-plus" class="inline-block -mb-[2px]" />
               </a>
             </div>
           </div>
@@ -100,29 +92,7 @@ function changePanel(newPanel, key) {
   </div>
 </template>
 <style lang="css">
-/* .page {
-    &__title {
-        font-size: 2rem;
-        line-height: 1.2;
-        border-bottom: thin solid var(--black);
-        max-width: 800px;
-        @apply w-full text-center tracking-wider mb-4 pb-4 mt-12;
-    }
-
-    &__subtitle {
-        font-size: 12px;
-        font-weight: 400;
-        max-width: 800px;
-        @apply uppercase w-full text-center tracking-wider pb-4 mb-4;
-    }
-
-    &__intro {
-        font-size: 12px;
-        font-weight: 400;
-        max-width: 800px;
-        @apply uppercase tracking-wider mb-8;
-    }
-} */
+@reference "~/assets/css/main.css";
 
 .events {
   &__nav {
@@ -184,9 +154,11 @@ function changePanel(newPanel, key) {
   &__container {
     @apply flex flex-col justify-center items-center w-full;
 
-    @media (min-width: theme('screens.md')) {}
+    @media (min-width: 48rem) {
+    }
 
-    @media (min-width: theme('screens.md')) {}
+    @media (min-width: 48rem) {
+    }
   }
 
   .transition-container {

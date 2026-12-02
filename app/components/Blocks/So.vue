@@ -1,15 +1,12 @@
-<script setup>
-const props = defineProps({
-  height: {
-    type: String,
-    default: '4px',
-  },
-})
+<script setup lang="ts">
+withDefaults(defineProps<{ height?: string }>(), { height: '4px' })
 </script>
 <template>
   <span class="so">So</span>
 </template>
 <style scoped>
+@reference "~/assets/css/main.css";
+
 .so {
   @apply relative;
 }
@@ -21,7 +18,7 @@ const props = defineProps({
   width: 100%;
   height: v-bind(height);
   background-color: var(--cyan2);
-  @media (min-width: theme('screens.md')) {
+  @media (min-width: 48rem) {
     bottom: 0px;
   }
 }
