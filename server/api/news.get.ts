@@ -1,4 +1,4 @@
-import type { News } from '#shared/directus/schema'
+import type { News } from '#shared/directus/rows'
 
 export default defineCachedEventHandler(
   () =>

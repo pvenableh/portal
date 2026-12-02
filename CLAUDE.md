@@ -28,7 +28,7 @@ server/
   api/               cached read routes over Directus (+ ChamberMaster feed)
   utils/             directus.ts (clients), cache.ts, chambermaster.ts
 shared/
-  directus/schema.ts Directus types
+  directus/schema.ts generated Directus types; rows.ts the row shapes the routes return
   types/portal.ts    shapes shared by app and server
 build/               vue-style-nesting.ts (Vite plugin, see "Styles")
 scripts/             check-ui.mjs, generate-types.mjs
@@ -64,11 +64,11 @@ tests/               Vitest
   `withDirectusRetry`. The admin `DIRECTUS_TOKEN` is for `scripts/` only: never read it in app code, never deploy it.
 - A route decides its own query; nothing from the browser is passed through to Directus. Cached routes use
   `defineCachedEventHandler(handler, readCache)` (five minutes, stale-while-revalidate).
-- Types: `shared/directus/schema.ts`. It is hand-written for now (see the TODO at its top); `pnpm generate:types`
-  overwrites it from the live schema with `DIRECTUS_URL=... DIRECTUS_TOKEN=... pnpm generate:types` (a token that can
-  read the schema, passed in the shell, never committed). Import explicitly: `import type { Project } from
-  '#shared/directus/schema'`; it is not in `shared/types/` because auto-imported names like `Event` would shadow DOM
-  globals.
+- Types: `shared/directus/schema.ts` is generated, never edited: `DIRECTUS_URL=https://manage.so-tier.com DIRECTUS_TOKEN=<token
+  that can read the schema> pnpm generate:types` (token passed in the shell, never committed). `shared/directus/rows.ts`
+  holds the hand-written shapes the read routes return, with their relations expanded; templates import those
+  (`import type { Project } from '#shared/directus/rows'`). Neither lives in `shared/types/`: auto-imported names like
+  `Event` would shadow DOM globals.
 
 ## Secrets and environment
 
@@ -99,4 +99,4 @@ The shadcn base components use `@lucide/vue` internally; that is CLI output, lea
 - pnpm. Two-space indent, single quotes, no semicolons (Prettier: `pnpm format`).
 - `pnpm dev`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:ui`, `pnpm test`.
 - `<script setup lang="ts">` in every component.
-- Pages fetch with `useFetch('/api/...')`, then pass typed rows (from `#shared/directus/schema`) to components.
+- Pages fetch with `useFetch('/api/...')`, then pass typed rows (from `#shared/directus/rows`) to components.

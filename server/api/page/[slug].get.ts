@@ -1,4 +1,4 @@
-import type { Page } from '#shared/directus/schema'
+import type { Page } from '#shared/directus/rows'
 
 // The heading block at the top of each page (title word, caption, background image), keyed by the page's route name.
 export default defineCachedEventHandler(async (event) => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DevelopmentOpportunity } from '#shared/directus/schema'
+import type { DevelopmentOpportunity } from '#shared/directus/rows'
 
 const route = useRoute()
 const assetUrl = useAssetUrl()

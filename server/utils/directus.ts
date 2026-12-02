@@ -20,16 +20,20 @@ export function getPublicDirectus() {
 
 type Query = Record<string, unknown>
 
+/** The (non-singleton) collections the portal reads. Add a name here when a route reads a new one. */
+type PortalCollection =
+  'pages' | 'news' | 'partners' | 'industries' | 'projects' | 'development_opportunities' | 'events' | 'assets'
+
 /**
  * Reads items from one collection with the public client. The route decides the query: callers never pass a query
  * through from the browser. Failures answer 502 instead of leaking Directus's error.
  */
-export async function readCollection<T>(collection: keyof Schema, query: Query = {}): Promise<T[]> {
+export async function readCollection<T>(collection: PortalCollection, query: Query = {}): Promise<T[]> {
   try {
     const items = await getPublicDirectus().request(readItems(collection, query as never))
     return items as unknown as T[]
   } catch (error) {
-    console.error(`directus: reading ${String(collection)} failed`, error)
+    console.error(`directus: reading ${collection} failed`, error)
     throw createError({ statusCode: 502, statusMessage: 'The content service did not answer' })
   }
 }

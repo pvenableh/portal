@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PortalEvent } from '#shared/directus/schema'
+import type { PortalEvent } from '#shared/directus/rows'
 
 const props = withDefaults(defineProps<{ events?: PortalEvent[] }>(), { events: () => [] })
 

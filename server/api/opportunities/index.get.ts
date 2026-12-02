@@ -1,4 +1,4 @@
-import type { DevelopmentOpportunity } from '#shared/directus/schema'
+import type { DevelopmentOpportunity } from '#shared/directus/rows'
 
 export default defineCachedEventHandler(
   () =>

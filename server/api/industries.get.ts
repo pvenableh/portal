@@ -1,4 +1,4 @@
-import type { Industry } from '#shared/directus/schema'
+import type { Industry } from '#shared/directus/rows'
 
 export default defineCachedEventHandler(
   () =>

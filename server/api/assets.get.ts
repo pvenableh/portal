@@ -1,4 +1,4 @@
-import type { Asset } from '#shared/directus/schema'
+import type { Asset } from '#shared/directus/rows'
 
 export default defineCachedEventHandler(
   () =>

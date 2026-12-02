@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Partner } from '#shared/directus/schema'
+import type { Partner } from '#shared/directus/rows'
 
 const props = withDefaults(
   defineProps<{ partners?: Partner[]; title?: string; subtitle?: string; label?: string; category: string }>(),

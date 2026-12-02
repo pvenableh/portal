@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
-import type { Project } from '#shared/directus/schema'
+import type { Project } from '#shared/directus/rows'
 
 const props = defineProps<{ markerId: string; item: Project }>()
 const markerRef = ref<HTMLElement | null>(null)
