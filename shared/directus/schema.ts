@@ -85,7 +85,7 @@ export interface BlockFactHero {
 export interface Businesse {
 	/** @primaryKey */
 	id: number;
-	status?: 'published' | 'draft' | 'archived';
+	status?: 'published' | 'draft' | 'in_review' | 'archived';
 	sort?: number | null;
 	user_created?: DirectusUser | string | null;
 	date_created?: string | null;
@@ -105,6 +105,8 @@ export interface Businesse {
 	update_it?: boolean | null;
 	logo?: DirectusFile | string | null;
 	slug?: string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
 }
 
 export interface Comment {
@@ -164,7 +166,7 @@ export interface County {
 export interface DevelopmentOpportunity {
 	/** @primaryKey */
 	id: string;
-	status?: 'published' | 'draft' | 'archived';
+	status?: 'published' | 'draft' | 'in_review' | 'archived';
 	sort?: number | null;
 	user_created?: DirectusUser | string | null;
 	date_created?: string | null;
@@ -190,6 +192,8 @@ export interface DevelopmentOpportunity {
 	attributes?: string | null;
 	impact?: string | null;
 	url?: string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
 	images?: DevelopmentOpportunitiesFile[] | string[];
 	counties?: DevelopmentOpportunitiesCounty[] | string[];
 	partners?: DevelopmentOpportunitiesPartner[] | string[];
@@ -233,7 +237,7 @@ export interface Event {
 	link_title?: string | null;
 	owner?: string | null;
 	sort?: number | null;
-	status?: 'published' | 'draft' | 'deleted';
+	status?: 'published' | 'draft' | 'in_review' | 'deleted';
 	tags?: string[] | null;
 	time?: string | null;
 	title?: string | null;
@@ -252,6 +256,8 @@ export interface Event {
 	county?: County | string | null;
 	category?: 'business' | 'fun' | null;
 	date_updated?: string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
 }
 
 export interface Industry {
@@ -388,6 +394,29 @@ export interface Invite {
 	date_created?: string | null;
 }
 
+export interface Journey {
+	/** @primaryKey */
+	id: string;
+	status?: 'published' | 'draft' | 'archived';
+	sort?: number | null;
+	/** @description In the visitor's voice, e.g. "I want to grow my business". */
+	question?: string;
+	/** @description One line under the question. */
+	description?: string | null;
+	icon?: string | null;
+	/** @description Other ways people ask this. Feeds the question-based search. */
+	search_phrases?: string[] | null;
+	/** @description Where the tile goes: a path on the site (/partners?need=site-selection) or a full URL. */
+	destination?: string;
+	/** @description The call to action at the end of the destination page. */
+	next_step_label?: string | null;
+	next_step_url?: string | null;
+	user_created?: DirectusUser | string | null;
+	date_created?: string | null;
+	user_updated?: DirectusUser | string | null;
+	date_updated?: string | null;
+}
+
 export interface Membership {
 	/** @primaryKey */
 	id: string;
@@ -444,8 +473,12 @@ export interface New {
 	/** @description Select this if this news article is an external link. */
 	external_article?: boolean | null;
 	image?: DirectusFile | string | null;
-	status?: 'published' | 'draft' | 'archived' | null;
+	status?: 'published' | 'draft' | 'in_review' | 'archived' | null;
 	summit?: Summit | string | null;
+	/** @description Portal: the partner this story belongs to (lets that partner's people manage it). */
+	partner?: Partner | string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
 }
 
 export interface Notification {
@@ -508,6 +541,29 @@ export interface PartnerCategory {
 	status?: 'published' | 'draft' | 'archived';
 	user_created?: DirectusUser | string | null;
 	user_updated?: DirectusUser | string | null;
+	/** @description Portal: what this service means, for the partner finder. */
+	description?: string | null;
+	icon?: string | null;
+	/** @description Portal: the visitor-voice line, e.g. "I need help finding a site for my business". */
+	need?: string | null;
+	/** @description Portal: other ways people ask for this service. */
+	search_phrases?: string[] | null;
+}
+
+export interface PartnerMember {
+	/** @primaryKey */
+	id: string;
+	/** @description "<user id>:<partner id>" — one row per person and partner. */
+	unique_key?: string;
+	user?: DirectusUser | string;
+	partner?: Partner | string;
+	/** @description owner: can also add and remove the partner's other people (through staff in v1). editor: edits the profile and content. */
+	role?: 'owner' | 'editor';
+	/** @description pending: invited, not accepted yet. Only active rows grant anything. */
+	status?: 'active' | 'pending' | 'removed';
+	invited_by?: DirectusUser | string | null;
+	date_created?: string | null;
+	date_updated?: string | null;
 }
 
 export interface Partner {
@@ -536,6 +592,19 @@ export interface Partner {
 	location?: string | null;
 	slug?: string | null;
 	description?: string | null;
+	/** @description Portal: phrases that should find this partner in search. */
+	search_phrases?: string[] | null;
+}
+
+export interface PartnersService {
+	/** @primaryKey */
+	id: number;
+	/** @description "<partner id>:<category id>" — one row per partner and service. Written by the back-fill and the portal server. */
+	unique_key?: string;
+	partners_id?: Partner | string;
+	partner_categories_id?: PartnerCategory | string;
+	sort?: number | null;
+	date_created?: string | null;
 }
 
 export interface PasswordResetToken {
@@ -550,6 +619,78 @@ export interface PasswordResetToken {
 	requested_ip?: string | null;
 	/** @description ST8 app this row belongs to. */
 	app?: 'insider' | 'summit' | 'portal' | null;
+	date_created?: string | null;
+}
+
+export interface PodcastEpisode {
+	/** @primaryKey */
+	id: string;
+	/** @description draft → in_review (submitted) → published (staff only) → archived. Returned items go back to draft. */
+	status?: 'draft' | 'in_review' | 'published' | 'archived';
+	sort?: number | null;
+	show?: PodcastShow | string | null;
+	title?: string;
+	slug?: string | null;
+	summary?: string | null;
+	/** @description MP3 upload. Leave empty for an embed. */
+	audio?: DirectusFile | string | null;
+	/** @description YouTube or Spotify link, used when there is no MP3. */
+	embed_url?: string | null;
+	duration_seconds?: number | null;
+	published_on?: string | null;
+	image?: DirectusFile | string | null;
+	transcript?: string | null;
+	search_phrases?: string[] | null;
+	partner?: Partner | string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
+	user_created?: DirectusUser | string | null;
+	date_created?: string | null;
+	user_updated?: DirectusUser | string | null;
+	date_updated?: string | null;
+}
+
+export interface PodcastShow {
+	/** @primaryKey */
+	id: string;
+	/** @description draft → in_review (submitted) → published (staff only) → archived. Returned items go back to draft. */
+	status?: 'draft' | 'in_review' | 'published' | 'archived';
+	sort?: number | null;
+	title?: string;
+	slug?: string | null;
+	description?: string | null;
+	cover?: DirectusFile | string | null;
+	partner?: Partner | string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
+	user_created?: DirectusUser | string | null;
+	date_created?: string | null;
+	user_updated?: DirectusUser | string | null;
+	date_updated?: string | null;
+	episodes?: PodcastEpisode[] | string[];
+}
+
+export interface PortalGlobals {
+	/** @primaryKey */
+	id: number;
+	/** @description Show the "Ask SO-TIER" AI answer above search results. Off = search still works. */
+	ask_ai_enabled?: boolean | null;
+	/** @description Extra addresses the review email goes to, besides portal moderators and admins. */
+	review_notify_emails?: string[] | null;
+	user_updated?: DirectusUser | string | null;
+	date_updated?: string | null;
+}
+
+export interface PortalReview {
+	/** @primaryKey */
+	id: string;
+	target_collection?: string;
+	/** @description Primary key of the item (as text). */
+	target_item?: string;
+	action?: 'submitted' | 'approved' | 'returned' | 'unpublished' | 'archived';
+	/** @description Shown to the submitter for a return. */
+	note?: string | null;
+	by?: DirectusUser | string | null;
 	date_created?: string | null;
 }
 
@@ -617,6 +758,30 @@ export interface ProjectsCounty {
 	sort?: number | null;
 }
 
+export interface Promotion {
+	/** @primaryKey */
+	id: string;
+	/** @description draft → in_review (submitted) → published (staff only) → archived. Returned items go back to draft. */
+	status?: 'draft' | 'in_review' | 'published' | 'archived';
+	sort?: number | null;
+	partner?: Partner | string | null;
+	kind?: 'chamber' | 'small_business' | 'media_partner' | 'other' | null;
+	title?: string;
+	blurb?: string | null;
+	image?: DirectusFile | string | null;
+	link_url?: string | null;
+	link_label?: string | null;
+	placement?: 'discover_featured' | 'discover_spotlight' | null;
+	starts_on?: string | null;
+	ends_on?: string | null;
+	/** @description Portal: the signed-in person who submitted this through so-tier.com/manage. Set by the portal server; used to list and edit their own submissions. */
+	submitted_by?: DirectusUser | string | null;
+	user_created?: DirectusUser | string | null;
+	date_created?: string | null;
+	user_updated?: DirectusUser | string | null;
+	date_updated?: string | null;
+}
+
 export interface PushSubscription {
 	/** @primaryKey */
 	id: string;
@@ -673,6 +838,22 @@ export interface Report {
 	reviewed_at?: string | null;
 	/** @description ST8 app this row belongs to. */
 	app?: 'insider' | 'summit' | 'portal' | null;
+	date_created?: string | null;
+}
+
+export interface SearchMisse {
+	/** @primaryKey */
+	id: string;
+	/** @description The normalised query (lower case, single spaces). One row per query. */
+	unique_key?: string;
+	/** @description As first typed (trimmed, at most 200 characters). */
+	query?: string;
+	count?: number | null;
+	first_seen?: string | null;
+	last_seen?: string | null;
+	/** @description Tick once a phrase covers it. */
+	resolved?: boolean | null;
+	staff_note?: string | null;
 	date_created?: string | null;
 }
 
@@ -1751,6 +1932,7 @@ export interface Schema {
 	in_saves: InSaf[];
 	invite_redemptions: InviteRedemption[];
 	invites: Invite[];
+	journeys: Journey[];
 	memberships: Membership[];
 	moderation_log: ModerationLog[];
 	news: New[];
@@ -1758,15 +1940,23 @@ export interface Schema {
 	page_blocks: PageBlock[];
 	pages: Page[];
 	partner_categories: PartnerCategory[];
+	partner_members: PartnerMember[];
 	partners: Partner[];
+	partners_services: PartnersService[];
 	password_reset_tokens: PasswordResetToken[];
+	podcast_episodes: PodcastEpisode[];
+	podcast_shows: PodcastShow[];
+	portal_globals: PortalGlobals;
+	portal_reviews: PortalReview[];
 	profiles: Profile[];
 	profiles_counties: ProfilesCounty[];
 	projects: Project[];
 	projects_counties: ProjectsCounty[];
+	promotions: Promotion[];
 	push_subscriptions: PushSubscription[];
 	reactions: Reaction[];
 	reports: Report[];
+	search_misses: SearchMisse[];
 	seo: Seo[];
 	speakers: Speaker[];
 	speed_tests: SpeedTest[];
@@ -1856,6 +2046,7 @@ export enum CollectionNames {
 	in_saves = 'in_saves',
 	invite_redemptions = 'invite_redemptions',
 	invites = 'invites',
+	journeys = 'journeys',
 	memberships = 'memberships',
 	moderation_log = 'moderation_log',
 	news = 'news',
@@ -1863,15 +2054,23 @@ export enum CollectionNames {
 	page_blocks = 'page_blocks',
 	pages = 'pages',
 	partner_categories = 'partner_categories',
+	partner_members = 'partner_members',
 	partners = 'partners',
+	partners_services = 'partners_services',
 	password_reset_tokens = 'password_reset_tokens',
+	podcast_episodes = 'podcast_episodes',
+	podcast_shows = 'podcast_shows',
+	portal_globals = 'portal_globals',
+	portal_reviews = 'portal_reviews',
 	profiles = 'profiles',
 	profiles_counties = 'profiles_counties',
 	projects = 'projects',
 	projects_counties = 'projects_counties',
+	promotions = 'promotions',
 	push_subscriptions = 'push_subscriptions',
 	reactions = 'reactions',
 	reports = 'reports',
+	search_misses = 'search_misses',
 	seo = 'seo',
 	speakers = 'speakers',
 	speed_tests = 'speed_tests',
