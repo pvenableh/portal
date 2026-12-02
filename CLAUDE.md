@@ -162,6 +162,8 @@ The shadcn base components use `@lucide/vue` internally; that is CLI output, lea
 ## Conventions
 
 - pnpm. Two-space indent, single quotes, no semicolons (Prettier: `pnpm format`).
-- `pnpm dev`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:ui`, `pnpm test`.
+- `pnpm dev`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm check:ui`, `pnpm test` (Vitest), `pnpm test:e2e` (builds with the
+  node preset, then Playwright smoke + axe tests in `e2e/`, signed out, no secrets; `E2E_BASE_URL` targets a running server).
+  Cutover steps are in `docs/cutover-checklist.md`, open problems in `docs/known-issues.md`.
 - `<script setup lang="ts">` in every component.
 - Pages fetch with `useFetch('/api/...')`, then pass typed rows (from `#shared/directus/rows`) to components.
