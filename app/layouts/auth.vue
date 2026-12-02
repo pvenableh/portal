@@ -24,11 +24,11 @@
         </NuxtLink>
         <LayoutThemeToggle class="text-white" />
       </div>
-      <div
+      <main
         class="glass-surface rounded-[var(--st8-auth-panel-radius)] p-6 text-foreground [--input:color-mix(in_oklab,var(--foreground)_24%,transparent)] sm:p-8"
       >
         <slot />
-      </div>
+      </main>
     </div>
   </div>
 </template>

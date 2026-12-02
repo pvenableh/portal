@@ -3,6 +3,8 @@
  * The month calendar: a dot on every day with events, and the chosen day's events beside it. v-calendar draws the grid
  * (client only: it reads the window). The parent has already filtered the events; `past` lets the grid go back in time.
  */
+import { Calendar as VCalendar } from 'v-calendar'
+import 'v-calendar/style.css'
 import type { PortalEvent } from '#shared/directus/rows'
 
 const props = defineProps<{ events: PortalEvent[]; past?: boolean }>()

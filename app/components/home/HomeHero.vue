@@ -4,15 +4,25 @@
  * padding clears it) over the SO-TIER intro photo with a navy scrim. The map artwork and "8 Counties. 1 Region." are the
  * brand's own; the counties keep their slow pulse unless the visitor prefers reduced motion.
  */
-const assetUrl = useAssetUrl()
-const image = `url(${assetUrl('387825b1-f1d4-41d9-aca5-66eff7a8da61')})`
+// The photo is an <img> (not a CSS background) so the browser finds it early and picks a size for the screen.
+const photo = '387825b1-f1d4-41d9-aca5-66eff7a8da61'
 </script>
 
 <template>
   <header
-    class="home-hero relative isolate w-full overflow-hidden bg-brand-navy bg-cover bg-center px-4 pt-[calc(var(--header-h)+var(--safe-top)+2rem)] pb-14 text-white md:px-8 md:pb-20 lg:bg-fixed"
-    :style="{ backgroundImage: image }"
+    class="home-hero relative isolate w-full overflow-hidden bg-brand-navy px-4 pt-[calc(var(--header-h)+var(--safe-top)+2rem)] pb-14 text-white md:px-8 md:pb-20"
   >
+    <NuxtImg
+      :src="photo"
+      alt=""
+      sizes="100vw"
+      width="1600"
+      height="900"
+      format="webp"
+      quality="70"
+      fetchpriority="high"
+      class="absolute inset-0 -z-20 size-full object-cover object-center"
+    />
     <div
       class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-navy/85 via-brand-navy/65 to-brand-navy/90"
       aria-hidden="true"

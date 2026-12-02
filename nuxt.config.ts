@@ -18,7 +18,6 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     'nuxt-mapbox',
     'nuxt-qrcode',
-    'nuxt-swiper',
   ],
 
   // Only .vue files are components: shadcn-vue folders also hold index.ts barrels, which Nuxt would register twice.
@@ -44,8 +43,7 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-title', content: 'SO-TIER' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'description', content: '' },
-        { property: 'og:url', content: 'https://so-tier.com' },
+        { name: 'description', content: 'The official gateway to the Southern Tier of New York: discover the region, find partners, sites and events across eight counties.' },
         { property: 'fb:app_id', content: '334107333990799' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'msapplication-TileColor', content: '#ffffff' },
@@ -122,6 +120,85 @@ export default defineNuxtConfig({
       },
       // Switches for sections that are not built yet. Rebuilding So-Tier is hidden for now; NUXT_PUBLIC_FEATURES_REBUILDING=true turns the nav item on.
       features: { rebuilding: false, search: true, accounts: true },
+    },
+  },
+
+  // Caching, redirects and headers for the public site. Public pages get `swr`: Nitro (ISR on Vercel) renders them signed
+  // out and shares one copy for five minutes (st8-auth's st8-cached-pages plugin drops cookies for these routes, and the
+  // account menu is client-only). The workspace, auth pages and anything under /api/auth never get a cache rule.
+  routeRules: {
+    '/': { swr: 300 },
+    '/partners': { swr: 300 },
+    '/partners/**': { swr: 300 },
+    '/discover-southern-tier': { swr: 300 },
+    '/industries': { swr: 300 },
+    '/public-investments': { swr: 300 },
+    '/development-opportunities': { swr: 300 },
+    '/development-opportunities/**': { swr: 300 },
+    '/events': { swr: 300 },
+    '/news-stories': { swr: 300 },
+    '/rebuilding-so-tier': { swr: 300 },
+    '/rebuilding-so-tier/**': { swr: 300 },
+
+    // Old or guessable addresses of sections that exist under another name.
+    '/discover': { redirect: { to: '/discover-southern-tier', statusCode: 301 } },
+    '/industry': { redirect: { to: '/industries', statusCode: 301 } },
+    '/investments': { redirect: { to: '/public-investments', statusCode: 301 } },
+    '/opportunities': { redirect: { to: '/development-opportunities', statusCode: 301 } },
+    '/news': { redirect: { to: '/news-stories', statusCode: 301 } },
+    '/stories': { redirect: { to: '/news-stories', statusCode: 301 } },
+    '/partner': { redirect: { to: '/partners', statusCode: 301 } },
+    '/rebuilding': { redirect: { to: '/rebuilding-so-tier', statusCode: 301 } },
+    '/podcast': { redirect: { to: '/rebuilding-so-tier/podcast', statusCode: 301 } },
+    '/podcasts': { redirect: { to: '/rebuilding-so-tier/podcast', statusCode: 301 } },
+    '/signin': { redirect: { to: '/login', statusCode: 301 } },
+    '/register': { redirect: { to: '/auth/register', statusCode: 301 } },
+
+    // Public read routes: the CDN may hold them for five minutes (the handlers cache too). Search answers vary by query
+    // and the Ask route is a POST, so they are left out.
+    '/api/partners/**': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/services/**': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/industries': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/projects': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/opportunities/**': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/news': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/events': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/chambermaster-events': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/assets': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    '/api/housing-callout': { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+
+    // Not for search engines.
+    '/styleguide': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/manage/**': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/login': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/auth/**': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+
+    // Security headers on everything. CSP: Mapbox GL needs blob workers and its own API/tiles/events hosts; podcast
+    // embeds are YouTube (no-cookie), Spotify and Vimeo; images come from Directus (either instance) so https: is
+    // allowed for img/media. Inline scripts and styles are Nuxt's own payload, color-mode and Vue's scoped styles.
+    '/**': {
+      headers: {
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'x-frame-options': 'SAMEORIGIN',
+        'permissions-policy': 'camera=(), microphone=(), payment=(), geolocation=(self)',
+        'content-security-policy': [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline' blob:",
+          "style-src 'self' 'unsafe-inline' https://api.mapbox.com",
+          "img-src 'self' data: blob: https:",
+          "media-src 'self' https:",
+          "font-src 'self' data:",
+          "connect-src 'self' https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com",
+          "worker-src 'self' blob:",
+          "child-src 'self' blob:",
+          'frame-src https://www.youtube-nocookie.com https://open.spotify.com https://player.vimeo.com',
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'self'",
+          "frame-ancestors 'self'",
+        ].join('; '),
+      },
     },
   },
 

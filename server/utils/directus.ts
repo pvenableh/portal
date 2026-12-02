@@ -47,6 +47,8 @@ export function getUserDirectus(token: string) {
 
 type Query = Record<string, unknown>
 
+const INTERNAL_FIELDS = ['owner', 'user_created', 'user_updated', 'submitted_by']
+
 /** The (non-singleton) collections the portal reads. Add a name here when a route reads a new one. */
 type PortalCollection =
   'pages' | 'news' | 'partners' | 'industries' | 'projects' | 'development_opportunities' | 'events' | 'assets'
@@ -57,7 +59,9 @@ type PortalCollection =
  */
 export async function readCollection<T>(collection: PortalCollection, query: Query = {}): Promise<T[]> {
   try {
-    const items = await getPublicDirectus().request(readItems(collection, query as never))
+    const items = (await getPublicDirectus().request(readItems(collection, query as never))) as Record<string, unknown>[]
+    // Who created or submitted a row is internal: the pages never show it, so it never leaves the server.
+    for (const item of items) for (const key of INTERNAL_FIELDS) delete item[key]
     return items as unknown as T[]
   } catch (error) {
     console.error(`directus: reading ${collection} failed`, error)

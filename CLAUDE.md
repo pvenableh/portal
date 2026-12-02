@@ -8,7 +8,7 @@ ST8 Directus at manage.so-tier.com (also used by Insider and Summit). The upgrad
 
 Nuxt 4 (`app/` + `server/` + `shared/`), Vue 3, Tailwind 4 (CSS-first, `@tailwindcss/vite`, tokens in `@theme` in
 `app/assets/css/main.css`, no `tailwind.config.js`), shadcn-vue on reka-ui, `@directus/sdk` 27 (server only),
-`@nuxt/image` (directus provider), `@nuxt/icon` (local Iconify sets), Mapbox (`nuxt-mapbox`), Swiper (`nuxt-swiper`),
+`@nuxt/image` (directus provider), `@nuxt/icon` (local Iconify sets), Mapbox (`nuxt-mapbox`),
 v-calendar, `nuxt-qrcode`. pnpm 10, Node 22+. Deployed to Vercel (Node preset, not edge).
 
 Versions are picked so the shared `@hue-studios/st8-layers` can be added later: Nuxt >= 4.6, `@directus/sdk` ^27,
