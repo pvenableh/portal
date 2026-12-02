@@ -29,7 +29,8 @@
   --color-accent-brand: var(--accent-brand);
 }
 
-:root {
+:root,
+.light {
   color-scheme: light;
 
   /* Solid surfaces: all content lives on these. */

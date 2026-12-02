@@ -23,7 +23,10 @@ const props = withDefaults(
 )
 const open = defineModel<boolean>('open', { default: false })
 
-const isPhone = useMediaQuery('(max-width: 767px)')
+const mounted = useMounted()
+const query = useMediaQuery('(max-width: 767px)')
+// Server and first client render agree (dialog); the phone sheet takes over after mount.
+const isPhone = computed(() => mounted.value && query.value)
 const haptic = useHaptic()
 
 const CLOSE_MS = 280
@@ -34,7 +37,6 @@ const dragging = ref(false)
 const entered = ref(false)
 const closing = ref(false)
 let startY = 0
-let startT = 0
 let lastY = 0
 let lastT = 0
 let velocity = 0
@@ -75,7 +77,7 @@ function requestClose() {
 function onDown(e: PointerEvent) {
   dragging.value = true
   startY = lastY = e.clientY
-  startT = lastT = e.timeStamp
+  lastT = e.timeStamp
   velocity = 0
   ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 }

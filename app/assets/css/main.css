@@ -75,7 +75,8 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
+:root,
+.light {
   --background: #ffffff;
   --foreground: #011529;
   --card: oklch(1 0 0);

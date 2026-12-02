@@ -20,7 +20,7 @@ Versions are picked so the shared `@hue-studios/st8-layers` can be added later: 
 app/
   assets/css/        main.css (Tailwind, @theme tokens, shadcn theme), fonts.css (self-hosted Proxima Nova, Bauer Bodoni)
   components/ui/     shadcn-vue CLI output only (see the UI rule)
-  components/app/    shared wrappers (AppButton)
+  components/app/    App* wrappers on the shadcn base (see Design system)
   components/<area>/ feature components (Blocks, Cards, Events, Layout, Partners, Projects, Icons, Map*.vue)
   composables/       useAssetUrl, useMapMarker, useScreen
   layouts/ pages/ plugins/ utils/
@@ -77,6 +77,49 @@ ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_AC
 `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN`) come from runtime config. Without a Mapbox token the maps are hidden and the rest of
 the page still renders.
 
+## Design system (session 2)
+
+Visual language: SO-TIER's own brand (navy `#011529`, aqua `#00ffff`, Proxima Nova, Bauer Bodoni, the map artwork) in an
+iOS-native, liquid-glass shell. See `.claude/skills/apple-design` and `better-ui`, and look at `/styleguide` (hidden, noindex)
+for every token, material and wrapper in light and dark.
+
+**Glass rules.** Glass only on chrome and floating controls (header, toolbar, sheets for menus, floating buttons).
+Content sits on solid surfaces (`card-surface`, `ios-group`, `bg-surface-raised`). Never glass on glass: inside a glass
+element use `glass-selected-fill` or a solid. Blur is capped at 20px (`--glass-blur: 18px`). Every material has a solid
+fallback (`@supports`, `prefers-reduced-transparency`, `prefers-contrast: more`).
+
+**Files** in `app/assets/css/`: `main.css` (Tailwind, brand `@theme`, shadcn theme), `tokens.css` (surfaces, glass, motion,
+layout, safe areas, light/dark), `glass.css` (materials and iOS utilities), `transitions.css` (page slide/fade), `fonts.css`.
+
+**Tokens.** Colors: `bg-brand-*` (brand), `bg-surface`, `bg-surface-raised`, `bg-surface-sunken`, `text-ink`, `text-ink-muted`,
+`text-accent-ink`, `bg-glass`, `bg-glass-strong`, `border-glass-border`, plus the shadcn set (`bg-background`, `text-foreground`,
+`bg-primary`...). Motion: `--ease-ios`, `--ease-spring`, `--duration-fast|base|slow`. Radii: `--radius-control|card|panel`.
+Layout: `--header-h`, `--toolbar-h`, `--safe-top|right|bottom|left`. st8-auth: `--st8-auth-radius`, `--st8-auth-panel-radius`
+(and `rounded-panel`, `bg-glass`, `from-page-from`/`to-page-to`). Dark mode is the `.dark` class (from `@nuxtjs/color-mode`, applied
+before first paint); `.light` and `.dark` also work on any subtree.
+
+**Utilities.** `glass`, `glass-bar`, `glass-surface`, `glass-field`, `glass-selected-fill`, `ios-group`, `ios-press`, `eyebrow`,
+`card-surface`, `safe-pt`, `safe-pb`, `pb-toolbar`. Inputs are 16px on iOS.
+
+**Wrappers** in `app/components/app/` (each has a usage note at the top): `AppButton` (variants default, brand, outline,
+secondary, ghost, glass), `AppSheet` (phone bottom sheet with detents, dialog on desktop), `AppDialog`, `AppCard`, `AppSegmented`
+(sliding pill), `AppPageHeader` (hero under the glass header), `AppNextStep` (every page ends with one), `AppEmpty`, `AppSkeleton`.
+
+**Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
+st8-auth pages), `manage.vue` (sidebar on desktop, toolbar on phone; `MANAGE_NAV` is a placeholder). `app/components/Layout/`:
+`Header` (compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (+ More sheet), `Footer`, `ThemeToggle`.
+The header is `fixed`: hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
+
+**Navigation** lives in `shared/utils/navigation.ts` (`NAV_ITEMS`, order = display order = page-slide order). Items with
+`flag` stay hidden until `runtimeConfig.public.features.<flag>` is true (env `NUXT_PUBLIC_FEATURES_REBUILDING=true`). Search and
+accounts flags exist too: `features.search` shows the header search button, which calls `useSearchOpen().open()` (state only; the
+search session builds the UI).
+
+**Behaviour.** `useHaptic()` and `v-haptic` (no-op on iOS Safari; never the only feedback), `useEdgeSwipeBack()` (phones, not in
+the installed PWA, not under reduced motion), `useSlidingThumb()`, `useCompactHeader()`, `useFeatures()`/`useNav()`. Page slides:
+`plugins/page-slide.client.ts` (direction from history, then `navRank`, then parent/child) with a cross-fade under reduced motion.
+PWA: `public/site.webmanifest`, icons in `public/icons/`, `html[data-standalone]` when installed. No service worker.
+
 ## Styles
 
 - Tailwind 4 utilities first; brand colors are `@theme` tokens (`text-brand-aqua`, `bg-brand-navy`), the old CSS variables
@@ -84,10 +127,8 @@ the page still renders.
 - `font-bold` and `font-light` keep their old meaning (they also switch to the Proxima Regular / Thin family), see the
   `@utility` rules in `main.css`.
 - `<style>` blocks that use `@apply` start with `@reference "~/assets/css/main.css";`.
-- Older components nest with `&__element`. `build/vue-style-nesting.ts` flattens that before Tailwind sees it. Write new
-  styles as plain CSS or utilities; delete the plugin when no `&_`/`&-` nesting is left.
-- Colors: glass on chrome and floating controls only, content on solid surfaces (see `.claude/skills/apple-design` and
-  `better-ui`, copied from Earnest).
+- Older components (Map, Calendar, cards, page blocks) still nest with `&__element`; `build/vue-style-nesting.ts` flattens that
+  before Tailwind sees it. Write new styles as plain CSS or utilities; delete the plugin when no `&_`/`&-` nesting is left.
 
 ## Icons
 

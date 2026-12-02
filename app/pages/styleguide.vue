@@ -25,7 +25,7 @@ const surfaces = [
   ['ink-muted', 'bg-ink-muted'],
 ]
 const themes = [
-  { key: 'light', cls: '' },
+  { key: 'light', cls: 'light' },
   { key: 'dark', cls: 'dark' },
 ]
 
