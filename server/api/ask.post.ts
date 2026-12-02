@@ -83,7 +83,10 @@ export default defineEventHandler(async (event): Promise<AskResponse> => {
   if (hit) return hit
 
   // The portal's own name is in nearly every title, so left in it fills the records with pages that merely mention it.
-  const focused = question.replace(/\b(so[\s-]?tier|southern tier\s*(8|eight)?|st\s*8)\b/gi, ' ').replace(/\s+/g, ' ').trim()
+  const focused = question
+    .replace(/\b(so[\s-]?tier|southern tier\s*(8|eight)?|st\s*8)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   const results = rank(entries, focused.length >= 3 ? focused : question, RECORDS)
   if (!results.length) return noAnswer()
 
@@ -122,7 +125,9 @@ export default defineEventHandler(async (event): Promise<AskResponse> => {
       max_tokens: 700,
       output_config: { effort: 'low', format: zodOutputFormat(Reply) },
       system: SYSTEM,
-      messages: [{ role: 'user', content: `<records>\n${records}\n</records>\n\n<question>\n${question}\n</question>` }],
+      messages: [
+        { role: 'user', content: `<records>\n${records}\n</records>\n\n<question>\n${question}\n</question>` },
+      ],
     })
 
     const reply = response.stop_reason === 'end_turn' ? response.parsed_output : null

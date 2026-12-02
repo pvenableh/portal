@@ -26,7 +26,9 @@ export function useSearch(query: Ref<string>) {
   const pending = computed(() => status.value === 'pending' || trimmed.value !== settled.value)
   const failed = computed(() => !!error.value && searchable.value)
   /** True once a settled, searchable query came back with nothing. */
-  const empty = computed(() => searchable.value && !pending.value && !failed.value && current.value.results.length === 0)
+  const empty = computed(
+    () => searchable.value && !pending.value && !failed.value && current.value.results.length === 0,
+  )
 
   const missed = refDebounced(
     computed(() => (empty.value ? settled.value : '')),

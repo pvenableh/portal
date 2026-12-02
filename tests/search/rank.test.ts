@@ -6,23 +6,71 @@ import { isAskable, serviceSlug } from '../../shared/search'
 
 const services = [
   { id: 's1', name: 'Site Selection', slug: 'site-selection', description: null, icon: null, need: null, phrases: [] },
-  { id: 's2', name: 'Incentives & Capital', slug: 'incentives-capital', description: 'Grants and loans.', icon: null, need: 'Show me the money', phrases: ['funding for my plant'] },
+  {
+    id: 's2',
+    name: 'Incentives & Capital',
+    slug: 'incentives-capital',
+    description: 'Grants and loans.',
+    icon: null,
+    need: 'Show me the money',
+    phrases: ['funding for my plant'],
+  },
   { id: 's3', name: 'Start-Up Help', slug: 'start-up-help', description: null, icon: null, need: null, phrases: [] },
 ]
 const partner = (id: number, name: string, serviceIds: string[], extra: Record<string, unknown> = {}) => ({
-  id, partner: name, slug: name.toLowerCase().replace(/\W+/g, '-'), description: null, category: ['Chamber'], city: 'Corning',
-  website: null, phone: null, email: null, logo: null, search_phrases: [], serviceIds, ...extra,
+  id,
+  partner: name,
+  slug: name.toLowerCase().replace(/\W+/g, '-'),
+  description: null,
+  category: ['Chamber'],
+  city: 'Corning',
+  website: null,
+  phone: null,
+  email: null,
+  logo: null,
+  search_phrases: [],
+  serviceIds,
+  ...extra,
 })
 const data = {
   services,
-  partners: [partner(1, 'Tioga County EDP', ['s1']), partner(2, 'Corning Chamber', ['s2', 's3'], { search_phrases: ['glass makers'] })],
+  partners: [
+    partner(1, 'Tioga County EDP', ['s1']),
+    partner(2, 'Corning Chamber', ['s2', 's3'], { search_phrases: ['glass makers'] }),
+  ],
 }
-const empty = { journeys: [], projects: [], opportunities: [], events: [], news: [], industries: [], assets: [], podcasts: [] }
+const empty = {
+  journeys: [],
+  projects: [],
+  opportunities: [],
+  events: [],
+  news: [],
+  industries: [],
+  assets: [],
+  podcasts: [],
+}
 const rows = {
   ...empty,
-  journeys: [{ id: 'j1', question: 'I want to relocate my business', destination: '/partners?need=site-selection', search_phrases: ['move my company here', 'relocate'] }],
-  events: [{ id: 1, title: 'Business After Hours', date: '2030-01-01', description: 'Networking', county: { county: 'Tioga' } }],
-  assets: [{ id: 1, name: 'Site Selection Park', category: 'Parks / Campground / Trails', county: { county: 'Tioga' } }],
+  journeys: [
+    {
+      id: 'j1',
+      question: 'I want to relocate my business',
+      destination: '/partners?need=site-selection',
+      search_phrases: ['move my company here', 'relocate'],
+    },
+  ],
+  events: [
+    {
+      id: 1,
+      title: 'Business After Hours',
+      date: '2030-01-01',
+      description: 'Networking',
+      county: { county: 'Tioga' },
+    },
+  ],
+  assets: [
+    { id: 1, name: 'Site Selection Park', category: 'Parks / Campground / Trails', county: { county: 'Tioga' } },
+  ],
 }
 const entries = entriesFrom(rows as never, data as never)
 
@@ -34,7 +82,7 @@ describe('tokenize', () => {
     expect(tokenize('help')).toEqual(['help'])
   })
   it('normalises apostrophes and markup', () => {
-    expect(norm("<b>Don’t</b> stop")).toBe('dont stop')
+    expect(norm('<b>Don’t</b> stop')).toBe('dont stop')
   })
 })
 
@@ -63,8 +111,16 @@ describe('rank', () => {
   })
 
   it('weights a whole-word hit above a hit inside a longer word', () => {
-    const a = rank([{ kind: 'page', title: 'Plan', url: '/a', haystacks: [{ text: 'plan', weight: 4 }] }], 'plan', 1)[0]!
-    const b = rank([{ kind: 'page', title: 'Planet', url: '/b', haystacks: [{ text: 'planet', weight: 4 }] }], 'plan', 1)[0]!
+    const a = rank(
+      [{ kind: 'page', title: 'Plan', url: '/a', haystacks: [{ text: 'plan', weight: 4 }] }],
+      'plan',
+      1,
+    )[0]!
+    const b = rank(
+      [{ kind: 'page', title: 'Planet', url: '/b', haystacks: [{ text: 'planet', weight: 4 }] }],
+      'plan',
+      1,
+    )[0]!
     expect(a.score).toBeGreaterThan(b.score)
   })
 
@@ -121,7 +177,12 @@ describe('groupResults', () => {
     expect(groups[0]!.results[0]!.score).toBeGreaterThanOrEqual(groups.at(-1)!.results[0]!.score)
   })
   it('caps a long tail of one type', () => {
-    const many = Array.from({ length: 30 }, (_, i) => ({ kind: 'asset' as const, title: `A${i}`, url: '/', score: 30 - i }))
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      kind: 'asset' as const,
+      title: `A${i}`,
+      url: '/',
+      score: 30 - i,
+    }))
     expect(groupResults(many, 40)[0]!.results).toHaveLength(3)
   })
   it('caps the whole response', () => {

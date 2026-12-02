@@ -49,7 +49,14 @@ export const SERVICE_DEFAULTS: Record<string, { need: string; phrases: string[] 
   },
   'talent connection / workforce': {
     need: 'I need to hire or train workers',
-    phrases: ['hire employees', 'find workers', 'job training', 'workforce development', 'recruit talent', 'internships'],
+    phrases: [
+      'hire employees',
+      'find workers',
+      'job training',
+      'workforce development',
+      'recruit talent',
+      'internships',
+    ],
   },
   'manufacturing help': {
     need: 'I run a factory and need manufacturing support',
@@ -96,7 +103,14 @@ export const STATIC_PAGES: { title: string; url: string; summary: string; need: 
     url: '/discover-southern-tier',
     summary: 'The region on a map: attractions, parks, museums, colleges, airports and more.',
     need: 'I want to explore the region',
-    phrases: ['discover the region', 'map of the southern tier', 'things to see', 'what is here', 'regional assets', 'live and work here'],
+    phrases: [
+      'discover the region',
+      'map of the southern tier',
+      'things to see',
+      'what is here',
+      'regional assets',
+      'live and work here',
+    ],
   },
   {
     title: 'Industries',
@@ -124,7 +138,13 @@ export const STATIC_PAGES: { title: string; url: string; summary: string; need: 
     url: '/development-opportunities',
     summary: 'Properties and projects looking for investors, tenants and buyers.',
     need: 'I am looking for property or a project to invest in',
-    phrases: ['properties for sale', 'real estate opportunities', 'sites for development', 'invest in the southern tier', 'shovel ready'],
+    phrases: [
+      'properties for sale',
+      'real estate opportunities',
+      'sites for development',
+      'invest in the southern tier',
+      'shovel ready',
+    ],
   },
   {
     title: 'Events',

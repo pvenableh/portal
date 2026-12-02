@@ -42,7 +42,9 @@ const isExternal = (url: string) => /^https?:\/\//i.test(url)
 
 const formatDate = (value: unknown) => {
   const d = new Date(`${String(value).slice(0, 10)}T12:00:00`)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  return Number.isNaN(d.getTime())
+    ? ''
+    : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
 const today = () => {
@@ -70,7 +72,17 @@ const READS = {
     }).then((rows) => rows ?? []),
   projects: () =>
     readPublic('projects', {
-      fields: ['id', 'name', 'description', 'category', 'sponsor', 'investor', 'year_awarded', 'total_amount_awarded', 'counties.counties_id.county'],
+      fields: [
+        'id',
+        'name',
+        'description',
+        'category',
+        'sponsor',
+        'investor',
+        'year_awarded',
+        'total_amount_awarded',
+        'counties.counties_id.county',
+      ],
       filter: { status: { _neq: 'archived' } },
       limit: -1,
     }),
@@ -129,9 +141,14 @@ export function entriesFrom(
       title: s.name,
       url: `/partners?need=${s.slug}`,
       need,
-      summary: blurb(s.description) ?? (partners.length ? `${partners.length} partner${partners.length === 1 ? '' : 's'} offer this.` : undefined),
+      summary:
+        blurb(s.description) ??
+        (partners.length ? `${partners.length} partner${partners.length === 1 ? '' : 's'} offer this.` : undefined),
       phrases,
-      context: plain(s.description, partners.length ? `Partners offering it: ${partners.slice(0, 10).join(', ')}.` : ''),
+      context: plain(
+        s.description,
+        partners.length ? `Partners offering it: ${partners.slice(0, 10).join(', ')}.` : '',
+      ),
       completions: completionsOf(s.name, [...(need ? [need] : []), ...phrases]),
       about: [s.name, need, ...phrases].filter(Boolean).join(' '),
       haystacks: [
@@ -150,10 +167,15 @@ export function entriesFrom(
       kind: 'partner',
       title: p.partner,
       url: p.slug ? `/partners/${p.slug}` : '/partners',
-      summary: blurb(p.description) ?? (parent ? `Offers: ${parent}` : p.category.join(', ') || undefined),
+      summary: blurb(p.description) ?? (p.category.join(', ') || undefined),
       parent: parent || undefined,
       phrases: p.search_phrases,
-      context: plain(p.description, parent ? `Services: ${parent}.` : '', p.city ? `Based in ${p.city}.` : '', p.category.length ? `Type: ${p.category.join(', ')}.` : ''),
+      context: plain(
+        p.description,
+        parent ? `Services: ${parent}.` : '',
+        p.city ? `Based in ${p.city}.` : '',
+        p.category.length ? `Type: ${p.category.join(', ')}.` : '',
+      ),
       completions: completionsOf(p.partner, p.search_phrases),
       about: [p.partner, ...p.search_phrases, parent].filter(Boolean).join(' '),
       haystacks: [
@@ -194,7 +216,10 @@ export function entriesFrom(
       kind: 'project',
       title: p.name,
       url: '/public-investments',
-      summary: [p.total_amount_awarded ? `${p.total_amount_awarded} awarded` : '', p.year_awarded, blurb(p.description, 110)].filter(Boolean).join(' · ') || undefined,
+      summary:
+        [p.total_amount_awarded ? `${p.total_amount_awarded} awarded` : '', p.year_awarded, blurb(p.description, 110)]
+          .filter(Boolean)
+          .join(' · ') || undefined,
       parent: counties || undefined,
       context: plain(
         p.total_amount_awarded ? `Amount awarded: ${p.total_amount_awarded}.` : '',
@@ -257,7 +282,9 @@ export function entriesFrom(
       title: n.title,
       url: external ? n.link : '/news-stories',
       external: external || undefined,
-      summary: [n.date_published ? formatDate(n.date_published) : '', blurb(n.article, 110)].filter(Boolean).join(' · ') || undefined,
+      summary:
+        [n.date_published ? formatDate(n.date_published) : '', blurb(n.article, 110)].filter(Boolean).join(' · ') ||
+        undefined,
       context: plain(n.date_published ? `Published ${formatDate(n.date_published)}.` : '', n.article),
       haystacks: [
         { text: norm(n.title), weight: W.title },
@@ -350,7 +377,12 @@ async function build(): Promise<SearchEntry[]> {
       console.warn('[search] could not read services and partners', error?.message ?? error)
       return { services: [], partners: [] }
     }),
-    ...names.map((name) => READS[name]().then((value) => ({ value }), (reason) => ({ reason }))),
+    ...names.map((name) =>
+      READS[name]().then(
+        (value) => ({ value }),
+        (reason) => ({ reason }),
+      ),
+    ),
   ])
   const failed = names.filter((_, i) => 'reason' in settled[i]!)
   // While a previous index is held, a partial build is refused and the stale one is served.

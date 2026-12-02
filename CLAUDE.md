@@ -70,10 +70,36 @@ tests/               Vitest
   (`import type { Project } from '#shared/directus/rows'`). Neither lives in `shared/types/`: auto-imported names like
   `Event` would shadow DOM globals.
 
+## Search and Ask SO-TIER
+
+Question-based search first, an optional AI answer on top. Staff guide: `docs/search-editing-guide.md`.
+
+- `server/utils/searchIndex.ts` builds an in-memory index (five-minute TTL, stale served if a rebuild fails) from
+  services (`partner_categories`), partners (+ services via `partners_services`), journeys, projects, development
+  opportunities, upcoming events, news, industries, assets (name/category/county only), podcast episodes and the static
+  pages (`server/utils/searchDefaults.ts`). `searchRank.ts` is pure (tokenize, weighted `rank`, `suggest`, `related`);
+  keep new ranking logic there so tests reach it without Nuxt. Built-in phrases per service live in `searchDefaults.ts`
+  and are added to whatever staff write; a staff `need` line replaces the built-in one.
+- Routes: `GET /api/search?q=`, `/api/search/{prompts,related}`, `POST /api/search/miss`, `GET /api/services`,
+  `/api/services/<uuid|slug>/partners`, `GET /api/journeys`, `POST /api/ask`. Validate input with zod, return the types in
+  `shared/search/index.ts`.
+- `journeys`, `partners_services`, `podcast_episodes` and `portal_globals` are **not public**: they are read as the Portal
+  Server account (`DIRECTUS_SERVER_TOKEN`, server only, `server/utils/searchData.ts`). With no token those reads are
+  skipped with one warning, partners' services fall back to `service_one`..`service_four`, and Ask is off.
+- The only Directus write the search code makes is `writeSearchMiss` (`search_misses`, create or bump `count`), from
+  `POST /api/search/miss`. A logged no-op without a token. **Never run `pnpm dev` with `DIRECTUS_SERVER_TOKEN` set and
+  search for nonsense: it writes to production.** Test it with the injectable mock client (`tests/search/`).
+- Ask: `claude-haiku-5-5`, off unless `ANTHROPIC_API_KEY` is set **and** `portal_globals.ask_ai_enabled` is true. The key is
+  read from `process.env` at request time, never runtime config. Guards live in `server/utils/askGuards.ts` (JSON +
+  same-origin only, length cap, per-address and per-instance limits, answer cache, no invented contact details). Keep
+  every one when changing the route; the site must work fully with Ask off.
+- UI: `app/components/search/` (`SearchPanel` is the whole experience; `SearchDialog` wraps it with Cmd/Ctrl+K and `/` and
+  must be mounted once in the layout; `/search` is the page). Open it from anywhere with `useSearchOpen()`.
+
 ## Secrets and environment
 
 Names only in `.env.example`; real values live in `.env` (git-ignored) and Vercel. Nothing secret is hard-coded:
-ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` / 
+`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` / 
 `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN`) come from runtime config. Without a Mapbox token the maps are hidden and the rest of
 the page still renders.
 

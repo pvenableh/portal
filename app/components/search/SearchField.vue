@@ -20,7 +20,11 @@ function clear() {
 <template>
   <form role="search" class="relative" @submit.prevent="emit('submit')">
     <label for="portal-search-input" class="sr-only">Search so-tier.com</label>
-    <Icon name="lucide:search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-brand-grey" aria-hidden="true" />
+    <Icon
+      name="lucide:search"
+      class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-brand-grey"
+      aria-hidden="true"
+    />
     <Input
       id="portal-search-input"
       ref="input"

@@ -16,13 +16,23 @@ useEventListener('keydown', (event: KeyboardEvent) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     open.value = !open.value
-  } else if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !typingInField(event) && !open.value) {
+  } else if (
+    event.key === '/' &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !typingInField(event) &&
+    !open.value
+  ) {
     event.preventDefault()
     open.value = true
   }
 })
 
-watch(() => route.fullPath, () => (open.value = false))
+watch(
+  () => route.fullPath,
+  () => (open.value = false),
+)
 watch(open, (isOpen) => {
   if (!isOpen) query.value = ''
 })
@@ -38,7 +48,9 @@ function viewAll() {
     <DialogContent
       class="top-[8vh] flex max-h-[84vh] translate-y-0 flex-col gap-3 overflow-hidden rounded-2xl p-4 sm:max-w-2xl"
       :show-close-button="true"
-      @open-auto-focus.prevent="($event.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>('input')?.focus()"
+      @open-auto-focus.prevent="
+        ($event.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>('input')?.focus()
+      "
     >
       <DialogTitle class="sr-only">Search</DialogTitle>
       <DialogDescription class="sr-only">
@@ -48,7 +60,11 @@ function viewAll() {
         <SearchPanel v-model="query" @choose="open = false" />
       </div>
       <div v-if="query.trim().length >= 2" class="border-t border-brand-grey-light pt-3 text-right">
-        <button type="button" class="text-sm font-bold text-brand-navy underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" @click="viewAll">
+        <button
+          type="button"
+          class="text-sm font-bold text-brand-navy underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          @click="viewAll"
+        >
           Open on the search page
         </button>
       </div>

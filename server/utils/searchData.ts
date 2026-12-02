@@ -27,11 +27,15 @@ function serverClient() {
   if (!token) {
     if (!warnedNoToken) {
       warnedNoToken = true
-      console.warn('[search] DIRECTUS_SERVER_TOKEN is not set: journeys, the partner-service junction, podcast episodes, the Ask switch and the miss log are skipped')
+      console.warn(
+        '[search] DIRECTUS_SERVER_TOKEN is not set: journeys, the partner-service junction, podcast episodes, the Ask switch and the miss log are skipped',
+      )
     }
     return null
   }
-  return createDirectus(useRuntimeConfig().public.directusUrl as string).with(staticToken(token)).with(rest())
+  return createDirectus(useRuntimeConfig().public.directusUrl as string)
+    .with(staticToken(token))
+    .with(rest())
 }
 
 /** Reads every row of a public collection. Throws on failure (callers decide whether that is fatal). */
@@ -50,7 +54,9 @@ export async function readServer(collection: string, query: Query): Promise<Row[
 export async function readAskSwitch(): Promise<boolean> {
   const client = serverClient()
   if (!client) return false
-  const row = (await client.request(readSingleton('portal_globals' as never, { fields: ['ask_ai_enabled'] } as never))) as Row
+  const row = (await client.request(
+    readSingleton('portal_globals' as never, { fields: ['ask_ai_enabled'] } as never),
+  )) as Row
   return row?.ask_ai_enabled === true
 }
 
@@ -127,19 +133,38 @@ async function loadServiceData(): Promise<ServiceData> {
     }),
     readPublic('partners', {
       fields: [
-        'id', 'partner', 'slug', 'description', 'category', 'city', 'website', 'phone', 'email', 'logo', 'search_phrases', 'sort',
-        'service_one', 'service_two', 'service_three', 'service_four',
+        'id',
+        'partner',
+        'slug',
+        'description',
+        'category',
+        'city',
+        'website',
+        'phone',
+        'email',
+        'logo',
+        'search_phrases',
+        'sort',
+        'service_one',
+        'service_two',
+        'service_three',
+        'service_four',
       ],
       filter: { status: { _eq: 'published' } },
       sort: ['sort', 'partner'],
       limit: -1,
     }),
-    readServer('partners_services', { fields: ['partners_id', 'partner_categories_id', 'sort'], sort: ['sort'], limit: -1 }).catch(
-      (error) => {
-        console.warn('[search] could not read partners_services, using the legacy service fields', error?.message ?? error)
-        return null
-      },
-    ),
+    readServer('partners_services', {
+      fields: ['partners_id', 'partner_categories_id', 'sort'],
+      sort: ['sort'],
+      limit: -1,
+    }).catch((error) => {
+      console.warn(
+        '[search] could not read partners_services, using the legacy service fields',
+        error?.message ?? error,
+      )
+      return null
+    }),
   ])
 
   const services: ServiceRow[] = categories
@@ -205,7 +230,10 @@ function directusMissClient(): MissClient | null {
   return {
     async find(key) {
       const rows = (await client.request(
-        readItems('search_misses' as never, { fields: ['id', 'count'], filter: { unique_key: { _eq: key } }, limit: 1 } as never),
+        readItems(
+          'search_misses' as never,
+          { fields: ['id', 'count'], filter: { unique_key: { _eq: key } }, limit: 1 } as never,
+        ),
       )) as Row[]
       return rows[0] as { id: string; count: number | null } | undefined
     },
@@ -218,7 +246,11 @@ function directusMissClient(): MissClient | null {
  * Logs a zero-result search: creates the row, or bumps `count` and `last_seen` when the query was seen before. A logged
  * no-op (returns false) when there is no server token. `client` is injectable for tests.
  */
-export async function writeSearchMiss(query: string, client: MissClient | null = directusMissClient(), now = new Date()): Promise<boolean> {
+export async function writeSearchMiss(
+  query: string,
+  client: MissClient | null = directusMissClient(),
+  now = new Date(),
+): Promise<boolean> {
   if (!client) return false
   const key = missKey(query)
   const stamp = now.toISOString()

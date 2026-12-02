@@ -5,7 +5,13 @@
 import { z } from 'zod'
 import type { ServicePartner } from '#shared/search'
 
-const Params = z.object({ id: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/i) })
+const Params = z.object({
+  id: z
+    .string()
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/i),
+})
 
 export default defineCachedEventHandler(async (event): Promise<ServicePartner[]> => {
   const parsed = Params.safeParse({ id: getRouterParam(event, 'id') })

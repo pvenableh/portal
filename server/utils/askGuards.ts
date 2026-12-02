@@ -79,7 +79,8 @@ export function createSpendLimiter(limits: SpendLimits = DEFAULT_SPEND_LIMITS) {
         const today = Math.floor(now / 86_400_000)
         if (days.size >= limits.maxAddresses && !days.has(address)) {
           for (const [key, d] of days) if (d.day !== today) days.delete(key)
-          for (const [key, hits] of minutes) if (!hits.length || now - hits[hits.length - 1]! >= 60_000) minutes.delete(key)
+          for (const [key, hits] of minutes)
+            if (!hits.length || now - hits[hits.length - 1]! >= 60_000) minutes.delete(key)
           if (days.size >= limits.maxAddresses) {
             return { status: 429, message: 'Ask SO-TIER is busy. Please try again later.', retryAfter: 3600 }
           }

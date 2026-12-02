@@ -16,9 +16,15 @@ export function groupResults(results: SearchResult[], max: number): SearchGroup[
     const list = byKind.get(r.kind) ?? []
     if (list.length < cap) byKind.set(r.kind, [...list, r])
   }
-  const groups: SearchGroup[] = [...byKind].map(([kind, list]) => ({ kind, label: SEARCH_KIND_LABEL[kind], results: list }))
+  const groups: SearchGroup[] = [...byKind].map(([kind, list]) => ({
+    kind,
+    label: SEARCH_KIND_LABEL[kind],
+    results: list,
+  }))
   groups.sort(
-    (a, b) => b.results[0]!.score - a.results[0]!.score || SEARCH_KIND_ORDER.indexOf(a.kind) - SEARCH_KIND_ORDER.indexOf(b.kind),
+    (a, b) =>
+      b.results[0]!.score - a.results[0]!.score ||
+      SEARCH_KIND_ORDER.indexOf(a.kind) - SEARCH_KIND_ORDER.indexOf(b.kind),
   )
   let left = max
   for (const g of groups) {
@@ -28,7 +34,12 @@ export function groupResults(results: SearchResult[], max: number): SearchGroup[
   return groups.filter((g) => g.results.length)
 }
 
-export function buildResponse(query: string, ranked: SearchResult[], suggestions: string[], max: number): SearchResponse {
+export function buildResponse(
+  query: string,
+  ranked: SearchResult[],
+  suggestions: string[],
+  max: number,
+): SearchResponse {
   const groups = groupResults(ranked, max)
   return { query, results: groups.flatMap((g) => g.results), groups, suggestions }
 }

@@ -22,6 +22,8 @@ function focusFirst() {
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+  // The field handles its own ArrowDown (it asks us to focus the first result); don't move on a second time.
+  if ((event.target as HTMLElement).closest('[role=search]')) return
   const list = items()
   const at = list.indexOf(document.activeElement as HTMLElement)
   if (at < 0) return
@@ -71,7 +73,8 @@ function pick(text: string) {
 
       <p v-else-if="failed" class="px-3 py-6 text-brand-grey-dark">
         Search is unavailable right now. You can still browse the
-        <NuxtLink to="/partners" class="font-bold text-brand-navy underline">partners</NuxtLink>.
+        <NuxtLink to="/partners" class="font-bold text-brand-navy underline">partners</NuxtLink>
+        .
       </p>
 
       <p v-else-if="pending" class="px-3 py-6 text-sm text-brand-grey" aria-hidden="true">Searching…</p>
