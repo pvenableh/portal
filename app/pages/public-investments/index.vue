@@ -5,7 +5,9 @@ useHead({ title: 'Public investments' })
 useSeoMeta({ description: 'Public investments that are building the Southern Tier, on a map and in a list.' })
 
 const colorMode = useColorMode()
-const hasMap = !!useRuntimeConfig().public.mapbox?.accessToken
+// Left out without a Mapbox token, or when the map can't draw in this browser (MapAssets emits `unavailable`).
+const mapFailed = ref(false)
+const hasMap = computed(() => !!useRuntimeConfig().public.mapbox?.accessToken && !mapFailed.value)
 const { data: projects, status } = await useFetch<Project[]>('/api/projects', { default: () => [] })
 
 const category = useQueryParam('category')
@@ -118,6 +120,10 @@ onMounted(() => {
         </div>
       </div>
 
+      <p v-if="mapFailed" class="mb-6 flex items-center gap-2 text-sm text-ink-muted" role="status">
+        <Icon name="lucide:map-pin-off" />
+        The map couldn't load in this browser; every project is listed below.
+      </p>
       <div
         v-if="hasMap"
         class="relative mb-8 h-[22rem] overflow-hidden rounded-[var(--radius-panel)] bg-surface-sunken md:h-[30rem]"
@@ -131,6 +137,7 @@ onMounted(() => {
             :items="located"
             :colors="PROJECT_COLORS"
             :fit="active"
+            @unavailable="mapFailed = true"
           />
         </ClientOnly>
         <div v-if="!showMap" class="absolute inset-0 grid place-items-center text-sm text-ink-muted">

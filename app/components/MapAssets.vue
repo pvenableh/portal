@@ -7,6 +7,7 @@
  *   :items       the places to draw (already filtered)
  *   v-model:selected  the place that is open (map flies to it; clicking a dot sets it)
  *   @in-view     ids of the drawn places inside the current viewport (after every move), for the synced list
+ *   @unavailable the map can't draw in this browser (no WebGL 2, or the GPU keeps crashing): the parent drops it
  *
  * `fit` says the filters are narrowing the region: the map then fits the drawn places; otherwise it returns to the
  * whole region. Client only (nuxt-mapbox needs the DOM); the parent reserves the space so nothing shifts.
@@ -28,7 +29,8 @@ const props = withDefaults(defineProps<{ items?: MapPlace[]; colors?: MapColor[]
   mapId: 'discover-map',
 })
 const selected = defineModel<number | null>('selected', { default: null })
-const emit = defineEmits<{ inView: [ids: number[]] }>()
+const emit = defineEmits<{ inView: [ids: number[]]; unavailable: [] }>()
+const { failed, onContextLost, onContextRestored } = useMapFailure(() => emit('unavailable'))
 
 const FALLBACK_COLOR = '#5b7083'
 const REGION_CENTER: [number, number] = [-75.6667233, 42.3673604]
@@ -201,7 +203,9 @@ function showSelected() {
   }
 }
 
-onMounted(() => useMapbox(props.mapId, setup))
+onMounted(() => {
+  if (!failed.value) useMapbox(props.mapId, setup)
+})
 // <MapboxMap> removes the map itself when it unmounts; removing it here too breaks its controls' cleanup.
 onBeforeUnmount(() => {
   map = null
@@ -222,6 +226,7 @@ watch(selected, showSelected)
 
 <template>
   <MapboxMap
+    v-if="!failed"
     :map-id="mapId"
     class="!absolute inset-0 !h-full !w-full"
     :options="{
@@ -231,6 +236,8 @@ watch(selected, showSelected)
       attributionControl: true,
       cooperativeGestures: false,
     }"
+    @webglcontextlost="onContextLost"
+    @webglcontextrestored="onContextRestored"
   >
     <MapboxGeolocateControl position="top-right" />
   </MapboxMap>

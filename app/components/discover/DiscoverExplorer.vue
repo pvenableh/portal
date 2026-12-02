@@ -4,15 +4,16 @@
  * list that stay in step. Filters live in the URL (?category=&county=&q=&place=), so a link or a reload keeps them.
  *
  * Desktop: list on the left, map on the right. Phone: the map, and a "List" button that opens the list in a bottom
- * sheet. Picking a place (from either) flies the map there and opens its card. Without a Mapbox token the map is left
- * out and the list takes the page.
+ * sheet. Picking a place (from either) flies the map there and opens its card. Without a Mapbox token, or when the map
+ * can't draw in this browser (MapAssets emits `unavailable`), the map is left out and the list takes the page.
  */
 import type { Asset } from '#shared/directus/rows'
 
 const props = defineProps<{ assets: Asset[] }>()
 
 const colorMode = useColorMode()
-const hasMap = !!useRuntimeConfig().public.mapbox?.accessToken
+const mapFailed = ref(false)
+const hasMap = computed(() => !!useRuntimeConfig().public.mapbox?.accessToken && !mapFailed.value)
 const category = useQueryParam('category')
 const county = useQueryParam('county')
 const q = useQueryParam('q')
@@ -45,10 +46,10 @@ watch(matching, (list) => {
 
 // The list follows the map: while the map is up it lists what is in view. Without one it lists everything that matches.
 const inView = ref<Set<number> | null>(null)
-const syncing = computed(() => hasMap && inView.value !== null && inView.value.size < matching.value.length)
+const syncing = computed(() => hasMap.value && inView.value !== null && inView.value.size < matching.value.length)
 const synced = computed(() => {
   const ids = inView.value
-  const list = hasMap && ids ? matching.value.filter((item) => ids.has(item.id)) : matching.value
+  const list = hasMap.value && ids ? matching.value.filter((item) => ids.has(item.id)) : matching.value
   return [...list].sort((a, b) => a.name.localeCompare(b.name))
 })
 function onInView(ids: number[]) {
@@ -119,6 +120,10 @@ const directions = (item: Asset) =>
 
     <FiltersChips v-model="category" label="Categories" :options="chipOptions" class="mb-5" />
 
+    <p v-if="mapFailed" class="mb-3 flex items-center gap-2 text-sm text-ink-muted" role="status">
+      <Icon name="lucide:map-pin-off" />
+      The map couldn't load in this browser, so every place is listed instead.
+    </p>
     <div class="gap-4" :class="hasMap ? 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)]' : ''">
       <aside
         class="card-surface min-h-0 flex-col overflow-hidden lg:h-[min(72svh,720px)]"
@@ -148,6 +153,7 @@ const directions = (item: Asset) =>
             :colors="DISCOVER_COLORS"
             :fit="active"
             @in-view="onInView"
+            @unavailable="mapFailed = true"
           />
           <template #fallback><span /></template>
         </ClientOnly>
