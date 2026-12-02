@@ -315,7 +315,7 @@ export function entriesFrom(
     entries.push({
       kind: 'podcast',
       title: p.title,
-      url: `/rebuilding-so-tier#${p.slug || p.id}`,
+      url: p.slug ? `/rebuilding-so-tier/podcast/${p.slug}` : '/rebuilding-so-tier/podcast',
       summary: blurb(p.summary),
       parent: p.show?.title ?? undefined,
       phrases,
