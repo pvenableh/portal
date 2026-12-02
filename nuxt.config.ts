@@ -122,8 +122,8 @@ export default defineNuxtConfig({
         defaultAccess: 'public' as const,
         protectedRoutes: ['/manage/'],
       },
-      // Switches for sections that are not built yet. Rebuilding So-Tier is on; NUXT_PUBLIC_FEATURES_REBUILDING=false hides it.
-      features: { rebuilding: true, search: true, accounts: true },
+      // Switches for sections that are not built yet. Rebuilding So-Tier is hidden for now; NUXT_PUBLIC_FEATURES_REBUILDING=true turns the nav item on.
+      features: { rebuilding: false, search: true, accounts: true },
     },
   },
 

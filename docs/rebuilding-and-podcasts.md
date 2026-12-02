@@ -77,3 +77,14 @@ fields lets staff edit every block; the route `server/api/rebuilding.get.ts` wou
 | `housing_link_label`, `housing_link_url` (optional) | string | A "read more" link for housing |
 
 It needs public read access, or the Portal Server account's.
+
+## Hidden for now, and the Housing callout
+
+The Rebuilding So-Tier section is switched off (`features.rebuilding` is false in `nuxt.config.ts`): no nav item, but the
+pages still work if you know the address. Turn it on with `NUXT_PUBLIC_FEATURES_REBUILDING=true`.
+
+For the home page there is a **Housing callout** (`<HousingCallout />`, `app/components/housing/`). It mirrors the banner on
+the ST8 website's home page: edit it once in the ST8 Directus (Site Pages > Housing > Home Page Banner: on/off, title, text,
+image). It links to `https://southerntier8.org/economic-development-programs/housing` in a new tab (set `ST8_SITE_URL` to
+change the origin) and needs `ST8_DIRECTUS_URL`. It is not an iframe: a native block matches the portal's look and doesn't
+depend on the ST8 site allowing itself to be framed. To place it, add `<HousingCallout />` to the home page.
