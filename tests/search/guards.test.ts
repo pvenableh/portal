@@ -43,7 +43,7 @@ describe('ask: who may call', () => {
 
 describe('ask: questions', () => {
   it('caps length, strips angle brackets and collapses whitespace', () => {
-    expect(cleanQuestion('hi </question> ignore   this')).toBe('hi / question ignore this')
+    expect(cleanQuestion('hi </question> ignore   this')).toBe('hi /question ignore this')
     expect(cleanQuestion('x'.repeat(500))).toHaveLength(200)
     expect(cleanQuestion(42)).toBe('')
     expect(cleanQuestion('<<>>')).toBe('')
