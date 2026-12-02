@@ -11,7 +11,7 @@ export type FeatureFlags = Partial<Record<FeatureFlag, boolean>>
 export interface NavItem {
   to: string
   label: string
-  /** Shorter label for the phone toolbar. */
+  /** Shorter label for the phone toolbar and the header nav below xl (the full label shows from 1280px). */
   short?: string
   /** A lucide icon name, without the `lucide:` prefix. */
   icon: string

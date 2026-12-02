@@ -57,7 +57,17 @@ async function signOut() {
 
 <template>
   <ClientOnly v-if="features.accounts">
-    <AppButton v-if="!loggedIn" :to="signInHref" size="sm" :class="props.placement === 'header' ? 'ml-1' : ''">
+    <AppButton
+      v-if="!loggedIn"
+      :to="signInHref"
+      :variant="props.placement === 'header' ? 'brand' : 'outline'"
+      size="sm"
+      :class="
+        props.placement === 'header'
+          ? 'ml-1 h-10 border-0 px-4 text-[11px] tracking-[0.15em] transition-[height] duration-[var(--duration-slow)] ease-[var(--ease-ios)] in-data-compact:h-8'
+          : ''
+      "
+    >
       Sign in
     </AppButton>
     <DropdownMenu v-else>

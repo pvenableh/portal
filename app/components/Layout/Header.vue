@@ -47,8 +47,8 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
           class="eyebrow relative z-10 rounded-full px-1.5 py-2.5 text-[10px] tracking-[0.1em] whitespace-nowrap text-ink-muted transition-colors hover:text-foreground lg:px-3 lg:text-[11px] lg:tracking-[0.2em] 2xl:px-4"
           :class="{ '!text-foreground': i === activeIndex }"
         >
-          <span class="2xl:hidden">{{ item.short ?? item.label }}</span>
-          <span class="hidden 2xl:inline">{{ item.label }}</span>
+          <span class="xl:hidden">{{ item.short ?? item.label }}</span>
+          <span class="hidden xl:inline">{{ item.label }}</span>
         </NuxtLink>
       </nav>
 
