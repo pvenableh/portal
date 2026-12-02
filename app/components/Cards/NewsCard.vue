@@ -4,80 +4,42 @@ import type { News } from '#shared/directus/rows'
 const props = defineProps<{ article: News }>()
 
 const assetUrl = useAssetUrl()
-const description = computed(() => (props.article.article ? truncateHTML(props.article.article, 120) : ''))
+const excerpt = computed(() => (props.article.article ? truncateHTML(props.article.article, 140) : ''))
+const date = computed(() =>
+  props.article.date_published
+    ? parseDay(props.article.date_published).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '',
+)
 </script>
+
 <template>
-  <div class="relative news-card">
-    <div class="w-full h-60 relative overflow-hidden flex items-center justify-center news-card__image">
+  <article class="card-surface flex h-full flex-col overflow-hidden">
+    <div class="relative aspect-[16/10] bg-brand-navy">
       <img
         v-if="article.image"
         :src="assetUrl(article.image, 'medium')"
-        :alt="article.title + ' image'"
-        class="absolute"
+        :alt="`Photo for ${truncateHTML(article.title, 80)}`"
+        loading="lazy"
+        class="size-full object-cover"
       />
+      <Icon v-else name="lucide:newspaper" class="absolute inset-0 m-auto size-9 text-brand-aqua/70" />
     </div>
-    <div class="relative news-card__content">
-      <h2 class="uppercase font-bold">{{ truncateHTML(article.title, 120) }}</h2>
-      <p class="text-sm">{{ description }}</p>
+    <div class="flex flex-1 flex-col gap-2 p-5">
+      <p v-if="date" class="eyebrow text-ink-muted">
+        <time :datetime="article.date_published ?? undefined">{{ date }}</time>
+      </p>
+      <h2 class="text-lg leading-snug font-bold">{{ truncateHTML(article.title, 120) }}</h2>
+      <p v-if="excerpt" class="text-sm text-ink-muted">{{ excerpt }}</p>
+      <div v-if="article.link" class="mt-auto pt-3">
+        <AppButton :to="article.link" external>
+          {{ article.external_article ? 'Read the article' : 'Read more' }}
+          <Icon :name="article.external_article ? 'lucide:arrow-up-right' : 'lucide:arrow-right'" />
+        </AppButton>
+      </div>
     </div>
-    <a
-      :href="article.link ?? undefined"
-      target="_blank"
-      class="absolute bottom-[10px] uppercase tracking-wide font-bold text-sm text-sky-700"
-    >
-      Read
-      <span v-if="article.external_article">
-        Article
-        <Icon name="lucide:square-arrow-out-up-right" />
-      </span>
-      <span v-else>
-        More
-        <Icon name="lucide:arrow-right" />
-      </span>
-    </a>
-  </div>
+  </article>
 </template>
-<style scoped>
-@reference "~/assets/css/main.css";
-
-.news-card {
-  width: 100%;
-  max-width: 400px;
-
-  border: 1px solid #e5e5e5;
-  border-radius: 5px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  padding-bottom: 1.5rem;
-  @apply mx-auto;
-
-  @media (min-width: 48rem) {
-  }
-
-  &__image {
-    height: 180px;
-    background: rgba(0, 0, 0, 0.25);
-    box-shadow: inset 0px -2px 50px rgba(0, 0, 0, 0.25);
-  }
-
-  &__content {
-    padding: 1rem;
-
-    h2 {
-      font-size: 1rem;
-      margin-bottom: 0.5rem;
-      line-height: 1.2rem;
-    }
-
-    p {
-      font-size: 0.8rem;
-      line-height: 1rem;
-    }
-  }
-
-  a {
-    font-size: 12px;
-    padding-left: 1rem;
-  }
-}
-</style>

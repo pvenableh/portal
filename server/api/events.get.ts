@@ -1,13 +1,31 @@
 import type { PortalEvent } from '#shared/directus/rows'
 
-// Published events from the first day of the current month on, as the old page asked for them.
-export default defineCachedEventHandler(async () => {
-  const now = new Date()
-  const firstDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
-  return readCollection<PortalEvent>('events', {
-    fields: ['*', { partner: ['*'] }],
-    filter: { status: { _eq: 'published' }, date: { _gte: firstDay } },
-    sort: ['start', 'time'],
-    limit: 500,
-  })
-}, readCache)
+// Every published event. The page hides past ones by default and lets the visitor look back, so the route does not cut
+// at today. `in_review` and `draft` rows (a member's submission waiting for staff) are never returned.
+export default defineCachedEventHandler(
+  () =>
+    readCollection<PortalEvent>('events', {
+      fields: [
+        'id',
+        'status',
+        'title',
+        'date',
+        'time',
+        'start',
+        'end',
+        'description',
+        'link',
+        'link_title',
+        'registration_url',
+        'admission',
+        'location',
+        'category',
+        'county.county',
+        { partner: ['id', 'partner', 'website'] },
+      ],
+      filter: { status: { _eq: 'published' } },
+      sort: ['date', 'time'],
+      limit: 1000,
+    }),
+  readCache,
+)

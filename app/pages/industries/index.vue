@@ -4,11 +4,17 @@ import type { StatisticsRow } from '#shared/types/portal'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~/components/ui/tooltip'
 
-const route = useRoute()
+useHead({ title: 'Industries' })
+useSeoMeta({ description: 'Jobs by industry in each of the eight Southern Tier counties.' })
 
-const { data: industries } = await useFetch<Industry[]>('/api/industries', { default: () => [] })
+const { data: industries, status } = await useFetch<Industry[]>('/api/industries', { default: () => [] })
 
 const COUNTIES = ['Broome', 'Chenango', 'Cortland', 'Delaware', 'Otsego', 'Schoharie', 'Tioga', 'Tompkins']
+
+// ?sort=Tioga&dir=asc  sorts by a county (or "total"); ?industry=Agriculture shows one industry. Both survive a reload.
+const sortKey = useQueryParam('sort')
+const sortDirection = useQueryParam('dir', 'desc')
+const industry = useQueryParam('industry')
 
 const statistics = computed<StatisticsRow[]>(() =>
   industries.value.map((item) => {
@@ -27,20 +33,25 @@ const statistics = computed<StatisticsRow[]>(() =>
   }),
 )
 
-// Click a county heading to sort by it: first descending, then ascending, then back to the data's own order.
-const sortKey = ref<string | null>(null)
-const sortDirection = ref<'asc' | 'desc'>('desc')
-
-function sortBy(county: string) {
-  if (sortKey.value !== county) {
-    sortKey.value = county
+// Click a heading to sort: first descending, then ascending, then back to the data's own order.
+function sortBy(key: string) {
+  if (sortKey.value !== key) {
     sortDirection.value = 'desc'
+    sortKey.value = key
   } else if (sortDirection.value === 'desc') {
     sortDirection.value = 'asc'
   } else {
-    sortKey.value = null
+    sortKey.value = ''
+    sortDirection.value = 'desc'
   }
 }
+const countyFocus = computed({
+  get: () => (COUNTIES.includes(sortKey.value) ? sortKey.value : ''),
+  set(value: string) {
+    sortDirection.value = 'desc'
+    sortKey.value = value
+  },
+})
 
 const rows = computed(() => {
   const withHighest: StatisticsRow[] = statistics.value.map((row) => {
@@ -55,146 +66,186 @@ const rows = computed(() => {
     }
     return { ...row, highestCounty }
   })
+  const picked = industry.value ? withHighest.filter((row) => row.industry.name === industry.value) : withHighest
   const key = sortKey.value
-  if (!key) return withHighest
+  if (!key || (key !== 'total' && !COUNTIES.includes(key))) return picked
   const direction = sortDirection.value === 'asc' ? 1 : -1
-  return [...withHighest].sort((a, b) => ((a[key] ?? -Infinity) - (b[key] ?? -Infinity)) * direction)
+  return [...picked].sort((a, b) => ((a[key] ?? -Infinity) - (b[key] ?? -Infinity)) * direction)
 })
 
-const formatNumber = (number: number) => new Intl.NumberFormat('en-US').format(number)
+const biggestInFocus = computed(() => {
+  const county = countyFocus.value
+  if (!county) return null
+  const best = [...statistics.value].sort((a, b) => (b[county] ?? -1) - (a[county] ?? -1))[0]
+  return best && typeof best[county] === 'number'
+    ? { county, name: best.industry.name, jobs: best[county] as number }
+    : null
+})
 
+const pickedRow = computed(() =>
+  industry.value ? statistics.value.find((row) => row.industry.name === industry.value) : null,
+)
+
+const formatNumber = (number: number) => new Intl.NumberFormat('en-US').format(number)
 const darkText = ['#00FFFF', '#D3D7DF', '#AEFF00', '#F0FF1A']
+const ariaSort = (key: string) =>
+  sortKey.value === key ? (sortDirection.value === 'asc' ? 'ascending' : 'descending') : 'none'
+const sortIcon = (key: string) =>
+  sortKey.value === key
+    ? sortDirection.value === 'asc'
+      ? 'lucide:arrow-up'
+      : 'lucide:arrow-down'
+    : 'lucide:chevrons-up-down'
+const active = computed(() => !!(industry.value || sortKey.value))
+function clear() {
+  industry.value = ''
+  sortKey.value = ''
+  sortDirection.value = 'desc'
+}
 </script>
+
 <template>
-  <div class="relative mb-24 flex flex-col items-center justify-center industries">
-    <BlocksPageHeader v-if="route.name" :path="String(route.name)"></BlocksPageHeader>
-    <div class="w-full flex items-center justify-center flex-col mt-8 xl:mt-20">
-      <BlocksPageHeadingOne :title="industries.length + 1 + ' Major Industries'" class="" />
-      <div class="w-full flex items-center justify-center flex-col mt-6">
-        <div class="w-full flex items-center justify-center flex-row flex-wrap px-8">
-          <div
-            v-for="item in industries"
-            :key="item.id"
-            class="rounded-full h-20 w-20 lg:h-28 lg:w-28 2xl:h-36 2xl:w-36 flex items-center justify-center xl:shadow-lg industry-circle mb-1 xl:mb-0 -ml-2 first:ml-0"
-            :style="{ backgroundColor: item.color ?? undefined }"
-          >
-            <h2 :class="item.color && darkText.includes(item.color) ? 'text-indigo-950' : 'text-white'">
-              {{ item.name }}
-            </h2>
-          </div>
-        </div>
+  <div class="flex flex-col">
+    <BlocksPageHero path="industries" question="Which industries power the Southern Tier, county by county?" />
+
+    <section class="mx-auto w-full max-w-7xl px-4 py-8 md:px-8 md:py-12" aria-labelledby="industries-heading">
+      <p class="eyebrow text-accent-ink">{{ industries.length + 1 }} major industries</p>
+      <h2 id="industries-heading" class="mb-5 font-regular text-2xl md:text-4xl">
+        Pick an industry, or compare counties
+      </h2>
+
+      <div
+        class="-mx-4 mb-6 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:px-0"
+        role="group"
+        aria-label="Industries"
+      >
+        <button
+          v-for="item in industries"
+          :key="item.id"
+          type="button"
+          class="ios-press grid size-24 shrink-0 snap-start place-items-center rounded-full p-2 text-center text-[0.7rem] leading-tight font-bold uppercase shadow-sm ring-offset-2 ring-offset-surface md:size-28"
+          :class="[
+            industry === item.name ? 'ring-4 ring-brand-navy dark:ring-brand-aqua' : industry ? 'opacity-45' : '',
+            item.color && darkText.includes(item.color) ? 'text-indigo-950' : 'text-white',
+          ]"
+          :style="{ backgroundColor: item.color ?? undefined }"
+          :aria-pressed="industry === item.name"
+          @click="industry = industry === item.name ? '' : item.name"
+        >
+          {{ item.name }}
+        </button>
       </div>
-      <div class="w-full my-20 industries__statistics">
+
+      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <FiltersSelect
+          v-model="countyFocus"
+          label="Rank industries in a county"
+          all-label="Rank by county…"
+          icon="map-pinned"
+          :options="COUNTIES.map((value) => ({ value, label: `${value} County` }))"
+          class="md:w-72"
+        />
+        <AppButton v-if="active" variant="ghost" @click="clear">
+          <Icon name="lucide:x" />
+          Clear
+        </AppButton>
+      </div>
+
+      <p v-if="biggestInFocus" class="card-surface mb-4 p-4" aria-live="polite">
+        The largest industry in
+        <strong>{{ biggestInFocus.county }} County</strong>
+        is
+        <strong>{{ biggestInFocus.name }}</strong>
+        with {{ formatNumber(biggestInFocus.jobs) }} jobs.
+      </p>
+
+      <div v-if="pickedRow?.industry.description" class="card-surface mb-4 p-4 text-sm sm:hidden">
+        <p class="eyebrow mb-1 text-accent-ink">Sectors</p>
+        {{ pickedRow.industry.description }}
+      </div>
+
+      <div v-if="status === 'pending'"><AppSkeleton :lines="6" /></div>
+      <div v-else-if="rows.length" class="card-surface overflow-hidden">
         <TooltipProvider>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Industry</TableHead>
-                <TableHead
-                  v-for="county in COUNTIES"
-                  :key="county"
-                  :aria-sort="sortKey === county ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'"
-                >
-                  <button type="button" class="inline-flex items-center gap-1 uppercase" @click="sortBy(county)">
+                <TableHead class="sticky left-0 z-10 min-w-36 bg-surface-raised sm:min-w-48">Industry</TableHead>
+                <TableHead v-for="county in COUNTIES" :key="county" :aria-sort="ariaSort(county)">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 text-[0.7rem] font-bold tracking-wider uppercase"
+                    @click="sortBy(county)"
+                  >
                     {{ county }}
-                    <Icon
-                      :name="
-                        sortKey === county
-                          ? sortDirection === 'asc'
-                            ? 'lucide:arrow-up'
-                            : 'lucide:arrow-down'
-                          : 'lucide:chevrons-up-down'
-                      "
-                      class="size-3 opacity-60"
-                    />
+                    <Icon :name="sortIcon(county)" class="size-3 opacity-60" />
                   </button>
                 </TableHead>
-                <TableHead>Total</TableHead>
+                <TableHead :aria-sort="ariaSort('total')">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 text-[0.7rem] font-bold tracking-wider uppercase"
+                    @click="sortBy('total')"
+                  >
+                    Total
+                    <Icon :name="sortIcon('total')" class="size-3 opacity-60" />
+                  </button>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="row in rows" :key="row.industry.name">
-                <TableCell>
-                  <div class="pl-4 relative">
+                <TableCell
+                  class="sticky left-0 z-10 min-w-36 bg-surface-raised align-top whitespace-normal sm:min-w-48"
+                >
+                  <div class="flex items-start gap-2">
                     <span
-                      class="h-3 w-3 rounded-full absolute -left-2"
+                      class="mt-1 size-3 shrink-0 rounded-full"
                       :style="{ background: row.industry.color ?? undefined }"
-                    ></span>
-                    <h3 class="uppercase">{{ row.industry.name }}</h3>
-                    <p v-if="row.industry.description" class="text-gray-500 mt-2 text-[9px]">
-                      <span class="block text-sky-400">
+                    />
+                    <div>
+                      <h3 class="text-xs font-bold tracking-wide uppercase">{{ row.industry.name }}</h3>
+                      <p v-if="row.industry.description" class="mt-1 hidden text-xs text-ink-muted sm:block">
                         <Tooltip>
                           <TooltipTrigger as-child>
-                            <span>
-                              <Icon name="lucide:info" />
-                              SECTOR(S):
+                            <span class="mr-1 inline-flex items-center gap-1 font-bold text-accent-ink">
+                              <Icon name="lucide:info" class="size-3" />
+                              Sectors:
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent>NAICS Codes from census.gov</TooltipContent>
+                          <TooltipContent>NAICS codes from census.gov</TooltipContent>
                         </Tooltip>
-                      </span>
-                      <span class="opacity-75">{{ row.industry.description }}</span>
-                    </p>
+                        {{ row.industry.description }}
+                      </p>
+                    </div>
                   </div>
                 </TableCell>
-                <TableCell v-for="county in COUNTIES" :key="county">
-                  <span :class="{ 'highlight-highest': row.highestCounty === county }">
+                <TableCell v-for="county in COUNTIES" :key="county" class="text-xs font-bold tabular-nums">
+                  <span :class="row.highestCounty === county ? 'rounded bg-brand-aqua/30 px-1.5 py-0.5' : ''">
                     {{ row[county] !== undefined ? formatNumber(row[county]) : '-' }}
                   </span>
                 </TableCell>
-                <TableCell>
-                  <span>{{ formatNumber(row.total) }}</span>
-                </TableCell>
+                <TableCell class="text-xs font-bold tabular-nums">{{ formatNumber(row.total) }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
         </TooltipProvider>
       </div>
-    </div>
+      <AppEmpty v-else icon="chart-column" title="No numbers for that industry yet" description="Try another industry.">
+        <AppButton @click="clear">Show all industries</AppButton>
+      </AppEmpty>
+      <p class="mt-3 text-xs text-ink-muted">
+        Numbers are jobs per county. The highlighted number is each industry's strongest county.
+      </p>
+    </section>
+
+    <AppNextStep
+      title="See where these industries are investing."
+      description="Public investments and development-ready sites show the projects that are growing the numbers above."
+      :actions="[
+        { label: 'See public investments', to: '/public-investments' },
+        { label: 'Find a site', to: '/development-opportunities', variant: 'outline' },
+      ]"
+    />
   </div>
 </template>
-<style>
-@reference "~/assets/css/main.css";
-
-.industries {
-  .industry-circle {
-    @apply shadow-lg;
-
-    h2 {
-      line-height: 1.1em;
-      /* text-shadow: 0px 2px 5px rgba(0, 0, 0, 0.25); */
-      font-size: 9px;
-      @apply uppercase text-center font-bold px-2;
-
-      @media (min-width: 64rem) {
-        font-size: 12px;
-      }
-
-      @media (min-width: 96rem) {
-        font-size: 14px;
-      }
-    }
-  }
-
-  &__statistics {
-    table {
-      th,
-      th button {
-        @apply uppercase text-[10px] tracking-wider font-bold;
-
-        span.h-5 {
-          transform: scale(0.65);
-        }
-      }
-
-      td {
-        @apply text-[10px] leading-3 tracking-wide font-bold max-w-60 whitespace-break-spaces;
-      }
-
-      .highlight-highest {
-        @apply bg-yellow-200;
-      }
-    }
-  }
-}
-</style>

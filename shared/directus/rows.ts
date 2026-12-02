@@ -145,6 +145,8 @@ export interface PortalEvent {
   registration_url: string | null
   admission: string | null
   location: string | null
+  category: 'business' | 'fun' | null
+  county: { county: string } | null
   partner: Pick<Partner, 'id' | 'partner' | 'website'> | null
 }
 
@@ -162,4 +164,5 @@ export interface Asset {
   website: string | null
   image: string | null
   location: Point | null
+  county: { county: string } | null
 }
