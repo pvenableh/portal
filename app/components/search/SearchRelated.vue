@@ -15,7 +15,7 @@ const heading = useId()
 
 <template>
   <section v-if="data?.length" :aria-labelledby="heading" class="mx-auto w-full max-w-3xl px-4 py-12 md:px-8">
-    <h2 :id="heading" class="mb-3 text-center text-xs tracking-widest text-brand-navy/60 uppercase">Related</h2>
+    <h2 :id="heading" class="mb-3 text-center text-xs tracking-widest text-ink-muted uppercase">Related</h2>
     <ul>
       <li v-for="result in data" :key="result.url + result.title">
         <SearchResultItem :result="result" />

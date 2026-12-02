@@ -9,12 +9,12 @@ const heading = useId()
 
 <template>
   <section v-if="prompts?.length" :aria-labelledby="heading">
-    <h3 :id="heading" class="mb-2 px-3 text-xs font-bold tracking-widest text-brand-grey uppercase">Try asking</h3>
+    <h3 :id="heading" class="mb-2 px-3 text-xs font-bold tracking-widest text-ink-muted uppercase">Try asking</h3>
     <ul class="flex flex-wrap gap-2 px-3">
       <li v-for="prompt in prompts" :key="prompt.text">
         <button
           type="button"
-          class="rounded-full border border-brand-grey-light bg-white px-4 py-2 text-left text-sm text-brand-navy hover:border-brand-navy focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          class="rounded-full border border-border bg-surface-raised px-4 py-2 text-left text-sm text-ink hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           @click="$emit('choose', prompt.text)"
         >
           {{ prompt.text }}

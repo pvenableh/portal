@@ -51,7 +51,17 @@ function pick(day: { id: string }) {
           transparent
           class="events-calendar"
           @dayclick="pick"
-        />
+        >
+          <!-- The arrows are bare icons in v-calendar: give them names. -->
+          <template #header-prev-button>
+            <Icon name="lucide:chevron-left" class="size-6" aria-hidden="true" />
+            <span class="sr-only">Previous month</span>
+          </template>
+          <template #header-next-button>
+            <Icon name="lucide:chevron-right" class="size-6" aria-hidden="true" />
+            <span class="sr-only">Next month</span>
+          </template>
+        </VCalendar>
         <template #fallback><AppSkeleton shape="image" class="aspect-[4/3]" /></template>
       </ClientOnly>
     </div>

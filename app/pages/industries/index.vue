@@ -87,7 +87,20 @@ const pickedRow = computed(() =>
 )
 
 const formatNumber = (number: number) => new Intl.NumberFormat('en-US').format(number)
-const darkText = ['#00FFFF', '#D3D7DF', '#AEFF00', '#F0FF1A']
+// Label colour for an industry's bubble: white or navy, whichever reads better on the colour staff chose (WCAG ratio).
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+const NAVY_LUMINANCE = luminance('#011529')
+function textClass(color: string | null) {
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return 'text-white'
+  const l = luminance(color)
+  return (l + 0.05) / (NAVY_LUMINANCE + 0.05) > 1.05 / (l + 0.05) ? 'text-brand-navy' : 'text-white'
+}
 const ariaSort = (key: string) =>
   sortKey.value === key ? (sortDirection.value === 'asc' ? 'ascending' : 'descending') : 'none'
 const sortIcon = (key: string) =>
@@ -126,7 +139,7 @@ function clear() {
           class="ios-press grid size-24 shrink-0 snap-start place-items-center rounded-full p-2 text-center text-[0.7rem] leading-tight font-bold uppercase shadow-sm ring-offset-2 ring-offset-surface md:size-28"
           :class="[
             industry === item.name ? 'ring-4 ring-brand-navy dark:ring-brand-aqua' : industry ? 'opacity-45' : '',
-            item.color && darkText.includes(item.color) ? 'text-indigo-950' : 'text-white',
+            textClass(item.color),
           ]"
           :style="{ backgroundColor: item.color ?? undefined }"
           :aria-pressed="industry === item.name"

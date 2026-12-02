@@ -22,7 +22,7 @@ function clear() {
     <label for="portal-search-input" class="sr-only">Search so-tier.com</label>
     <Icon
       name="lucide:search"
-      class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-brand-grey"
+      class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted"
       aria-hidden="true"
     />
     <Input
@@ -38,13 +38,13 @@ function clear() {
       :maxlength="SEARCH_MAX_LENGTH"
       :placeholder="placeholder ?? 'Ask a question or search'"
       :autofocus="autofocus"
-      class="h-12 rounded-full border-brand-grey-light bg-white pr-12 pl-12 text-base [&::-webkit-search-cancel-button]:appearance-none"
+      class="h-12 rounded-full border-border bg-surface-raised pr-12 pl-12 text-base [&::-webkit-search-cancel-button]:appearance-none"
       @keydown.down.prevent="emit('down')"
     />
     <button
       v-if="model"
       type="button"
-      class="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-brand-grey hover:bg-brand-grey-light/40 hover:text-brand-navy focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      class="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink-muted hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       aria-label="Clear search"
       @click="clear"
     >

@@ -21,7 +21,7 @@ useSeoMeta({ robots: 'noindex, follow' })
 
 <template>
   <main class="mx-auto w-full max-w-3xl px-4 pt-28 pb-24 md:px-8">
-    <h1 class="mb-6 text-3xl font-bold text-brand-navy">Search</h1>
+    <h1 class="mb-6 text-3xl font-bold text-ink">Search</h1>
     <SearchPanel v-model="query" :autofocus="!initial" />
   </main>
 </template>

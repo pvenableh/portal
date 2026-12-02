@@ -81,7 +81,6 @@ function pick(text: string) {
         placeholder="Try “help finding a site for my business”"
         class="h-14 w-full rounded-full bg-white pr-14 pl-14 text-base text-brand-navy shadow-lg ring-1 ring-black/10 outline-none placeholder:text-brand-grey focus:ring-4 focus:ring-brand-aqua/70 md:h-16 md:text-lg [&::-webkit-search-cancel-button]:appearance-none"
         :aria-controls="listId"
-        :aria-expanded="searchable && top.length > 0"
       />
       <button
         v-if="query"

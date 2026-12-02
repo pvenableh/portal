@@ -26,8 +26,8 @@ defineEmits<{ choose: [result: SearchResult] }>()
 @reference "~/assets/css/main.css";
 
 .search-item {
-  @apply flex items-start gap-3 rounded-xl px-3 py-3 text-brand-navy no-underline;
+  @apply flex items-start gap-3 rounded-xl px-3 py-3 text-ink no-underline;
   @apply focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none;
-  @apply hover:bg-brand-grey-light/30 focus-visible:bg-brand-grey-light/30;
+  @apply hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.06];
 }
 </style>

@@ -71,13 +71,13 @@ function pick(text: string) {
 
       <SearchEmpty v-else-if="empty" :query="trimmed" />
 
-      <p v-else-if="failed" class="px-3 py-6 text-brand-grey-dark">
+      <p v-else-if="failed" class="px-3 py-6 text-ink-muted">
         Search is unavailable right now. You can still browse the
-        <NuxtLink to="/partners" class="font-bold text-brand-navy underline">partners</NuxtLink>
+        <NuxtLink to="/partners" class="font-bold text-ink underline">partners</NuxtLink>
         .
       </p>
 
-      <p v-else-if="pending" class="px-3 py-6 text-sm text-brand-grey" aria-hidden="true">Searching…</p>
+      <p v-else-if="pending" class="px-3 py-6 text-sm text-ink-muted" aria-hidden="true">Searching…</p>
     </template>
   </div>
 </template>

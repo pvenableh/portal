@@ -10,7 +10,7 @@ const base = useId()
 <template>
   <div class="space-y-5">
     <section v-for="group in groups" :key="group.kind" :aria-labelledby="`${base}-${group.kind}`">
-      <h3 :id="`${base}-${group.kind}`" class="mb-1 px-3 text-xs font-bold tracking-widest text-brand-grey uppercase">
+      <h3 :id="`${base}-${group.kind}`" class="mb-1 px-3 text-xs font-bold tracking-widest text-ink-muted uppercase">
         {{ group.label }}
       </h3>
       <ul>

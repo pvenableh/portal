@@ -59,10 +59,10 @@ function viewAll() {
       <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-6 pb-1">
         <SearchPanel v-model="query" @choose="open = false" />
       </div>
-      <div v-if="query.trim().length >= 2" class="border-t border-brand-grey-light pt-3 text-right">
+      <div v-if="query.trim().length >= 2" class="border-t border-border pt-3 text-right">
         <button
           type="button"
-          class="text-sm font-bold text-brand-navy underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          class="text-sm font-bold text-ink underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           @click="viewAll"
         >
           Open on the search page
