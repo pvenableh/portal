@@ -7,8 +7,10 @@
  * changes (its key: the route record's path, with params filled in). So a link between two public pages, or into or out
  * of /manage, slides the whole page in app.vue's <NuxtPage>; a link between two /manage pages keeps the parent
  * (pages/manage.vue, key `/manage`) and slides only the nested <NuxtPage> in ManageFrame's content column, which carries
- * `data-page-frame`. In that column the slide is clipped to the column and to the chrome on screen, and the column keeps
- * its height until the old page has gone, so the sticky rail and strip and the footer stay where they are.
+ * `data-page-frame`. In that column the two pages push each other, the old one all the way out of view (not the stack's
+ * parallax), the slide is clipped to the column and to the chrome on screen, and the column keeps its height until the
+ * old page has gone, so the sticky rail and strip and the footer stay where they are. ManageFrame is at least the
+ * window's height, so a short or still-loading page never brings the footer up into view.
  */
 import { isWorkspacePath, manageRank, navRank } from '#shared/utils/navigation'
 

@@ -54,6 +54,27 @@
 [data-page-frame] > .slide-leave-active {
   box-shadow: none;
 }
+/* In the column the two pages push each other, side by side and the same distance, instead of the stack's parallax: the
+   old page leaves the visible area completely, so nothing of it ever shows beside or behind the new one (in the frame's
+   side padding, which content bleeds into on phones, or under a shorter new page). The distance is the window's width
+   below lg, where the slide is clipped to the window (the column is narrower by its padding, and content bleeds 1rem past
+   it), and the column's width from lg, where it is clipped to the column. */
+[data-page-frame] {
+  --frame-push: 100vw;
+}
+@media (min-width: 64rem) {
+  [data-page-frame] {
+    --frame-push: 100%;
+  }
+}
+[data-page-nav='forward'] [data-page-frame] > .slide-enter-from,
+[data-page-nav='back'] [data-page-frame] > .slide-leave-to {
+  transform: translate3d(var(--frame-push), 0, 0);
+}
+[data-page-nav='forward'] [data-page-frame] > .slide-leave-to,
+[data-page-nav='back'] [data-page-frame] > .slide-enter-from {
+  transform: translate3d(calc(-1 * var(--frame-push)), 0, 0);
+}
 
 /* Cross-fade: the reduced-motion transition, and the first paint. */
 .page-enter-active,

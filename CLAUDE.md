@@ -163,8 +163,11 @@ it renders `ManageFrame` (the `max-w-6xl` grid, header and toolbar clearance, `M
 its content column (`data-page-frame`). Manage's own navigation is `ManageNav`: a sticky rail from `lg`, a sticky strip of
 pills below, fed by `manageNav()` (`MANAGE_NAV` in `shared/utils/navigation.ts`: `group`, `badge`, `staff` and `admin` items
 by role, slide order by `manageRank`). Between two /manage pages only the content column slides (clipped to the column and
-the chrome; the rail and strip never move or re-mount); into or out of /manage the whole page slides. The transitions live in
-`app/utils/pageSlide.ts`, set on every route by `plugins/page-slide.client.ts`; each `<NuxtPage>` animates only when its own
+the chrome; the rail and strip never move or re-mount), as a push: the old page leaves the screen (below `lg`) or the column
+(from `lg`) completely, never the public pages' parallax. The column holds its height while two pages overlap, and
+`ManageFrame` is at least `100lvh` tall, so the footer stays below the fold on short or loading pages. Into or out of
+/manage the whole page slides. The transitions live in `app/utils/pageSlide.ts`, set on every route by
+`plugins/page-slide.client.ts`; each `<NuxtPage>` animates only when its own
 page changes, so keep `manage.vue` free of params and `key`. A page's root is `ManagePage` (the content column's wrapper,
 `class` goes on it; it must be the page's only root); `definePageMeta({ manageNav: false })` drops the navigation (the
 invitation page). Pages open with `ManageTitle` (small sentence-case title, lead, `actions` slot; no hero). `app/components/Layout/`:
