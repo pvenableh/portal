@@ -10,6 +10,7 @@ Every script is a **dry-run by default**: it sends only GET requests and prints 
 | 2 | `portal-backfill.mjs [--slugs]` | `partners_services` rows from `service_one`…`service_four` (left intact); `--slugs` fills the empty `partners.slug` values |
 | 3 | `portal-access.mjs` | Policies `Portal Member`, `Portal Contributor`, `Portal Moderator`, `Portal Server`, their permissions, the `app_role_policies` rows for app `portal`, and the `Portal Server` service user (token from `PORTAL_SERVER_TOKEN`) |
 | 4 | `portal-flows.mjs --app-url <origin>` | Adds the portal's `/api/auth/sync-access` call to "ST8 · Reconcile access on memberships" (unreached until `--link-sync`), and the review email Flow (inactive until `--activate-review`) |
+| – | `schema-reader.mjs` | The read-only "Schema Reader" policy and service user (token from `SCHEMA_READER_TOKEN`) that replaces the admin `DIRECTUS_TOKEN` in the projects' `.env` files. Reads content and the access model only; no secrets, no emails, no writes. Re-run it after adding a collection |
 
 ```bash
 DIRECTUS_TOKEN=… node scripts/directus/portal-schema.mjs
