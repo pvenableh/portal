@@ -33,10 +33,14 @@ policies (`app_role_policies`), and the memberships Flow calls `POST /api/auth/s
 | `member` | Everyone who signs in | Their profile; submit events, business listings, podcast episodes and featured spots; see their own submissions and return notes | Portal Member: reads their own submissions, no writes |
 | `contributor` | Partner staff (an active `partner_members` row) | Also their organization: profile, logo, services, and its events, stories, podcasts, opportunities and featured spots | Portal Contributor: meant to also read their partners' rows through `$FOLLOW(partner_members, partner)`; in practice Directus denies colleagues' items (see Reads) |
 | `moderator` | SO-TIER staff | Also the review queue and the People screen | Portal Moderator: reads every submission, sets `status` only |
-| `admin` | SO-TIER staff | Same as moderator | Same as moderator |
+| `admin` | SO-TIER staff | Same as moderator, plus **Activity** (`/manage/activity`): every submission, review, withdrawal, live profile edit and partner link, newest first, filterable by action, kind and person, with 30-day counts | Same as moderator (Activity is read by the Portal Server account from `portal_reviews` and `partner_members`; nothing new in Directus) |
 
 Moderator and admin are set by staff in the Studio (`memberships`). The portal only ever moves people between `member` and
-`contributor`.
+`contributor`. To make someone an admin, open their `memberships` row for app `portal` in the Studio and set `role` to
+`admin`; the memberships Flow syncs their access, and the workspace shows Activity the next time they open it.
+
+Activity can't say who removed a partner link (`partner_members` doesn't record it), and it starts from whatever the
+review trail holds: anything done in the Studio directly, outside /manage, isn't in it.
 
 **Where writes happen.** Member and contributor tokens can't write anything. Every create and edit goes through a
 `server/api/manage/*` route, which checks ownership (`shared/utils/manage.ts`) and then writes as the Portal Server

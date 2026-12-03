@@ -7,7 +7,6 @@ import { Input } from '~/components/ui/input'
 import { linkInput } from '#shared/utils/manage'
 import type { PeopleLinkResult, PeopleResponse } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'People', robots: 'noindex' })
 
 const { me } = await useManage()
@@ -85,7 +84,7 @@ async function copy(text: string) {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <ManageHeading eyebrow="Staff" title="People">
       Link a person to the partner they work for. They can then edit its profile and services and manage its content.
     </ManageHeading>
@@ -195,5 +194,5 @@ async function copy(text: string) {
         </div>
       </section>
     </div>
-  </div>
+  </ManagePage>
 </template>

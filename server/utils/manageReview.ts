@@ -17,7 +17,7 @@ import type { ReviewDetail, ReviewQueueItem } from '#shared/types/manage'
 
 type Loose = any
 
-async function people(ids: string[]) {
+export async function manageUserNames(ids: string[]) {
   const list = [...new Set(ids.filter(isUuid))]
   if (!list.length) return new Map<string, { id: string; name: string; email: string | null }>()
   const users = (await getDirectus().request(
@@ -68,7 +68,7 @@ export async function reviewQueue(ctx: ManageContext, view: 'queue' | 'live'): P
   )
   const all = raw.flat()
   const [users, partners] = await Promise.all([
-    people(all.map((a) => a.owned.submitted_by ?? '')),
+    manageUserNames(all.map((a) => a.owned.submitted_by ?? '')),
     partnerNames(all.flatMap((a) => (a.owned.partner ? [a.owned.partner] : (a.owned.partners ?? [])))),
   ])
   return all
@@ -109,7 +109,7 @@ export async function reviewDetail(ctx: ManageContext, kind: ManageKind, id: str
     limit: 50,
   })
   const [users, partners] = await Promise.all([
-    people([owned.submitted_by ?? '', ...historyRows.map((h) => h.by ?? '')]),
+    manageUserNames([owned.submitted_by ?? '', ...historyRows.map((h) => h.by ?? '')]),
     partnerNames(pid ? [pid] : []),
   ])
   const values: Record<string, unknown> = {}

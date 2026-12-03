@@ -20,3 +20,28 @@ describe('navigation', () => {
     expect(navRank('/styleguide')).toBeNull()
   })
 })
+
+describe('workspace navigation', () => {
+  it('shows staff entries to staff, Activity to admins only, Organization with an org', async () => {
+    const { manageNav } = await import('../shared/utils/navigation')
+    const labels = (w: Parameters<typeof manageNav>[0]) => manageNav(w).map((i) => i.label)
+    expect(labels({})).toEqual(['Overview', 'Submit', 'Profile'])
+    expect(labels({ staff: true })).toEqual(['Overview', 'Submit', 'Review', 'People', 'Profile'])
+    expect(labels({ staff: true, admin: true })).toContain('Activity')
+    expect(manageNav({ org: 7 })[1]).toMatchObject({ label: 'Organization', to: '/manage/partner/7' })
+  })
+
+  it('matches Overview exactly and ranks the entries in order', async () => {
+    const { isManageActive, manageRank, isWorkspacePath } = await import('../shared/utils/navigation')
+    expect(isManageActive('/manage', '/manage/review')).toBe(false)
+    expect(isManageActive('/manage/partner/7', '/manage/partner/9')).toBe(true)
+    expect(isManageActive('/manage/review', '/manage/review/event/12')).toBe(true)
+    expect(manageRank('/manage/review/event/12')).toBe(manageRank('/manage/review'))
+    expect(manageRank('/manage/review')!).toBeGreaterThan(manageRank('/manage/new')!)
+    expect(manageRank('/manage/activity')!).toBeGreaterThan(manageRank('/manage/people')!)
+    expect(manageRank('/manage/join')).toBeNull()
+    expect(manageRank('/managers')).toBeNull()
+    expect(isWorkspacePath('/manage')).toBe(true)
+    expect(isWorkspacePath('/manager')).toBe(false)
+  })
+})

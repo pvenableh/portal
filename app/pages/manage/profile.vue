@@ -5,7 +5,6 @@ import { toast } from 'vue-sonner'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'Your profile', robots: 'noindex' })
 
 const { data, save, uploadAvatar, removeAvatar } = await useOwnProfile()
@@ -67,7 +66,7 @@ async function dropPhoto() {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <ManageHeading eyebrow="Account" title="Your profile" back="/manage">
       One Southern Tier 8 account works on SO-TIER, Industry Insider and the Summit. Changes here show on all of them.
     </ManageHeading>
@@ -161,5 +160,5 @@ async function dropPhoto() {
         </div>
       </form>
     </div>
-  </div>
+  </ManagePage>
 </template>

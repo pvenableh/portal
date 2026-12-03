@@ -4,7 +4,7 @@ import { toast } from 'vue-sonner'
 import { KIND_LABEL, MEMBER_KINDS, isManageKind, type ManageKind } from '#shared/utils/manage'
 import type { ManageSaved } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage', validate: (route) => isManageKind(route.params.kind) })
+definePageMeta({ validate: (route) => isManageKind(route.params.kind) })
 
 const route = useRoute()
 const kind = computed(() => route.params.kind as ManageKind)
@@ -22,7 +22,7 @@ async function saved(res: ManageSaved) {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <ManageHeading
       :eyebrow="`New ${KIND_LABEL[kind].one.toLowerCase()}`"
       :title="`Submit ${KIND_LABEL[kind].one.toLowerCase()}`"
@@ -38,5 +38,5 @@ async function saved(res: ManageSaved) {
         description="Stories and opportunities are added by a partner’s people. Ask SO-TIER staff to link your account to your organization."
       />
     </div>
-  </div>
+  </ManagePage>
 </template>

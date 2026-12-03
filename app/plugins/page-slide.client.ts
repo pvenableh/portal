@@ -7,7 +7,8 @@ import { START_LOCATION } from 'vue-router'
  *
  * Which way: the browser's back and forward (buttons or swipe) go back and forward. A link between sections follows the
  * navigation's order (navRank, the order in shared/utils/navigation.ts), so Discover to Events slides forward and Events to Discover
- * back. Within a section, a link up to a parent (an article to
+ * back. Inside /manage the workspace entries' order counts instead (manageRank, MANAGE_NAV), so Overview to Review
+ * slides forward and Review to Submit back. Within a section, a link up to a parent (an article to
  * /regional-news) goes back and anything else, such as into a detail page, forward.
  *
  * The two pages overlap while they slide, so the old page is pinned where the visitor was looking and the window jumps
@@ -62,7 +63,8 @@ const SLIDE = { name: 'slide', mode: 'default', onBeforeLeave: pinLeavingPage } 
 const FADE = { name: 'page', mode: 'out-in' } as const
 
 function linkDirection(to: string, from: string): Direction {
-  const [next, now] = [navRank(to), navRank(from)]
+  const rank = isWorkspacePath(to) && isWorkspacePath(from) ? manageRank : navRank
+  const [next, now] = [rank(to), rank(from)]
   if (next !== null && now !== null && next !== now) return next > now ? 'forward' : 'back'
   return isAncestor(to, from) ? 'back' : 'forward'
 }

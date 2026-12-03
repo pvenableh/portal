@@ -19,6 +19,8 @@ export interface ManageMe {
   firstName: string | null
   role: PortalRole | null
   staff: boolean
+  /** Portal admin: staff who also see /manage/activity. */
+  admin: boolean
   partners: ManagePartnerLink[]
 }
 
@@ -124,4 +126,44 @@ export interface PeopleLinkResult {
   emailed: boolean
   /** The join link, for staff to send by hand when email isn't configured. */
   joinUrl: string | null
+}
+
+// ── Activity (admins) ──────────────────────────────────────────────────────────────────────────────────────────
+
+export type ActivityAction =
+  'submitted' | 'approved' | 'returned' | 'unpublished' | 'archived' | 'profile_edited' | 'linked' | 'unlinked'
+
+export const ACTIVITY_ACTIONS: readonly ActivityAction[] = [
+  'submitted',
+  'approved',
+  'returned',
+  'unpublished',
+  'archived',
+  'profile_edited',
+  'linked',
+  'unlinked',
+]
+
+export interface ActivityEntry {
+  /** Unique across sources: `review:<id>` or `link:<id>`. */
+  id: string
+  action: ActivityAction
+  at: string | null
+  /** Who did it (null: a removed account or the system). */
+  by: { id: string; name: string; email: string | null } | null
+  /** What it happened to. `kind` is a ManageKind, 'partner' (a profile or a person's link) or null when unknown. */
+  target: { kind: ManageKind | 'partner' | null; id: string; title: string; href: string | null }
+  /** For a link: the person linked or unlinked. */
+  subject: { id: string; name: string } | null
+  note: string | null
+}
+
+export interface ActivityResponse {
+  entries: ActivityEntry[]
+  /** Counts over the last 30 days, by action, across everything (not just this page). */
+  last30: Partial<Record<ActivityAction, number>>
+  /** Items in review right now. */
+  waiting: number
+  /** Pass as `before` for the next (older) page; null at the end. */
+  next: string | null
 }

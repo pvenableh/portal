@@ -1,0 +1,44 @@
+import type { NavItem } from '#shared/utils/navigation'
+
+/**
+ * What the shell's header and phone toolbar show: the site sections, or, inside /manage, the workspace entries for
+ * this person (manageNav). Both come back in the NavItem shape, so the header and toolbar render either one.
+ *
+ *   const shell = useShellNav()
+ *   shell.value.header, shell.value.toolbar, shell.value.more, shell.value.isActive(to)
+ */
+export function useShellNav() {
+  const route = useRoute()
+  const site = useNav()
+  const me = useManageMe()
+  const chosen = useCookie<number | null>('portal-manage-org')
+
+  return computed(() => {
+    if (!isWorkspacePath(route.path)) {
+      return {
+        workspace: false,
+        header: site.header,
+        toolbar: site.toolbar,
+        more: site.more,
+        isActive: (to: string) => isActivePath(to, route.path),
+      }
+    }
+    const org = me.value?.partners.find((p) => p.id === chosen.value) ?? me.value?.partners[0] ?? null
+    const items: NavItem[] = manageNav({ staff: me.value?.staff, admin: me.value?.admin, org: org?.id }).map((i) => ({
+      to: i.to,
+      label: i.label,
+      icon: i.icon,
+      description: i.description,
+    }))
+    return {
+      workspace: true,
+      header: items,
+      toolbar: items.slice(0, MANAGE_TOOLBAR_SIZE),
+      more: [
+        ...items.slice(MANAGE_TOOLBAR_SIZE),
+        { to: '/', label: 'Back to SO-TIER', icon: 'arrow-left', description: 'The public site' },
+      ],
+      isActive: (to: string) => isManageActive(to, route.path),
+    }
+  })
+}

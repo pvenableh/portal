@@ -3,7 +3,6 @@
 import { KIND_LABEL, MEMBER_KINDS } from '#shared/utils/manage'
 import type { ManageListItem, ReviewQueueItem } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'Your workspace', robots: 'noindex' })
 
 const { me, setOrg } = await useManage()
@@ -28,8 +27,8 @@ const blurbs: Record<string, string> = {
 </script>
 
 <template>
-  <div class="flex flex-col gap-10">
-    <ManageHeading eyebrow="SO-TIER workspace" :title="greeting">
+  <ManagePage class="flex flex-col gap-10">
+    <ManageHeading eyebrow="SO-TIER workspace" :title="greeting" class="mb-0!">
       Submit events, listings, podcasts and featured spots. SO-TIER staff review everything before it goes on the site.
     </ManageHeading>
 
@@ -84,7 +83,7 @@ const blurbs: Record<string, string> = {
     </section>
 
     <section v-if="me?.staff" aria-labelledby="staff-h" class="flex flex-col gap-3">
-      <h2 id="staff-h" class="eyebrow text-ink-muted">Staff</h2>
+      <h2 id="staff-h" class="eyebrow text-ink-muted">{{ me.admin ? 'Admin' : 'Staff' }}</h2>
       <div class="grid gap-3 sm:grid-cols-2">
         <AppCard to="/manage/review" interactive>
           <div class="flex items-center gap-4">
@@ -98,6 +97,17 @@ const blurbs: Record<string, string> = {
               <span class="text-sm text-ink-muted">
                 {{ queue.length === 1 ? '1 item waiting' : `${queue.length} items waiting` }}
               </span>
+            </span>
+          </div>
+        </AppCard>
+        <AppCard v-if="me.admin" to="/manage/activity" interactive>
+          <div class="flex items-center gap-4">
+            <span class="grid size-11 place-items-center rounded-2xl bg-brand-aqua/20 text-accent-ink">
+              <Icon name="lucide:activity" class="size-5" />
+            </span>
+            <span class="flex flex-col">
+              <span class="font-regular">Activity</span>
+              <span class="text-sm text-ink-muted">Everything that happened in the workspace</span>
             </span>
           </div>
         </AppCard>
@@ -125,5 +135,5 @@ const blurbs: Record<string, string> = {
         empty-text="What you submit shows up here, with its review status."
       />
     </section>
-  </div>
+  </ManagePage>
 </template>

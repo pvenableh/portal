@@ -6,7 +6,7 @@ import { Textarea } from '~/components/ui/textarea'
 import { KIND_LABEL, isManageKind, reviewInput, type ManageKind, type ReviewAction } from '#shared/utils/manage'
 import type { ReviewDetail } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage', validate: (route) => isManageKind(route.params.kind) })
+definePageMeta({ validate: (route) => isManageKind(route.params.kind) })
 
 const route = useRoute()
 const kind = computed(() => route.params.kind as ManageKind)
@@ -68,7 +68,7 @@ async function act(action: ReviewAction) {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <template v-if="item">
       <ManageHeading :eyebrow="`Review · ${KIND_LABEL[item.kind].one}`" :title="item.title" back="/manage/review">
         <span class="inline-flex flex-wrap items-center gap-2">
@@ -171,5 +171,5 @@ async function act(action: ReviewAction) {
         <AppButton to="/manage/review">Back to the queue</AppButton>
       </AppEmpty>
     </div>
-  </div>
+  </ManagePage>
 </template>

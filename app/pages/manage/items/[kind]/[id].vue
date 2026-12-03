@@ -4,7 +4,7 @@ import { toast } from 'vue-sonner'
 import { KIND_LABEL, isManageKind, type ManageKind } from '#shared/utils/manage'
 import type { ManageItem, ManageSaved } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage', validate: (route) => isManageKind(route.params.kind) })
+definePageMeta({ validate: (route) => isManageKind(route.params.kind) })
 
 const route = useRoute()
 const kind = computed(() => route.params.kind as ManageKind)
@@ -36,7 +36,7 @@ async function saved(res: ManageSaved) {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <template v-if="item">
       <ManageHeading :eyebrow="KIND_LABEL[item.kind].one" :title="item.title" :back="back">
         <span class="inline-flex flex-wrap items-center gap-2">
@@ -77,5 +77,5 @@ async function saved(res: ManageSaved) {
         <AppButton to="/manage">Back to your workspace</AppButton>
       </AppEmpty>
     </div>
-  </div>
+  </ManagePage>
 </template>

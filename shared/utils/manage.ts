@@ -84,6 +84,8 @@ export interface Actor {
 }
 
 export const isStaffRole = (role: PortalRole | null | undefined) => role === 'moderator' || role === 'admin'
+/** Admins are staff who also see all workspace activity (/manage/activity). Set in the Studio (`memberships`). */
+export const isAdminRole = (role: PortalRole | null | undefined) => role === 'admin'
 
 /**
  * The partners this person may act for. A `partner_members` row grants something only alongside a contributor (or

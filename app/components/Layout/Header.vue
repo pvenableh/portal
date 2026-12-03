@@ -1,20 +1,22 @@
 <script setup lang="ts">
 /**
  * The site header: glass chrome, fixed, compacts once the page scrolls. Desktop nav in the middle (items from
- * shared/utils/navigation.ts, a sliding pill under the current section), actions on the right.
+ * shared/utils/navigation.ts, a sliding pill under the current section), actions on the right. Inside /manage the
+ * nav carries the workspace entries instead (useShellNav) and a "Workspace" label sits by the logo.
  *
  * Slots for later sessions (nothing else in the shell needs to change):
  *   #search   the search button/field. Default: a button calling useSearchOpen().open(), shown when
  *             runtimeConfig.public.features.search is on.
  *   #account  the account menu (sign in / avatar), added by the accounts session.
  */
-const route = useRoute()
 const nav = useNav()
+const shell = useShellNav()
 const compact = useCompactHeader()
 const search = useSearchOpen()
 
-const activeIndex = computed(() => nav.header.findIndex((item) => isActivePath(item.to, route.path)))
-const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
+const items = computed(() => shell.value.header)
+const activeIndex = computed(() => items.value.findIndex((item) => shell.value.isActive(item.to)))
+const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => items.value.map((i) => i.to).join())
 </script>
 
 <template>
@@ -32,6 +34,13 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
       >
         <IconsPortalLogo color="currentColor" color2="var(--color-brand-aqua)" class="h-full w-auto" />
       </NuxtLink>
+      <NuxtLink
+        v-if="shell.workspace"
+        to="/manage"
+        class="eyebrow ios-press hidden shrink-0 rounded-full bg-brand-aqua/20 px-2.5 py-1 text-[10px] tracking-[0.15em] text-accent-ink lg:inline-flex"
+      >
+        Workspace
+      </NuxtLink>
 
       <nav ref="trackEl" aria-label="Primary" class="relative mx-auto hidden items-center md:flex">
         <span
@@ -40,7 +49,7 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
           aria-hidden="true"
         />
         <NuxtLink
-          v-for="(item, i) in nav.header"
+          v-for="(item, i) in items"
           :key="item.to"
           :ref="setItemRef(i)"
           :to="item.to"

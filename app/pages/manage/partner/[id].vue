@@ -4,8 +4,6 @@
 import { KIND_LABEL, PARTNER_KINDS, type ManageKind } from '#shared/utils/manage'
 import type { ManageListItem, ManagePartnerProfile } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage' })
-
 const route = useRoute()
 const id = computed(() => Number(route.params.id))
 const { me, setOrg } = await useManage()
@@ -43,7 +41,7 @@ async function profileSaved() {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <template v-if="profile">
       <ManageHeading eyebrow="Your organization" :title="profile.values.partner">
         Edit how {{ profile.values.partner }} appears on SO-TIER, and manage what it shares.
@@ -117,5 +115,5 @@ async function profileSaved() {
         <AppButton to="/manage">Back to your workspace</AppButton>
       </AppEmpty>
     </div>
-  </div>
+  </ManagePage>
 </template>

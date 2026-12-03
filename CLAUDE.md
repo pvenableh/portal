@@ -98,7 +98,7 @@ Question-based search first, an optional AI answer on top. Staff guide: `docs/se
 ## Secrets and environment
 
 Names only in `.env.example`; real values live in `.env` (git-ignored) and Vercel. Nothing secret is hard-coded:
-`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` / 
+`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` /
 `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN`) come from runtime config. Without a Mapbox token the maps are hidden and the rest of
 the page still renders.
 
@@ -131,7 +131,9 @@ secondary, ghost, glass), `AppSheet` (phone bottom sheet with detents, dialog on
 (sliding pill), `AppPageHeader` (hero under the glass header), `AppNextStep` (every page ends with one), `AppEmpty`, `AppSkeleton`.
 
 **Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
-st8-auth pages), `manage.vue` (sidebar on desktop, toolbar on phone; `MANAGE_NAV` is a placeholder). `app/components/Layout/`:
+st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and `useShellNav()` swaps the header nav and phone
+toolbar to the workspace entries (`MANAGE_NAV`/`manageNav` in `shared/utils/navigation.ts`; `staff` and `admin` items by role,
+slide order by `manageRank`). Pages wrap in `ManagePage` and open with `ManageHeading` (navy hero). `app/components/Layout/`:
 `Header` (floating glass pill, compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (floating glass pill below md, + More sheet), `Footer`, `ThemeToggle`.
 The header is a fixed floating pill (nav from 768px): hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
 

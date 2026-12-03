@@ -1,28 +1,43 @@
 import type { ManageMe } from '#shared/types/manage'
 
 /**
- * The /manage viewer: role, staff flag and the partners they act for (GET /api/manage/me), shared by key across the
- * layout and pages. The chosen organization (for people who act for more than one) is remembered in a cookie.
+ * The /manage viewer: role, staff and admin flags and the partners they act for (GET /api/manage/me), kept in shared
+ * state. The workspace middleware (middleware/workspace.global.ts) loads it before a /manage page renders, so the
+ * header and toolbar, which render before the page, already know the role on the server. The chosen organization (for
+ * people who act for more than one) is remembered in a cookie.
  *
  *   const { me, org, setOrg, refresh } = await useManage()
  */
 export async function useManage() {
-  const request = useFetch<ManageMe>('/api/manage/me', { key: 'manage-me', dedupe: 'defer' })
+  const me = useManageMe()
   const chosen = useCookie<number | null>('portal-manage-org', {
     default: () => null,
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 365,
   })
-  await request
+  const load = useLoadManageMe()
+  if (!me.value) await load()
 
-  const me = computed(() => request.data.value ?? null)
   const org = computed(() => me.value?.partners.find((p) => p.id === chosen.value) ?? me.value?.partners[0] ?? null)
 
   function setOrg(id: number) {
     chosen.value = id
   }
 
-  return { me, org, setOrg, refresh: request.refresh, error: request.error }
+  return { me, org, setOrg, refresh: load }
+}
+
+/** The viewer as last loaded (null signed out, or before the workspace loaded it). */
+export const useManageMe = () => useState<ManageMe | null>('manage-me', () => null)
+
+/** Returns a loader for the viewer. Call it in setup or middleware (it captures the request's cookies on the server). */
+export function useLoadManageMe() {
+  const me = useManageMe()
+  const request = useRequestFetch()
+  return async () => {
+    me.value = await request<ManageMe>('/api/manage/me').catch(() => null)
+    return me.value
+  }
 }
 
 /** The message from a failed $fetch to /api/manage, and the field it belongs to. */
