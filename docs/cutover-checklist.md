@@ -148,15 +148,8 @@ QA could not do these (no sign-in, no Mapbox token, no deployment):
 
 ## 8. Standing risks to close soon after
 
-- The token in `insider/.env` and `summit-v2/.env` (`DIRECTUS_TOKEN`, the same value in both) is an **Administrator**
-  token (user "API"). Replace it with the read-only "Schema Reader" token:
-  1. `SCHEMA_READER_TOKEN=$(openssl rand -base64 32 | tr -d '=+/') DIRECTUS_ADMIN_TOKEN=… node scripts/directus/schema-reader.mjs --apply`
-     (dry-run it first without `--apply`). It reads every content collection and the access model, and nothing that
-     holds a secret (reset tokens, invites, push keys, Flows, settings) or people's emails.
-  2. Put that token in each project's `.env` as `DIRECTUS_TOKEN`, in place of the admin one.
-  3. Regenerate the "API" user's token in the Studio. Keep the new admin token out of every `.env`: pass it in the shell
-     as `DIRECTUS_ADMIN_TOKEN` only for a backup or an `--apply`.
-  4. Check nothing else used the old admin token (Insider's and Summit's `scripts/`, any CI secrets) before rotating.
+- The token in `insider/.env` (`DIRECTUS_TOKEN`) is an **Administrator** token (user "API"). Replace it with a read-only
+  token (a role with read on the collections the scripts inspect) and rotate the admin one.
 - Review `NUXT_DIRECTUS_READ_TOKEN` is not set in production (the public role is enough).
 - Decide D5 (can the server grant `Portal Moderator`) and D2 (profile edits live immediately) knowingly.
 
