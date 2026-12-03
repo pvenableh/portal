@@ -165,7 +165,10 @@ pills below, fed by `manageNav()` (`MANAGE_NAV` in `shared/utils/navigation.ts`:
 by role, slide order by `manageRank`). Between two /manage pages only the content column slides (clipped to the column and
 the chrome; the rail and strip never move or re-mount), as a push: the old page leaves the screen (below `lg`) or the column
 (from `lg`) completely, never the public pages' parallax. The column holds its height while two pages overlap, and
-`ManageFrame` is at least `100lvh` tall, so the footer stays below the fold on short or loading pages. Into or out of
+`ManageFrame` is at least `100lvh` tall, so the footer stays below the fold on short or loading pages. The leaving page is
+pinned with inline styles; Nuxt shows a page again with the same element, so every pin and hold is undone when a slide
+ends or is cancelled (and before a page enters), leaving one page in the flow. `/styleguide-frame` (hidden) is the frame
+with the real nested `<NuxtPage>` and mock pages; `e2e/frame.spec.ts` checks the column and footer there. Into or out of
 /manage the whole page slides. The transitions live in `app/utils/pageSlide.ts`, set on every route by
 `plugins/page-slide.client.ts`; each `<NuxtPage>` animates only when its own
 page changes, so keep `manage.vue` free of params and `key`. A page's root is `ManagePage` (the content column's wrapper,

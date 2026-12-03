@@ -10,7 +10,10 @@
  * `data-page-frame`. In that column the two pages push each other, the old one all the way out of view (not the stack's
  * parallax), the slide is clipped to the column and to the chrome on screen, and the column keeps its height until the
  * old page has gone, so the sticky rail and strip and the footer stay where they are. ManageFrame is at least the
- * window's height, so a short or still-loading page never brings the footer up into view.
+ * window's height, so a short or still-loading page never brings the footer up into view. Every pin and hold is undone
+ * when a slide ends, is cancelled or is overtaken by the next navigation, so afterwards the column holds just the page on
+ * show, in the flow, and takes its height (and the footer its place) from that page's content as it changes. Checked by
+ * e2e/frame.spec.ts on /styleguide-frame.
  */
 import { isWorkspacePath, manageRank, navRank } from '#shared/utils/navigation'
 
@@ -66,7 +69,23 @@ const ACTIVE = [
   ':scope > .page-leave-active',
 ]
 
-/** Lets the frame go back to its own height and stop clipping, once neither page is moving. */
+const PIN = ['position', 'top', 'left', 'width'] as const
+
+/**
+ * Puts a page back in the flow. A page's element is not always new when the page is shown again: Nuxt can insert the
+ * same element that left earlier (a nested <NuxtPage> does, going back to a /manage page), so a pin left on it would
+ * keep the visible page out of the flow, the column would collapse and the footer would sit over the page.
+ */
+function unpin(el: Element) {
+  if (!(el instanceof HTMLElement) || el.style.position !== 'absolute') return
+  for (const property of PIN) el.style.removeProperty(property)
+}
+
+/**
+ * Lets the frame go back to its own height and stop clipping, once neither page is moving. Called when either page's
+ * transition ends or is cancelled; a navigation that interrupts another cancels the page that was entering and pins it
+ * as a leaving page, so the last of them to finish releases the frame.
+ */
 function settle(el: Element) {
   const frame = held.get(el) ?? frameOf(el)
   held.delete(el)
@@ -75,6 +94,14 @@ function settle(el: Element) {
   frame.style.removeProperty('--frame-clip-top')
   frame.style.removeProperty('--frame-clip-bottom')
   delete frame.dataset.pageSliding
+  // Nothing is leaving any more, so whatever is still in the frame is the page on show: it belongs in the flow.
+  for (const child of frame.children) unpin(child)
+}
+
+/** The leaving page is done (gone or cancelled): drop its pin, since its element may be shown again later. */
+function leaveDone(el: Element) {
+  unpin(el)
+  settle(el)
 }
 
 /**
@@ -128,10 +155,11 @@ function pinLeavingPage(el: Element) {
 export const PAGE_SLIDE = {
   name: 'slide',
   mode: 'default',
+  onBeforeEnter: unpin,
   onBeforeLeave: pinLeavingPage,
-  onAfterLeave: settle,
+  onAfterLeave: leaveDone,
   onAfterEnter: settle,
-  onLeaveCancelled: settle,
+  onLeaveCancelled: leaveDone,
   onEnterCancelled: settle,
 } as const
 
@@ -139,8 +167,9 @@ export const PAGE_SLIDE = {
 export const PAGE_FADE = {
   name: 'page',
   mode: 'out-in',
+  onBeforeEnter: unpin,
   onBeforeLeave: (el: Element) => holdFrame(el),
   onAfterEnter: settle,
-  onLeaveCancelled: settle,
+  onLeaveCancelled: leaveDone,
   onEnterCancelled: settle,
 } as const
