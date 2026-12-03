@@ -1,5 +1,10 @@
-// ChamberMaster event feeds for four county chambers. The API keys come from runtime config (environment) only:
-// NUXT_CHAMBERMASTER_OTSEGO_KEY, _CORTLAND_KEY, _TOMPKINS_KEY, _TIOGA_KEY.
+import { chambermasterProvider } from './integrations/chambermaster'
+
+// The four county chambers whose ChamberMaster keys live in the environment (NUXT_CHAMBERMASTER_OTSEGO_KEY,
+// _CORTLAND_KEY, _TOMPKINS_KEY, _TIOGA_KEY). This is the fallback from before organizations could connect a feed
+// themselves (docs/manage-upgrade-plan.md §8): the reading and tidying is the ChamberMaster adapter's
+// (server/utils/integrations/chambermaster.ts), and the only caller is GET /api/chambermaster-events. Once each chamber
+// is a `partner_integrations` row, the keys, this file and that route can go.
 
 interface ChamberFeed {
   name: string
@@ -16,21 +21,6 @@ const FEEDS: ChamberFeed[] = [
   { name: 'Tioga County Chamber of Commerce', association: 2820, partner: 7, key: 'tiogaKey' },
 ]
 
-interface ChamberMasterEvent {
-  Id: number
-  Status: number
-  EventName: string
-  Description: string
-  StartTime: string
-  EndTime: string
-  Contact: string
-  ContactEmail: string
-  LinkUrl: string
-  EventRegistrationURL: string
-  EventLocation: string
-  Admission: string
-}
-
 export async function fetchChamberEvents() {
   const keys = useRuntimeConfig().chambermaster
   const configured = FEEDS.filter((feed) => keys[feed.key])
@@ -40,32 +30,29 @@ export async function fetchChamberEvents() {
 
   const feeds = await Promise.all(
     configured.map(async (feed) => {
-      const response = await fetch(
-        `https://secure2.chambermaster.com/api/associations(${feed.association})/events/details?$orderby=StartTime`,
-        { headers: { 'X-ApiKey': keys[feed.key] } },
-      )
-      if (!response.ok) throw createError({ statusCode: 502, statusMessage: `${feed.name}: feed unavailable` })
-      const items = (await response.json()) as ChamberMasterEvent[]
-      return items
-        .filter((item) => item.Status === 2)
-        .map((item) => ({
-          status: 'published',
-          title: item.EventName,
-          description: item.Description,
-          date: item.StartTime.split('T')[0],
-          time: item.StartTime.split('T')[1],
-          start: item.StartTime,
-          end: item.EndTime,
-          contact: item.Contact,
-          contact_email: item.ContactEmail,
-          link: item.LinkUrl,
-          foreign_key: item.Id,
-          partner: feed.partner,
-          registration_url: item.EventRegistrationURL,
-          location: item.EventLocation,
-          admission: item.Admission,
-        }))
+      const { events } = await chambermasterProvider
+        .fetchEvents({ association: feed.association }, keys[feed.key])
+        .catch(() => {
+          throw createError({ statusCode: 502, statusMessage: `${feed.name}: feed unavailable` })
+        })
+      return events.map((event) => ({
+        status: 'published',
+        title: event.title,
+        description: event.description,
+        date: event.date,
+        time: event.time,
+        start: event.start,
+        end: event.end,
+        contact: event.contact,
+        contact_email: event.contactEmail,
+        link: event.link,
+        foreign_key: event.foreignKey,
+        partner: feed.partner,
+        registration_url: event.registrationUrl,
+        location: event.location,
+        admission: event.admission,
+      }))
     }),
   )
-  return feeds.flat().sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
+  return feeds.flat().sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0))
 }
