@@ -43,7 +43,11 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-title', content: 'SO-TIER' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'description', content: 'The official gateway to the Southern Tier of New York: discover the region, find partners, sites and events across eight counties.' },
+        {
+          name: 'description',
+          content:
+            'The official gateway to the Southern Tier of New York: discover the region, find partners, sites and events across eight counties.',
+        },
         { property: 'fb:app_id', content: '334107333990799' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'msapplication-TileColor', content: '#ffffff' },
@@ -123,22 +127,24 @@ export default defineNuxtConfig({
     },
   },
 
-  // Caching, redirects and headers for the public site. Public pages get `swr`: Nitro (ISR on Vercel) renders them signed
-  // out and shares one copy for five minutes (st8-auth's st8-cached-pages plugin drops cookies for these routes, and the
-  // account menu is client-only). The workspace, auth pages and anything under /api/auth never get a cache rule.
+  // Caching, redirects and headers for the public site. Public pages get `isr: 300`: Vercel ISR with a five-minute
+  // expiration (Nitro serves them stale-while-revalidate elsewhere). Not `swr`: on Vercel that emitted
+  // `expiration: false`, so pages stayed cached until the next deploy. They render signed out and share one copy
+  // (st8-auth's st8-cached-pages plugin drops cookies for these routes, and the account menu is client-only). The
+  // workspace, auth pages and anything under /api/auth never get a cache rule.
   routeRules: {
-    '/': { swr: 300 },
-    '/partners': { swr: 300 },
-    '/partners/**': { swr: 300 },
-    '/discover-southern-tier': { swr: 300 },
-    '/industries': { swr: 300 },
-    '/public-investments': { swr: 300 },
-    '/development-opportunities': { swr: 300 },
-    '/development-opportunities/**': { swr: 300 },
-    '/events': { swr: 300 },
-    '/news-stories': { swr: 300 },
-    '/rebuilding-so-tier': { swr: 300 },
-    '/rebuilding-so-tier/**': { swr: 300 },
+    '/': { isr: 300 },
+    '/partners': { isr: 300 },
+    '/partners/**': { isr: 300 },
+    '/discover-southern-tier': { isr: 300 },
+    '/industries': { isr: 300 },
+    '/public-investments': { isr: 300 },
+    '/development-opportunities': { isr: 300 },
+    '/development-opportunities/**': { isr: 300 },
+    '/events': { isr: 300 },
+    '/news-stories': { isr: 300 },
+    '/rebuilding-so-tier': { isr: 300 },
+    '/rebuilding-so-tier/**': { isr: 300 },
 
     // Old or guessable addresses of sections that exist under another name.
     '/discover': { redirect: { to: '/discover-southern-tier', statusCode: 301 } },
