@@ -8,10 +8,13 @@
  *   - below lg, a sticky strip of pills under the site header that scrolls sideways, keeps the current pill in view,
  *     slides away while the page scrolls down and comes back on scroll up (it stays put under reduced motion).
  *
- * ManagePage places it; its root is `display: contents`, so the strip sticks within the whole page and the rail sits in
- * the frame's first column. The styleguide shows one layout at a time with mock data:
- *   <ManageNav />                                                       in ManagePage
+ * ManageFrame places it, once for all of /manage (pages/manage.vue), so it is not re-created when the page changes: the
+ * strip keeps its sideways scroll and glides to the new current pill. Its root is `display: contents`, so the strip
+ * sticks within the whole frame and the rail sits in the frame's first column. The styleguide shows one layout at a time
+ * with mock data, and both (by breakpoint) in its frame demo, where a click emits `select` instead of navigating:
+ *   <ManageNav />                                                       in ManageFrame
  *   <ManageNav layout="rail" :items="…" :partners="…" :badges="{ review: 3 }" current="/manage/review" />
+ *   <ManageNav :items="…" :current="path" @select="go" />               (styleguide frame demo)
  */
 import type { ManagePartnerLink, ReviewQueueItem } from '#shared/types/manage'
 import type { ManageNavBadge, ManageNavItem } from '#shared/utils/navigation'
@@ -26,6 +29,7 @@ const props = defineProps<{
   /** The path treated as current (styleguide). Default: the route's. */
   current?: string
 }>()
+const emit = defineEmits<{ select: [to: string] }>()
 
 const preview = computed(() => !!props.items)
 const route = useRoute()
@@ -66,19 +70,35 @@ function revealCurrent(smooth = false) {
 onMounted(() => revealCurrent())
 watch(path, () => nextTick(() => revealCurrent(true)))
 
-// The strip slides away on scroll down and back on scroll up (not in the styleguide, not under reduced motion).
+// The strip slides away on scroll down and back on scroll up (not in a single-layout preview, not under reduced motion).
+// A new page brings it back, and the window's jump to the new page's spot (made while the pages slide) does not count
+// as scrolling: scroll is ignored until the slide is over.
 const hidden = ref(false)
 if (import.meta.client && !props.layout) {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const { y } = useWindowScroll()
   let last = y.value
+  let settleUntil = 0
   watch(y, (now) => {
+    if (performance.now() < settleUntil) {
+      last = now
+      return
+    }
     const delta = now - last
     if (Math.abs(delta) < 6) return
     hidden.value = !reduced.value && delta > 0 && now > 120
     last = now
   })
-  watch(path, () => (hidden.value = false))
+  watch(path, () => {
+    hidden.value = false
+    settleUntil = performance.now() + 600
+  })
+}
+
+function pick(event: MouseEvent, to: string) {
+  if (!preview.value) return
+  event.preventDefault()
+  emit('select', to)
 }
 
 const show = (which: 'rail' | 'strip') => !props.layout || props.layout === which
@@ -91,6 +111,7 @@ const show = (which: 'rail' | 'strip') => !props.layout || props.layout === whic
       v-if="show('strip')"
       aria-label="Manage"
       class="bg-background"
+      :data-page-chrome="layout ? undefined : ''"
       :class="[
         layout
           ? 'overflow-hidden rounded-[var(--radius-card)] ring-1 ring-border'
@@ -114,7 +135,7 @@ const show = (which: 'rail' | 'strip') => !props.layout || props.layout === whic
                 : 'bg-surface-raised text-foreground ring-border hover:bg-foreground/[0.05]'
             "
             :aria-current="isCurrent(item.to) ? 'page' : undefined"
-            @click="preview && $event.preventDefault()"
+            @click="pick($event, item.to)"
           >
             <Icon :name="`lucide:${item.icon}`" class="size-4" />
             {{ item.short ?? item.label }}
@@ -161,7 +182,7 @@ const show = (which: 'rail' | 'strip') => !props.layout || props.layout === whic
                 : 'text-ink-muted hover:bg-foreground/[0.04] hover:text-foreground'
             "
             :aria-current="isCurrent(item.to) ? 'page' : undefined"
-            @click="preview && $event.preventDefault()"
+            @click="pick($event, item.to)"
           >
             <Icon
               :name="`lucide:${item.icon}`"

@@ -76,3 +76,19 @@ describe('workspace navigation', () => {
     expect(isWorkspacePath('/manager')).toBe(false)
   })
 })
+
+describe('page-slide direction', () => {
+  it('follows the site order, the workspace order inside /manage, and parents within a section', async () => {
+    const { pageLinkDirection } = await import('../app/utils/pageSlide')
+    expect(pageLinkDirection('/events', '/discover-southern-tier')).toBe('forward')
+    expect(pageLinkDirection('/discover-southern-tier', '/events')).toBe('back')
+    expect(pageLinkDirection('/manage/review', '/manage')).toBe('forward')
+    expect(pageLinkDirection('/manage/new', '/manage/review')).toBe('back')
+    expect(pageLinkDirection('/manage/review/event/12', '/manage/review')).toBe('forward')
+    expect(pageLinkDirection('/manage/review', '/manage/review/event/12')).toBe('back')
+    expect(pageLinkDirection('/manage/partner/4/integrations', '/manage/partner/4')).toBe('forward')
+    // Into and out of /manage the site's order and parents count (the whole page slides).
+    expect(pageLinkDirection('/manage', '/manage/join')).toBe('back')
+    expect(pageLinkDirection('/', '/manage')).toBe('back')
+  })
+})

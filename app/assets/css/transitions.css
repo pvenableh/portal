@@ -32,6 +32,24 @@
   transform: translate3d(-30%, 0, 0);
 }
 
+/* A nested page slot: ManageFrame's content column inside /manage, where only the content changes (utils/pageSlide.ts).
+   The leaving page is pinned in it, so it is the positioned box. While a slide runs the column is clipped: at the top
+   and bottom to the window between the chrome (header and manage strip, phone toolbar; set by pinLeavingPage), and
+   sideways to the column from lg, where the rail sits beside it, or to the window below lg, so a page slides in from
+   the screen's edge as on a phone. Clipping only while sliding keeps rings and shadows at the column's edge otherwise. */
+[data-page-frame] {
+  position: relative;
+  --frame-clip-x: -100vw;
+}
+@media (min-width: 64rem) {
+  [data-page-frame] {
+    --frame-clip-x: 0px;
+  }
+}
+[data-page-frame][data-page-sliding] {
+  clip-path: inset(var(--frame-clip-top, 0px) var(--frame-clip-x) var(--frame-clip-bottom, 0px) var(--frame-clip-x));
+}
+
 /* Cross-fade: the reduced-motion transition, and the first paint. */
 .page-enter-active,
 .page-leave-active {
