@@ -1,0 +1,144 @@
+/**
+ * The page transitions themselves (`.slide-*` and `.page-*` in assets/css/transitions.css). plugins/page-slide.client.ts
+ * puts one on every route (`meta.pageTransition`) and the direction on <html data-page-nav>; the styleguide's manage demo
+ * uses them directly.
+ *
+ * They run at two levels. Every <NuxtPage> reads the same `meta.pageTransition`, but one only animates when its own page
+ * changes (its key: the route record's path, with params filled in). So a link between two public pages, or into or out
+ * of /manage, slides the whole page in app.vue's <NuxtPage>; a link between two /manage pages keeps the parent
+ * (pages/manage.vue, key `/manage`) and slides only the nested <NuxtPage> in ManageFrame's content column, which carries
+ * `data-page-frame`. In that column the slide is clipped to the column and to the chrome on screen, and the column keeps
+ * its height until the old page has gone, so the sticky rail and strip and the footer stay where they are.
+ */
+import { isWorkspacePath, manageRank, navRank } from '#shared/utils/navigation'
+
+export type PageDirection = 'forward' | 'back'
+
+/** Where the window goes as the next page slides in: the top, or the saved spot going back through history. */
+let landing = 0
+export function setPageLanding(top: number) {
+  landing = top
+}
+
+export function setPageDirection(direction: PageDirection) {
+  document.documentElement.dataset.pageNav = direction
+}
+
+/**
+ * The way a link goes (history has its own): by the navigation's order (navRank), or the workspace entries' order between
+ * two /manage pages (manageRank); within a section up to a parent is back, anything else forward.
+ */
+export function pageLinkDirection(to: string, from: string): PageDirection {
+  const rank = isWorkspacePath(to) && isWorkspacePath(from) ? manageRank : navRank
+  const [next, now] = [rank(to), rank(from)]
+  if (next !== null && now !== null && next !== now) return next > now ? 'forward' : 'back'
+  return isAncestor(to, from) ? 'back' : 'forward'
+}
+
+/** `/regional-news` is above `/regional-news/some-article`; the home page is above everything. */
+function isAncestor(path: string, of: string) {
+  const parent = path.replace(/\/$/, '')
+  return parent === '' || of.startsWith(`${parent}/`)
+}
+
+/** Frames whose height is held, by the leaving element (it has left the DOM by onAfterLeave). */
+const held = new WeakMap<Element, HTMLElement>()
+
+function frameOf(el: Element): HTMLElement | null {
+  const parent = el.parentElement
+  return parent?.hasAttribute('data-page-frame') ? parent : null
+}
+
+/** Keeps a nested frame at least `height` tall while its pages change. */
+function holdFrame(el: Element, height?: number) {
+  const frame = frameOf(el)
+  if (!frame) return
+  held.set(el, frame)
+  frame.style.minHeight = `${Math.max(0, height ?? frame.offsetHeight)}px`
+}
+
+const ACTIVE = [
+  ':scope > .slide-enter-active',
+  ':scope > .slide-leave-active',
+  ':scope > .page-enter-active',
+  ':scope > .page-leave-active',
+]
+
+/** Lets the frame go back to its own height and stop clipping, once neither page is moving. */
+function settle(el: Element) {
+  const frame = held.get(el) ?? frameOf(el)
+  held.delete(el)
+  if (!frame || frame.querySelector(ACTIVE.join(','))) return
+  frame.style.removeProperty('min-height')
+  frame.style.removeProperty('--frame-clip-top')
+  frame.style.removeProperty('--frame-clip-bottom')
+  delete frame.dataset.pageSliding
+}
+
+/**
+ * Clips a nested frame to the part of the window between the chrome at the top (the floating header, the manage strip)
+ * and at the bottom (the phone toolbar), so the slide never passes under them. Sideways the CSS clips it to the column
+ * from lg (the rail is beside it) and to the window below.
+ */
+function clipToChrome(frame: HTMLElement) {
+  const rect = frame.getBoundingClientRect()
+  const height = window.innerHeight
+  let top = 0
+  let bottom = Infinity
+  for (const chrome of document.querySelectorAll('header.fixed, nav.fixed, [data-page-chrome]')) {
+    const r = chrome.getBoundingClientRect()
+    if (!r.width || !r.height) continue
+    if (r.bottom <= height / 2) top = Math.max(top, r.bottom)
+    else if (r.top >= height / 2) bottom = Math.min(bottom, r.top)
+  }
+  frame.style.setProperty('--frame-clip-top', `${Math.max(0, top - rect.top)}px`)
+  if (bottom < Infinity) frame.style.setProperty('--frame-clip-bottom', `${Math.max(0, rect.bottom - bottom)}px`)
+  frame.dataset.pageSliding = ''
+}
+
+/**
+ * Takes the old page out of the flow, so the new one sits at the top of its container, and keeps it where it was on
+ * screen while the window moves to the new page's scroll spot (`landing`). The container is #page-container for a whole
+ * page and the content column for a /manage page; in the column it also holds the column's height and clips the slide.
+ */
+function pinLeavingPage(el: Element) {
+  if (!(el instanceof HTMLElement)) return
+  const from = window.scrollY
+  const to = landing
+  const frame = frameOf(el)
+
+  const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = el
+  const top = offsetTop + to - from
+  if (frame) holdFrame(el, top + offsetHeight)
+  Object.assign(el.style, {
+    position: 'absolute',
+    top: `${top}px`,
+    left: `${offsetLeft}px`,
+    width: `${offsetWidth}px`,
+  })
+  // After the new page is in (the same update), before the next paint. `instant`: the site scrolls smoothly otherwise.
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: to, left: 0, behavior: 'instant' })
+    if (frame) clipToChrome(frame)
+  })
+}
+
+export const PAGE_SLIDE = {
+  name: 'slide',
+  mode: 'default',
+  onBeforeLeave: pinLeavingPage,
+  onAfterLeave: settle,
+  onAfterEnter: settle,
+  onLeaveCancelled: settle,
+  onEnterCancelled: settle,
+} as const
+
+/** Reduced motion: a cross-fade in place. In a frame, its height is held between the old page and the new one. */
+export const PAGE_FADE = {
+  name: 'page',
+  mode: 'out-in',
+  onBeforeLeave: (el: Element) => holdFrame(el),
+  onAfterEnter: settle,
+  onLeaveCancelled: settle,
+  onEnterCancelled: settle,
+} as const
