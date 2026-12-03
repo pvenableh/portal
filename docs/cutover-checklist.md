@@ -70,8 +70,16 @@ Each script is dry-run by default. Run it without `--apply` first and compare wi
 4. Deploy the portal to Vercel (preview first, then production), then:
    - **4a** `portal-flows.mjs --app-url https://so-tier.com --apply` (with `PORTAL_ACCESS_SYNC_SECRET`).
      Check `POST https://so-tier.com/api/auth/sync-access` answers 401 without the secret.
+     **Done 2026-12-03** with `--app-url https://www.so-tier.com`: the `sync_access_portal` step exists, unlinked, and the
+     review Flow exists, inactive. The secret it sends is `ST8_ACCESS_SYNC_SECRET` in the portal's local `.env`; that
+     same value must be set in Vercel (Production) and redeployed before 4b (today the route answers 404: no secret).
    - **4b** the same with `--link-sync`. Change a test membership in the Studio and check the person's policies follow.
    - **4c** the same with `--activate-review`. Send a `[TEST]` item for review and check the moderators' email arrives.
+Steps 5, 6, 7 and 11 were done on 2026-12-03 (backup `insider/directus/backups/2026-12-03T14-57-13-275Z` first): the
+`_submitted` rule is on the seven Portal Server create rows (a create without `submitted_by` now answers 400), Public reads
+`news` and `development_opportunities` through explicit field lists, the Podcasts and Featured folders exist, and the
+test rows, test memberships, the test `partner_members` row and the test users' Portal policy grants are gone.
+
 5. **The Portal Server's missing submitter rule** (`docs/accounts.md` §7): its create validation only runs when
    `submitted_by` is sent, so a create without it succeeds. The app always sends it, so this is defence in depth, but fix
    it: change the existing Portal Server create permission rows in the Studio (the script never edits an existing row) so

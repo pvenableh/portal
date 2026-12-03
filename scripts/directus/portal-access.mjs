@@ -144,7 +144,7 @@ function permissionsFor(key, ids) {
         // can't be `published` (so editing a live item takes it back to review, and the server can't publish).
         ...Object.entries(REVIEWABLE).flatMap(([c, list]) => [
           P(c, 'read'),
-          P(c, 'create', null, ['*'], { validation: { _and: [{ status: { _in: list.filter((s) => s !== 'deleted' && s !== 'archived') } }, { submitted_by: { _nnull: true } }] } }),
+          P(c, 'create', null, ['*'], { validation: { _and: [{ status: { _in: list.filter((s) => s !== 'deleted' && s !== 'archived') } }, { submitted_by: { _submitted: true } }, { submitted_by: { _nnull: true } }] } }),
           P(c, 'update', {}, ['*'], { validation: { _and: [{ status: { _submitted: true } }, { status: { _in: list } }] } }),
         ]),
         ...DEVOPP_JUNCTIONS.flatMap((c) => ['create', 'read', 'update', 'delete'].map((a) => P(c, a))),
