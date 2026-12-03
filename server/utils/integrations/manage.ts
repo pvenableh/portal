@@ -264,19 +264,55 @@ export async function updateIntegration(
   return toPublic(next, 'manage', deps)
 }
 
-/** DELETE …/integrations/<integration>. Its imported events stay as they are (the link on them is cleared). */
+export interface IntegrationRemoved {
+  id: string
+  removed: true
+  /** Its events not yet live (draft, in review), retired with it. */
+  retired: number
+  /** Its live events, kept: from now on they are ordinary events the organization edits in /manage. */
+  kept: number
+}
+
+/**
+ * DELETE …/integrations/<integration>. What happens to its events, in this order:
+ * 1. those not yet live (draft, in review) are retired (`deleted`): nobody approved them, and once the link is gone
+ *    nothing would keep them in step with their source;
+ * 2. the connection is removed. Directus clears `source_integration` on everything left (ON DELETE SET NULL), so its
+ *    live events and the ones retired earlier become ordinary events: editable in /manage, never touched by a sync.
+ * If an event can't be retired, the connection is kept, so no half-imported event becomes editable.
+ */
 export async function deleteIntegration(
   ctx: Ctx,
   partner: number,
   id: string | undefined,
   deps: IntegrationDeps = integrationDeps(),
-): Promise<{ id: string; removed: true }> {
+): Promise<IntegrationRemoved> {
   await requireManage(ctx, partner, deps.store)
   await manageLimit(ctx, 'integration')
   const row = await ownRow(partner, id, deps.store)
+  const own = (await deps.store.events(row.id, row.partner)).filter((e) => e.source_integration === row.id)
+  const pending = own.filter((e) => e.status === 'draft' || e.status === 'in_review')
+  const kept = own.filter((e) => e.status === 'published').length
+  let retired = 0
+  for (const event of pending) {
+    try {
+      await deps.store.updateEvent(event.id, { status: 'deleted' })
+      retired++
+    } catch {
+      console.warn(`[integrations] remove ${row.id}: event ${event.id} not retired; the connection is kept`)
+      throw createError({
+        statusCode: 502,
+        message: 'We couldn’t withdraw the connection’s unapproved events, so it wasn’t removed. Please try again.',
+      })
+    }
+  }
   await deps.store.remove(row.id)
-  await deps.store.log(partner, ctx.me, `Connection removed: ${describe(row, deps)}`)
-  return { id: row.id, removed: true }
+  await deps.store.log(
+    partner,
+    ctx.me,
+    `Connection removed: ${describe(row, deps)} (${retired} unapproved ${retired === 1 ? 'event' : 'events'} withdrawn, ${kept} live kept)`,
+  )
+  return { id: row.id, removed: true, retired, kept }
 }
 
 /** POST …/integrations/test { provider, config, secret? }: try a connection before saving it. Stores nothing. */

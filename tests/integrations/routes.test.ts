@@ -267,10 +267,64 @@ describe('changing', () => {
 })
 
 describe('removing, testing, syncing', () => {
-  it('removes a connection and logs it', async () => {
-    expect(await routes.deleteIntegration(owner, PARTNER, UUID(1), deps)).toEqual({ id: UUID(1), removed: true })
+  const seedEvents = () => {
+    const ev = (id: number, status: string, source: string | null = UUID(1)) => ({
+      id,
+      source_integration: source,
+      partner: PARTNER,
+      status,
+      foreign_key: `fk${id}`,
+      title: `Event ${id}`,
+      date: '2027-03-10',
+      time: null,
+      description: null,
+      location: null,
+      admission: null,
+      link: null,
+      registration_url: null,
+      contact: null,
+      contact_email: null,
+    })
+    m.events.push(
+      ev(1, 'draft'),
+      ev(2, 'in_review'),
+      ev(3, 'published'),
+      ev(4, 'deleted'),
+      ev(5, 'in_review', UUID(7)), // another connection's
+      ev(6, 'in_review', null), // a hand-made event of the partner
+    )
+  }
+
+  it('removes a connection: unapproved events withdrawn, live ones kept as ordinary events, logged', async () => {
+    seedEvents()
+    expect(await routes.deleteIntegration(owner, PARTNER, UUID(1), deps)).toEqual({
+      id: UUID(1),
+      removed: true,
+      retired: 2,
+      kept: 1,
+    })
     expect(m.rows.has(UUID(1))).toBe(false)
-    expect(m.log.at(-1)!.note).toBe('Connection removed: ChamberMaster / GrowthZone')
+    expect(m.events.map((e) => [e.id, e.status, e.source_integration])).toEqual([
+      [1, 'deleted', null],
+      [2, 'deleted', null],
+      [3, 'published', null],
+      [4, 'deleted', null],
+      [5, 'in_review', UUID(7)],
+      [6, 'in_review', null],
+    ])
+    expect(m.log.at(-1)!.note).toBe(
+      'Connection removed: ChamberMaster / GrowthZone (2 unapproved events withdrawn, 1 live kept)',
+    )
+  })
+
+  it('keeps the connection when an unapproved event can’t be withdrawn', async () => {
+    seedEvents()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    m.refuse.updateEvent = (id) => id === 2
+    expect(await status(routes.deleteIntegration(owner, PARTNER, UUID(1), deps))).toBe(502)
+    expect(m.rows.has(UUID(1))).toBe(true)
+    expect(m.events.find((e) => e.id === 2)).toMatchObject({ status: 'in_review', source_integration: UUID(1) })
+    expect(m.log).toHaveLength(0)
   })
 
   it('tests a saved connection with its stored key, and stores nothing', async () => {

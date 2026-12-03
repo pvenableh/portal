@@ -70,7 +70,10 @@ export function memoryStore(seed: { rows?: IntegrationRow[]; events?: (StoredEve
   const events: Record<string, any>[] = (seed.events ?? []).map((e) => ({ ...e }))
   const roles = new Map<string, 'owner' | 'editor'>()
   const log: { partner: number; by: string; note: string }[] = []
-  const refuse = { createEvent: (_row: Record<string, unknown>) => false }
+  const refuse = {
+    createEvent: (_row: Record<string, unknown>) => false,
+    updateEvent: (_id: number, _patch: Record<string, unknown>) => false,
+  }
   let nextRow = 100
   let nextEvent = 1000
   const store: IntegrationStore = {
@@ -93,6 +96,8 @@ export function memoryStore(seed: { rows?: IntegrationRow[]; events?: (StoredEve
     },
     async remove(id) {
       rows.delete(id)
+      // What Directus does: events.source_integration is ON DELETE SET NULL.
+      for (const e of events) if (e.source_integration === id) e.source_integration = null
     },
     async events(integration, partner) {
       return events.filter(
@@ -106,6 +111,7 @@ export function memoryStore(seed: { rows?: IntegrationRow[]; events?: (StoredEve
       events.push({ ...input, id: nextEvent++ })
     },
     async updateEvent(id, patch) {
+      if (refuse.updateEvent(id, patch)) throw new Error('Directus refused the change')
       Object.assign(
         events.find((e) => e.id === id)!,
         patch,
