@@ -175,6 +175,7 @@ export default defineNuxtConfig({
 
     // Not for search engines.
     '/styleguide': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
+    '/styleguide-frame/**': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
     '/codes': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
     '/manage/**': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
     '/login': { headers: { 'x-robots-tag': 'noindex, nofollow' } },
