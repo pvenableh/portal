@@ -21,7 +21,8 @@ all in the `auth` layout, and its server routes under `/api/auth/*`. Sessions ar
 `NUXT_SESSION_PASSWORD`); the Directus tokens stay on the server.
 
 Public pages are cached and rendered signed-out. The account menu in the header (`app/components/account/AccountMenu.vue`)
-is client-only and shows behind `features.accounts`.
+is client-only and shows behind `features.accounts`. It and the phone More sheet's "Manage" row (signed in) are the ways
+into `/manage`; the site's header and toolbar stay the same there, and Manage's own entries are in `ManageNav` on the page.
 
 ## 2. Roles
 

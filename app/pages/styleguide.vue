@@ -53,6 +53,30 @@ const demo = reactive({
   switchOn: true,
   switchBad: false,
 })
+// Manage shell: ManageNav and ManageTitle with mock people (no request, nothing signed in).
+const orgs = [
+  { id: 1, name: 'Broome County Chamber of Commerce', role: 'owner' as const, logo: null },
+  { id: 2, name: 'Tioga Arts Council', role: 'editor' as const, logo: null },
+]
+const personas = [
+  { key: 'member', label: 'Member', items: manageNav({}), partners: [], current: '/manage', badges: {} },
+  {
+    key: 'contributor',
+    label: 'Contributor, two organizations',
+    items: manageNav({ org: 1 }),
+    partners: orgs,
+    current: '/manage/partner/1',
+    badges: {},
+  },
+  {
+    key: 'admin',
+    label: 'Admin',
+    items: manageNav({ staff: true, admin: true, org: 1 }),
+    partners: orgs.slice(0, 1),
+    current: '/manage/review',
+    badges: { review: 4 },
+  },
+]
 const sheetOpen = ref(false)
 const dialogOpen = ref(false)
 const search = useSearchOpen()
@@ -219,6 +243,55 @@ const haptic = useHaptic()
               <AppSwitch v-model="demo.switchBad">Invalid</AppSwitch>
             </AppField>
             <AppSwitch v-model="demo.switchOn" disabled>Disabled</AppSwitch>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="font-regular text-lg">Manage shell</h3>
+          <p class="max-w-2xl text-sm text-ink-muted">
+            <code>ManageNav</code> (rail from lg, strip of pills below, both solid) and <code>ManageTitle</code>, with
+            mock entries. In <code>ManagePage</code> the strip is sticky under the header and slides away on scroll down;
+            the rail is sticky in the first column. The site header and toolbar never change inside /manage.
+          </p>
+          <div v-for="p in personas" :key="p.key" class="space-y-3" :data-persona="p.key">
+            <p class="eyebrow text-ink-muted">{{ p.label }}</p>
+            <ManageNav layout="strip" :items="p.items" :partners="p.partners" :badges="p.badges" :current="p.current" />
+            <div class="flex flex-col gap-6 rounded-[var(--radius-card)] bg-surface-sunken p-4 md:flex-row md:p-6">
+              <ManageNav
+                layout="rail"
+                :items="p.items"
+                :partners="p.partners"
+                :badges="p.badges"
+                :current="p.current"
+              />
+              <div class="min-w-0 flex-1">
+                <ManageTitle
+                  :title="p.key === 'admin' ? 'Review' : p.key === 'contributor' ? orgs[0]!.name : 'Hi, Sam'"
+                  :back="p.key === 'admin' ? '/styleguide' : undefined"
+                >
+                  {{
+                    p.key === 'admin'
+                      ? 'Approve to publish, or return with a note saying what to change.'
+                      : 'Submit events, listings, podcasts and featured spots.'
+                  }}
+                  <template v-if="p.key !== 'member'" #actions>
+                    <ManageOrgSwitcher
+                      v-if="p.partners.length > 1"
+                      :current="1"
+                      :partners="p.partners"
+                      preview
+                      class="lg:hidden"
+                    />
+                    <AppButton size="sm" variant="outline">
+                      <Icon name="lucide:toggle-right" class="size-4" />
+                      Status
+                    </AppButton>
+                    <AppButton size="sm">View page</AppButton>
+                  </template>
+                </ManageTitle>
+                <AppSkeleton :lines="4" />
+              </div>
+            </div>
           </div>
         </div>
 

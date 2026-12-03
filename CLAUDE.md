@@ -135,9 +135,11 @@ select, own chevron), `AppTextarea`, `AppCheckbox`, `AppSwitch`. Every text fiel
 write a bare `<input>`, `<select>` or `ui/input` in a page.
 
 **Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
-st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and `useShellNav()` swaps the header nav and phone
-toolbar to the workspace entries (`MANAGE_NAV`/`manageNav` in `shared/utils/navigation.ts`; `staff` and `admin` items by role,
-slide order by `manageRank`). Pages wrap in `ManagePage` and open with `ManageHeading` (navy hero). `app/components/Layout/`:
+st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and the header and phone toolbar never change
+there (signed in, the More sheet has a "Manage" row). Manage's own navigation is `ManageNav` inside the page: a sticky rail
+from `lg`, a sticky strip of pills below, fed by `manageNav()` (`MANAGE_NAV` in `shared/utils/navigation.ts`: `group`, `badge`,
+`staff` and `admin` items by role, slide order by `manageRank`). Pages wrap in `ManagePage` (the rail + content frame) and open
+with `ManageTitle` (small sentence-case title, lead, `actions` slot; no hero). `app/components/Layout/`:
 `Header` (floating glass pill, compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (floating glass pill below md, + More sheet), `Footer`, `ThemeToggle`.
 The header is a fixed floating pill (nav from 768px): hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
 
