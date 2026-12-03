@@ -72,7 +72,10 @@ Each script is dry-run by default. Run it without `--apply` first and compare wi
      Check `POST https://so-tier.com/api/auth/sync-access` answers 401 without the secret.
      **Done 2026-12-03** with `--app-url https://www.so-tier.com`: the `sync_access_portal` step exists, unlinked, and the
      review Flow exists, inactive. The secret it sends is `ST8_ACCESS_SYNC_SECRET` in the portal's local `.env`; that
-     same value must be set in Vercel (Production) and redeployed before 4b (today the route answers 404: no secret).
+     same value is set in Vercel (Production).
+     **4b and 4c done 2026-12-03**: the chain is Insider → Summit → portal; re-saving a portal moderator membership granted
+     Portal Member + Portal Moderator, and a `[TEST]` featured spot sent to review emailed the moderators (then deleted).
+     **Step 8 done 2026-12-03** (the owner set the allow list, incl. `www.so-tier.com` and `southerntiersummit.com`).
    - **4b** the same with `--link-sync`. Change a test membership in the Studio and check the person's policies follow.
    - **4c** the same with `--activate-review`. Send a `[TEST]` item for review and check the moderators' email arrives.
 Steps 5, 6, 7 and 11 were done on 2026-12-03 (backup `insider/directus/backups/2026-12-03T14-57-13-275Z` first): the
