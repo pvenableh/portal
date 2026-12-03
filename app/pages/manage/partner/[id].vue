@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // /manage/partner/<id>: one organization's workspace for its people. Profile and services (live on save), and its
 // events, stories, podcasts, opportunities and featured spots (reviewed before they go live).
-import { KIND_LABEL, PARTNER_KINDS, type ManageKind } from '#shared/utils/manage'
+import { KIND_LABEL, PARTNER_KINDS } from '#shared/utils/manage'
 import type { ManageListItem, ManagePartnerProfile } from '#shared/types/manage'
 
 const route = useRoute()
@@ -25,9 +25,18 @@ useSeoMeta({ title: () => profile.value?.values.partner ?? 'Organization', robot
 if (profile.value) setOrg(id.value)
 
 const tab = ref<'content' | 'profile' | 'people'>('content')
-const kindFilter = ref<'all' | ManageKind>('all')
+const kindFilter = ref('')
+const statusFilter = ref('')
+const kindOptions = computed(() => kindChips(items.value))
+const statusOptions = computed(() =>
+  statusChips(items.value.filter((i) => !kindFilter.value || i.kind === kindFilter.value)),
+)
 const shown = computed(() =>
-  kindFilter.value === 'all' ? items.value : items.value.filter((i) => i.kind === kindFilter.value),
+  items.value.filter(
+    (i) =>
+      (!kindFilter.value || i.kind === kindFilter.value) &&
+      (!statusFilter.value || statusGroup(i.status) === statusFilter.value),
+  ),
 )
 const formKey = ref(0)
 
@@ -79,23 +88,34 @@ async function profileSaved() {
             {{ KIND_LABEL[kind].one }}
           </AppButton>
         </div>
-        <label class="flex w-fit items-center gap-2 text-sm text-ink-muted">
-          Show
-          <AppSelect
+        <div v-if="kindOptions.length > 1 || statusOptions.length > 1" class="flex flex-col gap-2">
+          <FiltersChips
+            v-if="kindOptions.length > 1"
             v-model="kindFilter"
-            class="w-auto text-foreground"
-            :options="[
-              { value: 'all', label: 'Everything' },
-              ...PARTNER_KINDS.map((kind) => ({ value: kind, label: KIND_LABEL[kind].many })),
-            ]"
+            :options="kindOptions"
+            label="Kind"
+            all-label="Everything"
+            class="[&_button]:min-h-11"
           />
-        </label>
+          <FiltersChips
+            v-if="statusOptions.length > 1"
+            v-model="statusFilter"
+            :options="statusOptions"
+            label="Status"
+            all-label="Any status"
+            class="[&_button]:min-h-11"
+          />
+        </div>
         <AppSkeleton v-if="status === 'pending'" class="h-40 rounded-[var(--radius-card)]" />
         <ManageItemList
           v-else
           :items="shown"
-          empty-title="Nothing here yet"
-          empty-text="Add an event, story, podcast or opportunity for your organization."
+          :empty-title="items.length ? 'Nothing matches' : 'Nothing here yet'"
+          :empty-text="
+            items.length
+              ? 'Try another kind or status.'
+              : 'Add an event, story, podcast or opportunity for your organization.'
+          "
         />
       </div>
 
