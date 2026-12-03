@@ -14,6 +14,9 @@
   --radius-panel: 1.25rem;
   --radius-card: 1.125rem;
   --radius-control: 0.875rem;
+  /* Fields are pills (AppInput, AppSelect); a textarea keeps the pill's 22px corner. Buttons and menus stay on control. */
+  --radius-field: 9999px;
+  --radius-field-multiline: 1.375rem;
 
   /* Tailwind names for the glass colors: `bg-glass`, `border-glass-border`, `text-ink-muted`. */
   --color-glass: var(--glass-fill);
@@ -72,7 +75,7 @@
   --safe-left: env(safe-area-inset-left, 0px);
 
   /* What the st8-auth layer reads from its host. */
-  --st8-auth-radius: var(--radius-control);
+  --st8-auth-radius: var(--radius-field);
   --st8-auth-panel-radius: var(--radius-panel);
 }
 
