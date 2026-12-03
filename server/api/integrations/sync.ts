@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import type { IntegrationSyncSummary } from '#shared/types/integrations'
-import { directusIntegrationStore } from '~~/server/utils/integrations/store'
-import { syncAllIntegrations } from '~~/server/utils/integrations/sync'
+import { directusIntegrationStore } from '../../utils/integrations/store'
+import { syncAllIntegrations } from '../../utils/integrations/sync'
 
 // GET or POST /api/integrations/sync: the scheduled import of every active connection (docs/manage-upgrade-plan.md
 // §8, "Sync"). Private: the caller must send the shared secret INTEGRATIONS_SYNC_SECRET, as `Authorization: Bearer

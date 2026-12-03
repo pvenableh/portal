@@ -39,7 +39,14 @@ type Time = InstanceType<typeof ICAL.Time>
 type Component = InstanceType<typeof ICAL.Component>
 
 function wallOf(time: Time): Wall {
-  return { year: time.year, month: time.month, day: time.day, hour: time.hour, minute: time.minute, second: time.second }
+  return {
+    year: time.year,
+    month: time.month,
+    day: time.day,
+    hour: time.hour,
+    minute: time.minute,
+    second: time.second,
+  }
 }
 
 /** A DTSTART/DTEND value in the region's clock. `tzid` is the property's TZID parameter, if any. */
@@ -166,7 +173,11 @@ export function parseIcal(source: string, now: Date = new Date()): RawEvent[] {
 }
 
 async function fetchEvents(config: IcalConfig, _secret: string | null, deps: ProviderDeps = {}) {
-  const { text: body } = await fetchFeed(config.url, { accept: 'text/calendar, text/plain;q=0.8, */*;q=0.5' }, deps.feed)
+  const { text: body } = await fetchFeed(
+    config.url,
+    { accept: 'text/calendar, text/plain;q=0.8, */*;q=0.5' },
+    deps.feed,
+  )
   return finishEvents(parseIcal(body, deps.now), deps.now)
 }
 

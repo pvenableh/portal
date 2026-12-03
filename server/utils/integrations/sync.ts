@@ -125,7 +125,8 @@ export function planSync(
   const plan: SyncPlan = { create: [], update: [], retire: [], unchanged: 0 }
   // One row per key. The connection's own row wins over an unlinked one from the old import, a live row over a
   // retired one.
-  const rank = (row: StoredEvent) => (row.source_integration === integration ? 2 : 0) + (row.status === 'deleted' ? 0 : 1)
+  const rank = (row: StoredEvent) =>
+    (row.source_integration === integration ? 2 : 0) + (row.status === 'deleted' ? 0 : 1)
   const stored = new Map<string, StoredEvent>()
   for (const row of existing) {
     if (!row.foreign_key) continue

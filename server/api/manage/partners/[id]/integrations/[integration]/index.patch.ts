@@ -6,10 +6,5 @@ import { updateIntegration } from '~~/server/utils/integrations/manage'
 export default defineEventHandler(async (event): Promise<ManageIntegration> => {
   const ctx = await manageContext(event)
   const body = await readBody(event).catch(() => null)
-  return updateIntegration(
-    ctx,
-    partnerParam(getRouterParam(event, 'id')),
-    getRouterParam(event, 'integration'),
-    body,
-  )
+  return updateIntegration(ctx, partnerParam(getRouterParam(event, 'id')), getRouterParam(event, 'integration'), body)
 })

@@ -1,9 +1,5 @@
 import type { ZodType } from 'zod'
-import type {
-  IntegrationField,
-  IntegrationProviderId,
-  IntegrationTestResult,
-} from '#shared/types/integrations'
+import type { IntegrationField, IntegrationProviderId, IntegrationTestResult } from '#shared/types/integrations'
 import { INTEGRATION_LIMITS } from '#shared/utils/integrations'
 import { FeedError, type FeedDeps } from './feed'
 
@@ -60,9 +56,7 @@ export interface IntegrationProvider<C = Record<string, string | number>> {
 }
 
 /** `test` for any provider: fetch once, say how many upcoming events there are, never throw. */
-export async function testWithFetch(
-  fetchEvents: () => Promise<IntegrationFetch>,
-): Promise<IntegrationTestResult> {
+export async function testWithFetch(fetchEvents: () => Promise<IntegrationFetch>): Promise<IntegrationTestResult> {
   try {
     const { events } = await fetchEvents()
     return {

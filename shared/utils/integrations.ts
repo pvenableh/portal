@@ -24,7 +24,13 @@ const label = z
   .union([z.string(), z.null()])
   .optional()
   .transform((s) => (typeof s === 'string' ? s.trim() || null : s))
-  .pipe(z.string().max(INTEGRATION_LIMITS.label, `Keep it under ${INTEGRATION_LIMITS.label} characters.`).nullable().optional())
+  .pipe(
+    z
+      .string()
+      .max(INTEGRATION_LIMITS.label, `Keep it under ${INTEGRATION_LIMITS.label} characters.`)
+      .nullable()
+      .optional(),
+  )
 
 const secret = z
   .string()

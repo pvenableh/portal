@@ -110,7 +110,10 @@ export function checkFeedUrl(raw: string): URL {
   if (url.protocol !== 'https:') throw new FeedError('url', 'The address must start with https://')
   if (url.username || url.password) throw new FeedError('url', 'The address can’t contain a user name or password.')
   if (url.port && url.port !== '443') throw new FeedError('url', 'The address can’t name a port.')
-  if (!bareHost(url).includes('.') && !isIP(bareHost(url))) throw new FeedError('url', 'Use a full address.')
+  const host = bareHost(url)
+  if (!host.includes('.') && !isIP(host)) throw new FeedError('url', 'Use a full address.')
+  // An address written as an IP is judged now; a name is judged after it is resolved (fetchFeed).
+  if (isIP(host) && !isPublicAddress(host)) throw new FeedError('private', 'That address isn’t on the public internet.')
   return url
 }
 
@@ -216,7 +219,8 @@ export async function fetchFeed(
       if (res.status >= 300 && res.status < 400) {
         res.close()
         const location = res.headers.location
-        if (!location || hop >= FEED_LIMITS.maxRedirects) throw new FeedError('redirect', 'The feed redirects too often.')
+        if (!location || hop >= FEED_LIMITS.maxRedirects)
+          throw new FeedError('redirect', 'The feed redirects too often.')
         let next: URL
         try {
           next = checkFeedUrl(new URL(location, url).toString())
@@ -231,7 +235,11 @@ export async function fetchFeed(
       }
       if (res.status === 401 || res.status === 403) {
         res.close()
-        throw new FeedError('auth', 'The feed refused the request. Check the key or that the feed is public.', res.status)
+        throw new FeedError(
+          'auth',
+          'The feed refused the request. Check the key or that the feed is public.',
+          res.status,
+        )
       }
       if (res.status < 200 || res.status >= 300) {
         res.close()
@@ -255,7 +263,7 @@ export async function fetchFeed(
         if (err instanceof FeedError) throw err
         throw new FeedError('network', 'The feed stopped before it finished.')
       }
-      const text = new TextDecoder('utf-8').decode(Buffer.concat(chunks)).replace(/^﻿/, '')
+      const text = new TextDecoder('utf-8').decode(Buffer.concat(chunks)).replace(/^\uFEFF/, '')
       return { text, contentType: res.headers['content-type'] ?? null }
     }
   }

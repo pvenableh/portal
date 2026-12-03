@@ -51,7 +51,11 @@ export const knownZone = (tz: string) => formatter(tz) !== null
 
 /** The clock reading of an instant in a zone. */
 export function wallIn(instant: Date, tz: string = PORTAL_TZ): Wall {
-  const parts = Object.fromEntries(formatter(tz)!.formatToParts(instant).map((p) => [p.type, Number(p.value)]))
+  const parts = Object.fromEntries(
+    formatter(tz)!
+      .formatToParts(instant)
+      .map((p) => [p.type, Number(p.value)]),
+  )
   return {
     year: parts.year!,
     month: parts.month!,
@@ -77,7 +81,14 @@ export const todayIn = (now: Date, tz: string = PORTAL_TZ) => wallDate(wallIn(no
 
 // ── Field cleaning ──────────────────────────────────────────────────────────────────────────────────────────────
 
-const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' }
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&nbsp;': ' ',
+}
 
 /** One line of plain text, at most `max` characters. Tags and control characters go. Empty → null. */
 export function eventLine(value: unknown, max: number): string | null {
@@ -123,7 +134,9 @@ export function eventForeignKey(value: unknown): string | null {
   const text = String(value).trim()
   if (!text) return null
   // eslint-disable-next-line no-control-regex
-  return text.length <= 120 && !/[\u0000-\u001f]/.test(text) ? text : `sha256:${createHash('sha256').update(text).digest('hex')}`
+  return text.length <= 120 && !/[\u0000-\u001f]/.test(text)
+    ? text
+    : `sha256:${createHash('sha256').update(text).digest('hex')}`
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/

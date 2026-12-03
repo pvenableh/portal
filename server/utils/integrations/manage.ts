@@ -1,4 +1,3 @@
-import { createError } from 'h3'
 import type {
   IntegrationProviderId,
   IntegrationSyncResult,
@@ -296,7 +295,10 @@ export async function testNewIntegration(
   if (provider.needsSecret && !parsed.data.secret) {
     throw createError({ statusCode: 400, data: { field: 'secret' }, message: 'Add the key.' })
   }
-  return provider.test(config, provider.needsSecret ? parsed.data.secret! : null, { feed: deps.feed, now: deps.now?.() })
+  return provider.test(config, provider.needsSecret ? parsed.data.secret! : null, {
+    feed: deps.feed,
+    now: deps.now?.(),
+  })
 }
 
 /** POST …/integrations/<integration>/test: try a saved connection with its stored key. Changes nothing. */
