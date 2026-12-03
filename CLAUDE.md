@@ -167,8 +167,16 @@ the chrome; the rail and strip never move or re-mount), as a push: the old page 
 (from `lg`) completely, never the public pages' parallax. The column holds its height while two pages overlap, and
 `ManageFrame` is at least `100lvh` tall, so the footer stays below the fold on short or loading pages. The leaving page is
 pinned with inline styles; Nuxt shows a page again with the same element, so every pin and hold is undone when a slide
-ends or is cancelled (and before a page enters), leaving one page in the flow. `/styleguide-frame` (hidden) is the frame
-with the real nested `<NuxtPage>` and mock pages; `e2e/frame.spec.ts` checks the column and footer there. Into or out of
+ends or is cancelled (and before a page enters), leaving one page in the flow. Where the window lands
+(`app/utils/pageScroll.ts`): a new /manage page lands at its top under the chrome, which below `lg` is the spot where the
+strip has just stuck (not 0, so the strip and the compact header don't move) and from `lg` is 0; back and forward restore
+the saved spot. The router does not scroll between two pages of a frame (`definePageMeta({ pageFrame: true })` on the
+parent, `router.options.ts`); the slide's pin or the fade's enter moves the window, once, and scroll anchoring is off
+while the column is held. In-page tabs and filters (`AppSegmented`, `FiltersChips`, `FiltersSelect`) inside a
+`ManagePage` bring the content they changed back into view when the window is past it (the page top for a control near
+the top), through `useInPageReveal`; outside /manage they don't scroll. `/styleguide-frame` (hidden) is the frame with
+the real `ManageNav` and nested `<NuxtPage>` and mock pages; `e2e/frame.spec.ts` checks the column and footer there,
+`e2e/frame-scroll.spec.ts` where the window lands. Into or out of
 /manage the whole page slides. The transitions live in `app/utils/pageSlide.ts`, set on every route by
 `plugins/page-slide.client.ts`; each `<NuxtPage>` animates only when its own
 page changes, so keep `manage.vue` free of params and `key`. A page's root is `ManagePage` (the content column's wrapper,

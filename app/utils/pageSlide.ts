@@ -12,17 +12,28 @@
  * old page has gone, so the sticky rail and strip and the footer stay where they are. ManageFrame is at least the
  * window's height, so a short or still-loading page never brings the footer up into view. Every pin and hold is undone
  * when a slide ends, is cancelled or is overtaken by the next navigation, so afterwards the column holds just the page on
- * show, in the flow, and takes its height (and the footer its place) from that page's content as it changes. Checked by
- * e2e/frame.spec.ts on /styleguide-frame.
+ * show, in the flow, and takes its height (and the footer its place) from that page's content as it changes. In the
+ * column the transition is also the only thing that moves the window (the router leaves frame navigations alone): to the
+ * saved spot through history, otherwise to the new page's top under the chrome (utils/pageScroll.ts). Checked by
+ * e2e/frame.spec.ts and e2e/frame-scroll.spec.ts on /styleguide-frame.
  */
 import { isWorkspacePath, manageRank, navRank } from '#shared/utils/navigation'
+import { frameTop } from '~/utils/pageScroll'
 
 export type PageDirection = 'forward' | 'back'
 
-/** Where the window goes as the next page slides in: the top, or the saved spot going back through history. */
-let landing = 0
-export function setPageLanding(top: number) {
+/**
+ * Where the window goes as the next page comes in: a saved spot (going back or forward through history), or `null` for
+ * the top of the new page. That is 0 for a whole page, and in the /manage column the spot where the sticky strip has
+ * just stuck (utils/pageScroll.ts `frameTop`), worked out when the pages swap, so the chrome does not move.
+ */
+let landing: number | null = null
+export function setPageLanding(top: number | null) {
   landing = top
+}
+
+function landingFor(frame: HTMLElement | null, from: number) {
+  return landing ?? (frame ? frameTop(from) : 0)
 }
 
 export function setPageDirection(direction: PageDirection) {
@@ -54,12 +65,17 @@ function frameOf(el: Element): HTMLElement | null {
   return parent?.hasAttribute('data-page-frame') ? parent : null
 }
 
-/** Keeps a nested frame at least `height` tall while its pages change. */
+/**
+ * Keeps a nested frame at least `height` tall while its pages change. The browser's scroll anchoring is off meanwhile: it
+ * would otherwise move the window on its own as soon as the old page is pinned (it follows an element in the old page),
+ * before the window goes to the landing, and the leaving page would jump.
+ */
 function holdFrame(el: Element, height?: number) {
   const frame = frameOf(el)
   if (!frame) return
   held.set(el, frame)
   frame.style.minHeight = `${Math.max(0, height ?? frame.offsetHeight)}px`
+  document.documentElement.style.overflowAnchor = 'none'
 }
 
 const ACTIVE = [
@@ -94,6 +110,7 @@ function settle(el: Element) {
   frame.style.removeProperty('--frame-clip-top')
   frame.style.removeProperty('--frame-clip-bottom')
   delete frame.dataset.pageSliding
+  document.documentElement.style.removeProperty('overflow-anchor')
   // Nothing is leaving any more, so whatever is still in the frame is the page on show: it belongs in the flow.
   for (const child of frame.children) unpin(child)
 }
@@ -129,12 +146,14 @@ function clipToChrome(frame: HTMLElement) {
  * Takes the old page out of the flow, so the new one sits at the top of its container, and keeps it where it was on
  * screen while the window moves to the new page's scroll spot (`landing`). The container is #page-container for a whole
  * page and the content column for a /manage page; in the column it also holds the column's height and clips the slide.
+ * In the column this is the only thing that moves the window (the router leaves frame navigations alone, see
+ * router.options.ts), so it happens once, here, while the old page is pinned, never while it is still in the flow.
  */
 function pinLeavingPage(el: Element) {
   if (!(el instanceof HTMLElement)) return
   const from = window.scrollY
-  const to = landing
   const frame = frameOf(el)
+  const to = landingFor(frame, from)
 
   const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = el
   const top = offsetTop + to - from
@@ -163,11 +182,22 @@ export const PAGE_SLIDE = {
   onEnterCancelled: settle,
 } as const
 
+/**
+ * The cross-fade's new page is in the DOM (onEnter: onBeforeEnter runs before it is inserted); in a frame the window
+ * goes to its landing now that the old page has gone (the router leaves frame navigations to the transition), before
+ * the new page is painted.
+ */
+function fadeIn(el: Element) {
+  const frame = frameOf(el)
+  if (frame) window.scrollTo(0, landingFor(frame, window.scrollY))
+}
+
 /** Reduced motion: a cross-fade in place. In a frame, its height is held between the old page and the new one. */
 export const PAGE_FADE = {
   name: 'page',
   mode: 'out-in',
   onBeforeEnter: unpin,
+  onEnter: fadeIn,
   onBeforeLeave: (el: Element) => holdFrame(el),
   onAfterEnter: settle,
   onLeaveCancelled: leaveDone,

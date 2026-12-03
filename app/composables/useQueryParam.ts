@@ -6,9 +6,9 @@
  *   const view = useQueryParam('view', 'map')       // the default is never written to the URL
  *   county.value = 'Tioga'                          // ?county=Tioga      county.value = '' removes it
  *
- * Why not `router.replace`? The shell's `scrollBehavior` sends every navigation, a query-only one included, to the top
- * of the page, which would throw the visitor out of the list they are filtering. Writing the URL ourselves keeps the
- * scroll, adds no back-button stops and does not start a page slide. A real navigation that changes the query (a link
+ * Why not `router.replace`? Writing the URL ourselves keeps the scroll, adds no back-button stops and does not start a
+ * page slide or the router's scroll handling. (Inside /manage, AppSegmented and the filters bring the content they
+ * changed back into view themselves when the window is past it: useInPageReveal.) A real navigation that changes the query (a link
  * to `?category=Golf`, or a click on the nav item for this page) still arrives through the router and is picked up here.
  */
 export function useQueryParam(key: string, fallback = '') {

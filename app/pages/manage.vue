@@ -5,6 +5,8 @@
  * only the nested page slides; into or out of /manage the whole page slides as everywhere else (plugins/page-slide).
  * A child page drops the navigation with `definePageMeta({ manageNav: false })` (the invitation page).
  */
+// `pageFrame`: navigations between two child pages are a slide in the frame's column; the router leaves the window to it.
+definePageMeta({ pageFrame: true })
 const route = useRoute()
 const nav = computed(() => route.meta.manageNav !== false)
 </script>
