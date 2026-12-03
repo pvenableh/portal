@@ -71,6 +71,14 @@ Statuses: `draft` → `in_review` → `published`. Retired items are `deleted` (
 | Submitter | create as draft or in review; draft ↔ in review; withdraw (retire); reopen a retired item as a draft. Editing a live item takes it back to review (or draft) |
 | Moderator | approve (in review → published), return with a note (in review → draft), unpublish (published → draft) |
 
+**Batch approval.** In the queue, staff can select up to 50 items (all within the current kind and organization
+filter, or one by one) and approve them together after a confirmation (`POST /api/manage/review/batch`, approve only;
+a return needs its own note, so it stays one item at a time). The route applies each item through the same single-item
+review code, with the moderator's own token: each one is checked for still being in review, gets its own
+`portal_reviews` row and counts once against the review rate limit. It answers per item; items that failed (already
+changed, gone, refused by Directus) stay selected with the reason. If the session ends or the review limit runs out
+mid-batch, the remaining items are not tried and say so.
+
 Every step is logged in `portal_reviews` (read through the server; members can't read it directly). A return note shows
 on the submitter's list and edit page until they send it again. The review Flow (step 4c below) emails moderators when
 something is sent for review.
