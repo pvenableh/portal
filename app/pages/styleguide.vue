@@ -3,6 +3,11 @@
 // side by side (a `.dark` wrapper re-themes its subtree because the tokens hang off that class).
 import type { ManageKind, ReviewAction } from '#shared/utils/manage'
 import type { ManageListItem, ReviewBatchResult, ReviewQueueItem } from '#shared/types/manage'
+import type {
+  IntegrationProviderInfo,
+  ManageIntegration,
+  ManageIntegrationList,
+} from '#shared/types/integrations'
 
 useSeoMeta({ title: 'Styleguide', robots: 'noindex, nofollow' })
 
@@ -89,6 +94,7 @@ const mockMine: ManageListItem[] = [
   { kind: 'podcast', id: 12, title: 'Episode 14: Main Street grants', status: 'in_review', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null, imported: false, importedFrom: null },
   { kind: 'business', id: 13, title: 'Tioga Coffee Roasters', status: 'draft', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null, imported: false, importedFrom: null },
   { kind: 'promotion', id: 14, title: 'Holiday shopping guide', status: 'published', updatedAt: day(1), date: null, partner: null, mine: true, returnNote: null, imported: false, importedFrom: null },
+  { kind: 'event', id: 15, title: 'After Hours mixer at Riverside Bakery', status: 'in_review', updatedAt: day(2), date: '2026-12-18', partner: 1, mine: false, returnNote: null, imported: true, importedFrom: { provider: 'chambermaster', name: 'ChamberMaster / GrowthZone', label: null } },
 ]
 const mockQueue: ReviewQueueItem[] = [
   { kind: 'event', id: 21, title: 'Chamber breakfast: 2027 outlook', status: 'in_review', updatedAt: day(1), submitter: ana, partner: { id: 1, name: orgs[0]!.name } },
@@ -97,9 +103,104 @@ const mockQueue: ReviewQueueItem[] = [
   { kind: 'story', id: 24, title: 'Arts council names 2027 fellows', status: 'in_review', updatedAt: day(2), submitter: ben, partner: { id: 2, name: orgs[1]!.name } },
   { kind: 'business', id: 25, title: 'Owego Hardware', status: 'in_review', updatedAt: day(3), submitter: ben, partner: null },
   { kind: 'podcast', id: 26, title: 'Episode 15: Broadband in the hills', status: 'in_review', updatedAt: day(3), submitter: ana, partner: null },
+  { kind: 'event', id: 27, title: 'After Hours mixer at Riverside Bakery', status: 'in_review', updatedAt: day(3), submitter: ana, partner: { id: 1, name: orgs[0]!.name }, source: 'c-cm', importedFrom: { provider: 'chambermaster', name: 'ChamberMaster / GrowthZone', label: null } },
+  { kind: 'event', id: 28, title: 'Small business saturday kickoff', status: 'in_review', updatedAt: day(3), submitter: ana, partner: { id: 1, name: orgs[0]!.name }, source: 'c-cm', importedFrom: { provider: 'chambermaster', name: 'ChamberMaster / GrowthZone', label: null } },
+  { kind: 'event', id: 29, title: 'Gallery night: winter show', status: 'in_review', updatedAt: day(3), submitter: ben, partner: { id: 2, name: orgs[1]!.name }, source: 'c-ics', importedFrom: { provider: 'ical', name: 'Calendar feed (iCal)', label: 'Gallery calendar' } },
 ]
 const queueKind = ref('')
 const queueOrg = ref('')
+const queueSource = ref('')
+
+// Integrations: the list in each status, owner and editor views, the connect sheet for both providers, an imported item.
+const sgNow = new Date(Date.UTC(2026, 11, 3, 18))
+const hoursAgo = (h: number) => new Date(sgNow.getTime() - h * 3_600_000).toISOString()
+const sgProviders: IntegrationProviderInfo[] = [
+  {
+    id: 'chambermaster',
+    name: 'ChamberMaster / GrowthZone',
+    description: 'Imports the events your association publishes in ChamberMaster or GrowthZone.',
+    needsSecret: true,
+    fields: [
+      { key: 'association', label: 'Association ID', kind: 'number', required: true, hint: 'The number ChamberMaster gave your association.', placeholder: '1234' },
+      { key: 'secret', label: 'API key', kind: 'secret', required: true, hint: 'Stored encrypted. It is never shown again; only its last four characters.' },
+    ],
+  },
+  {
+    id: 'ical',
+    name: 'Calendar feed (iCal)',
+    description: 'Any public calendar link (.ics): Google Calendar, Outlook, Eventbrite, Localist and most others.',
+    needsSecret: false,
+    fields: [
+      { key: 'url', label: 'Calendar address', kind: 'url', required: true, hint: 'The public “iCal” or “.ics” link of the calendar. It must start with https://', placeholder: 'https://calendar.example.org/events.ics' },
+    ],
+  },
+]
+const sgItems: ManageIntegration[] = [
+  { id: 'c1', provider: 'chambermaster', providerName: 'ChamberMaster / GrowthZone', label: null, status: 'active', lastSyncAt: hoursAgo(3), lastSyncCount: 42, lastError: null, config: { association: 1234 }, hasSecret: true, secretLast4: '7f3a' },
+  { id: 'c2', provider: 'ical', providerName: 'Calendar feed (iCal)', label: 'Workshops calendar', status: 'active', lastSyncAt: hoursAgo(9), lastSyncCount: 6, lastError: 'The calendar didn’t answer in 10 seconds.', config: { url: 'https://calendar.example.org/workshops.ics' } },
+  { id: 'c3', provider: 'ical', providerName: 'Calendar feed (iCal)', label: 'Summer series', status: 'paused', lastSyncAt: hoursAgo(80), lastSyncCount: 0, lastError: null, config: { url: 'https://calendar.example.org/summer.ics' } },
+  { id: 'c4', provider: 'chambermaster', providerName: 'ChamberMaster / GrowthZone', label: 'Old association', status: 'error', lastSyncAt: hoursAgo(200), lastSyncCount: 18, lastError: 'ChamberMaster refused the key.', config: { association: 999 }, hasSecret: true, secretLast4: null },
+]
+const sgOwner: ManageIntegrationList = { partner: 1, canManage: true, secretsReady: true, providers: sgProviders, items: sgItems }
+const sgEditor: ManageIntegrationList = {
+  partner: 1,
+  canManage: false,
+  secretsReady: true,
+  providers: [],
+  items: sgItems.map(({ config: _c, hasSecret: _h, secretLast4: _s, ...rest }) => rest),
+}
+const sgEmpty: ManageIntegrationList = { ...sgOwner, items: [] }
+const sgWait = () => new Promise((r) => setTimeout(r, 700))
+// The mock refuses a feed whose address contains "bad", to show a failed test.
+const sgApi: IntegrationApi = {
+  async test(body) {
+    await sgWait()
+    if (JSON.stringify(body).includes('bad')) {
+      return { ok: false, count: 0, sample: [], message: 'That address answered 404: check the link.' }
+    }
+    return { ok: true, count: 12, sample: [{ title: 'Chamber breakfast', date: '2026-12-10' }, { title: 'Ribbon cutting', date: '2026-12-12' }], message: null }
+  },
+  async create(body) {
+    await sgWait()
+    const p = sgProviders.find((x) => x.id === body.provider)!
+    return { id: `new-${Date.now()}`, provider: p.id, providerName: p.name, label: body.label, status: 'active', lastSyncAt: null, lastSyncCount: null, lastError: null, config: body.config, ...(p.needsSecret ? { hasSecret: true, secretLast4: body.secret?.slice(-4) ?? null } : {}) }
+  },
+  async update(id, body) {
+    await sgWait()
+    const item = sgItems.find((i) => i.id === id)!
+    return { ...item, ...(body.status ? { status: body.status } : {}), ...(body.secret ? { hasSecret: true, secretLast4: body.secret.slice(-4) } : {}) }
+  },
+  async check() {
+    await sgWait()
+    return { ok: true, count: 42, sample: [], message: null }
+  },
+  async sync(id) {
+    await sgWait()
+    return { id, ok: true, fetched: 42, created: 3, updated: 1, retired: 0, unchanged: 38, status: 'active', error: null }
+  },
+  async remove() {
+    await sgWait()
+    return { retired: 3, kept: 12 }
+  },
+}
+const sgConnect = ref<IntegrationProviderInfo['id'] | 'pick' | null>(null)
+const sgConnectOpen = computed({
+  get: () => sgConnect.value !== null,
+  set: (v: boolean) => {
+    if (!v) sgConnect.value = null
+  },
+})
+const sgImported = {
+  title: 'After Hours mixer at Riverside Bakery',
+  date: '2026-12-18',
+  time: '17:30:00',
+  location: 'Riverside Bakery, 12 Front St, Owego',
+  description: '<p>Meet other members over coffee and pastries.</p><p>Free for members; $10 at the door.</p>',
+  admission: 'Free for members',
+  registration_url: 'https://chamber.example.org/events/after-hours',
+  contact: 'Ana Ruiz',
+  contact_email: 'events@chamber.example.org',
+}
 // Approves all but the first item, which "someone already changed", to show a partial failure.
 async function mockApprove(list: { kind: ManageKind; id: string | number }[]): Promise<ReviewBatchResult> {
   await new Promise((r) => setTimeout(r, 600))
@@ -354,6 +455,7 @@ const haptic = useHaptic()
               <ManageQueue
                 v-model:kind="queueKind"
                 v-model:org="queueOrg"
+                v-model:source="queueSource"
                 :items="mockQueue"
                 :approve="mockApprove"
                 preview
@@ -380,6 +482,39 @@ const haptic = useHaptic()
               <ManageReviewBar status="published" preview @unpublish="mockDecide('unpublish')" />
               <p class="eyebrow text-ink-muted">Partner content (ManageItemList)</p>
               <ManageItemList :items="mockMine" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4" data-section="integrations">
+          <h3 class="font-regular text-lg">Integrations</h3>
+          <p class="max-w-2xl text-sm text-ink-muted">
+            <code>/manage/partner/&lt;id&gt;/integrations</code>: <code>ManageIntegrations</code> with mock data and a mock
+            API (a feed address containing “bad” fails its test). Owners and staff tap a row for its actions; editors see
+            the list only. Imported events are read-only (<code>ManageImportedItem</code>) and carry an “Imported” mark in
+            lists; the review queue above has Calendar chips for one feed’s batch.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <AppButton size="default" class="min-h-11" @click="sgConnect = 'pick'">Connect sheet: choose</AppButton>
+            <AppButton size="default" class="min-h-11" @click="sgConnect = 'chambermaster'">Connect: ChamberMaster</AppButton>
+            <AppButton size="default" class="min-h-11" @click="sgConnect = 'ical'">Connect: calendar feed</AppButton>
+          </div>
+          <div class="grid gap-8 lg:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-4">
+              <p class="eyebrow text-ink-muted">Owner: every status</p>
+              <ManageIntegrations :list="sgOwner" :partner-name="orgs[0]!.name" :api="sgApi" :now="sgNow" />
+              <p class="eyebrow text-ink-muted">Owner: nothing connected</p>
+              <ManageIntegrations :list="sgEmpty" :partner-name="orgs[0]!.name" :api="sgApi" :now="sgNow" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-4">
+              <p class="eyebrow text-ink-muted">Editor: status only</p>
+              <ManageIntegrations :list="sgEditor" :partner-name="orgs[0]!.name" :api="sgApi" :now="sgNow" />
+              <p class="eyebrow text-ink-muted">Imported event (item page)</p>
+              <ManageImportedItem
+                kind="event"
+                :values="sgImported"
+                :source="{ provider: 'chambermaster', name: 'ChamberMaster / GrowthZone', label: null }"
+              />
             </div>
           </div>
         </div>
@@ -438,6 +573,13 @@ const haptic = useHaptic()
     <AppSheet v-model:open="sheetOpen" title="Sheet" description="Drag the grabber. Detents at 55% and 92%.">
       <p v-for="n in 12" :key="n" class="py-2 text-ink-muted">Sheet content line {{ n }}</p>
     </AppSheet>
+    <ManageIntegrationConnect
+      v-model:open="sgConnectOpen"
+      :providers="sgProviders"
+      :secrets-ready="true"
+      :api="sgApi"
+      :provider="sgConnect === 'pick' || sgConnect === null ? undefined : sgConnect"
+    />
     <AppDialog v-model:open="dialogOpen" title="Dialog" description="Solid surface, centered.">
       <p class="text-ink-muted">Dialog body.</p>
       <template #footer><AppButton variant="default" @click="dialogOpen = false">Done</AppButton></template>

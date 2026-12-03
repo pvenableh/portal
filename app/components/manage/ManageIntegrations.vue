@@ -245,7 +245,7 @@ function keySaved(item: ManageIntegration) {
           </div>
           <div v-if="keyHint(current)" class="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5">
             <dt class="text-sm text-ink-muted">Key</dt>
-            <dd class="text-right font-mono text-sm">{{ keyHint(current) }}</dd>
+            <dd class="text-right text-sm" :class="{ 'font-mono': current.secretLast4 }">{{ keyHint(current) }}</dd>
           </div>
         </dl>
 

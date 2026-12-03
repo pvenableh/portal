@@ -34,9 +34,10 @@ const row = 'flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left'
     </span>
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span class="truncate font-regular">{{ title }}</span>
-      <span class="flex min-w-0 items-center gap-2 text-sm text-ink-muted">
+      <!-- Phones: the pill leads, and the detail wraps rather than losing the sync time. -->
+      <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-ink-muted">
         <span class="contents sm:hidden"><ManageIntegrationStatus :status="props.item.status" /></span>
-        <span class="truncate">{{ detail }}</span>
+        <span class="min-w-0">{{ detail }}</span>
       </span>
       <span
         v-if="note"
@@ -46,7 +47,7 @@ const row = 'flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left'
         <Icon
           v-if="props.item.status !== 'paused'"
           name="lucide:triangle-alert"
-          class="mr-1 inline size-4 align-[-3px]"
+          class="mr-1 inline-block size-4 align-[-3px]"
           aria-hidden="true"
         />
         {{ note }}
