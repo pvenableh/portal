@@ -42,7 +42,6 @@ const signInHref = computed(() =>
     ? '/login'
     : `/login?redirect=${encodeURIComponent(route.fullPath)}`,
 )
-const inWorkspace = computed(() => isWorkspacePath(route.path))
 const signingOut = ref(false)
 
 async function signOut() {
@@ -105,11 +104,7 @@ async function signOut() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem as-child class="rounded-xl px-2.5 py-2">
-          <NuxtLink v-if="inWorkspace" to="/">
-            <Icon name="lucide:arrow-left" class="size-4" />
-            Back to SO-TIER
-          </NuxtLink>
-          <NuxtLink v-else to="/manage">
+          <NuxtLink to="/manage">
             <Icon name="lucide:layout-dashboard" class="size-4" />
             Manage
           </NuxtLink>
