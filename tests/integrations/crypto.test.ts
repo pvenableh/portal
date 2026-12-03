@@ -34,7 +34,8 @@ describe('integration secrets', () => {
     expect(() => decryptSecret(stored, context, Buffer.alloc(32, 8))).toThrowError(IntegrationsKeyError)
     expect(() => decryptSecret(stored, secretContext(10, 'chambermaster'), KEY)).toThrowError(IntegrationsKeyError)
     const parts = stored.split('.')
-    parts[3] = parts[3]!.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))
+    // The first character: all six of its bits are data (the last one's low bits are padding and are ignored).
+    parts[3] = parts[3]!.replace(/^./, (c) => (c === 'A' ? 'B' : 'A'))
     expect(() => decryptSecret(parts.join('.'), context, KEY)).toThrowError(IntegrationsKeyError)
     expect(() => decryptSecret('plain text someone typed in the Studio', context, KEY)).toThrowError(/Enter it again/)
   })
