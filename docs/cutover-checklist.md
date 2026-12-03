@@ -18,7 +18,6 @@ additive and is run by the owner (or with the owner's go-ahead) in one sitting.
 5. Hide `submitted_by` from the public role (§4.6): not blocking for function, but do it at cutover.
 6. Staff content the pages assume (§7): at minimum journeys and the service "need" lines.
 7. A preview deployment check, signed in, of the screens QA could not open (§5).
-8. Replace the admin token in `insider/.env` (§8). Not a cutover blocker, but it is a standing risk.
 
 ## 1. Vercel environment (project settings, Production and Preview)
 
@@ -148,8 +147,8 @@ QA could not do these (no sign-in, no Mapbox token, no deployment):
 
 ## 8. Standing risks to close soon after
 
-- The token in `insider/.env` (`DIRECTUS_TOKEN`) is an **Administrator** token (user "API"). Replace it with a read-only
-  token (a role with read on the collections the scripts inspect) and rotate the admin one.
+- The scripts' `DIRECTUS_TOKEN` (in `insider/.env` and `summit-v2/.env`) is an Administrator token. The owner decided to keep it
+  as it is (2026-12-03). It is never deployed (§1).
 - Review `NUXT_DIRECTUS_READ_TOKEN` is not set in production (the public role is enough).
 - Decide D5 (can the server grant `Portal Moderator`) and D2 (profile edits live immediately) knowingly.
 

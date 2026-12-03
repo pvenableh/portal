@@ -20,7 +20,6 @@ and not repeated here. Everything below was found on the merged `upgrade` branch
 
 | Sev | Issue | Notes |
 |---|---|---|
-| Medium | **Admin token in `insider/.env`** | See the cutover checklist §8 |
 | Medium | **Portal Server can create without `submitted_by`** (Directus rule only runs if the field is sent) | Fix in the Studio (cutover §4.5). The app always sends it |
 | Medium | **Public can read `submitted_by` / `owner` / `user_created` straight from Directus** on `news` and `development_opportunities` (decision D4) | The portal now strips them from its own responses (`server/utils/directus.ts`). Opaque ids, no names or emails |
 | Medium | **CSP allows `'unsafe-inline'` for scripts** | Nuxt's payload and the colour-mode script are inline. Tightening needs nonces (not supported by the Vercel/ISR cache). `script-src` also lists `blob:` for Mapbox workers |
