@@ -18,7 +18,8 @@
 //   Studio).
 //
 // Idempotent, matched by name. Only the five portal policies are created or given permissions; an existing permission
-// row is never edited (a difference is reported with `!`). Existing Insider, Summit, Public and `User` policies, roles
+// row is never edited (a difference is reported with `!`), except Portal Server's directus_access grant rules when
+// only their list of portal policies changed (`~`). Existing Insider, Summit, Public and `User` policies, roles
 // and app_role_policies rows are read for ids and never written.
 
 import { api, write, same, note, section, summary, assertAdmin, q, DRY, PORTAL_POLICY_NAMES, json } from './lib.mjs'
@@ -200,6 +201,16 @@ function describePerm(p) {
   return bits.join('; ')
 }
 
+/** True when an existing Portal Server directus_access rule differs from the definition only in its policy list. */
+function grantListOnly(policyId, found, p) {
+  if (policyId !== ids.server || p.collection !== 'directus_access' || !['create', 'delete'].includes(p.action)) return false
+  if (json([...(found.fields ?? [])].sort()) !== json([...p.fields].sort())) return false
+  // Swap every portal policy id (or placeholder) for one token, then compare: anything else that differs is left alone.
+  const known = new Set([...Object.keys(POLICIES).map((k) => ids[k]), ...Object.values(POLICIES).map((d) => `<${d.name}>`)])
+  const norm = (v) => JSON.stringify(v ?? null, (_k, x) => (Array.isArray(x) && x.length && x.every((i) => known.has(i)) ? ['<portal policies>'] : x))
+  return norm(found.permissions) === norm(p.permissions) && norm(found.validation) === norm(p.validation)
+}
+
 async function ensurePermissions(policyName, policyId, list) {
   if (!OURS.has(policyName)) throw new Error(`refusing to touch permissions of "${policyName}"`)
   const existing = isPlaceholder(policyId) ? [] : await api('GET', `/permissions?limit=-1&filter=${q({ policy: { _eq: policyId } })}`)
@@ -207,6 +218,13 @@ async function ensurePermissions(policyName, policyId, list) {
     const found = existing.find((e) => e.collection === p.collection && e.action === p.action)
     if (found) {
       const differs = json(found.permissions ?? null) !== json(p.permissions ?? null) || json(found.validation ?? null) !== json(p.validation ?? null) || json([...(found.fields ?? [])].sort()) !== json([...p.fields].sort())
+      // The one exception to "never edit": Portal Server's directus_access grant rules, when the only difference is the
+      // list of grantable portal policies (a policy added to GRANTABLE, as Portal Admin was). Without it syncAccess
+      // can't attach the new policy. Nothing else on the row is touched.
+      if (differs && grantListOnly(policyId, found, p)) {
+        await write('change', `${p.collection}.${p.action}: grantable policies → ${GRANTABLE.map((k) => POLICIES[k].name).join(', ')}`, 'PATCH', `/permissions/${found.id}`, { permissions: p.permissions ?? null, validation: p.validation ?? null })
+        continue
+      }
       if (differs) note(`${p.collection}.${p.action} exists and differs from the definition: left as it is (edit by hand if intended)`)
       else same(`${p.collection}.${p.action}`)
       continue
