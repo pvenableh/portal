@@ -95,11 +95,15 @@ test rows, test memberships, the test `partner_members` row and the test users' 
 7. In Files, create the folders **Podcasts** and **Featured** (until then those uploads land in the root), and check the
    existing "Events", "News", "Logos", "Development Opportunities" folders exist. Or set `NUXT_MANAGE_FOLDERS_*`.
 8. Directus environment: add `https://so-tier.com/auth/accept-invite` to `USER_INVITE_URL_ALLOW_LIST`.
-9. Give each moderator a `portal` membership with role `moderator` in the Studio.
+9. Give each moderator a `portal` membership with role `moderator` in the Studio. **Done 2026-12-03**: Jen Gregory and
+   Lolene Cornish (both also Directus Administrators) and the developer. The review email BCCs the address in
+   `PORTAL_REVIEW_BCC` (set with `portal-flows.mjs`).
 10. **The 79 legacy partner accounts.** They keep the `User` role and Studio access. To use `/manage` for their
     organization each needs a `partner_members` row (user, partner, `owner`, `active`, `unique_key` `<user>:<partner>`)
-    and a `portal` membership with role `contributor`. Link them on `/manage/people` (it does both), or run a reviewed
-    data script. Decision D6 (moving them off the `User` role) is still open. Tell them first: their first sign-in on
+    and a `portal` membership with role `contributor`. Link them on `/manage/people` (it does both), or with
+    `scripts/directus/link-legacy-partners.mjs`: run it to write `scripts/directus/out/legacy-partner-links.csv`
+    (2026-12-03: 32 links pre-approved from the partner row's creator or a matching email, 49 domain matches to check,
+    21 people unmatched, 12 partners with nobody), have staff review it, then `--file <csv>` (dry-run) and `--apply`. Decision D6 (moving them off the `User` role) is still open. Tell them first: their first sign-in on
     the new site is with the shared ST8 account, and they may need "Forgot password".
 11. **Clean up the test rows made during verification** (nothing was deleted by QA; do it in the Studio, and note that
     the app never hard-deletes):

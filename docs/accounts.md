@@ -54,9 +54,8 @@ an active `partner_members` row for that partner, both read by the server (`buil
 `canEditRow` in `shared/utils/manage.ts`). The Directus contributor rule (`$FOLLOW`) doesn't let a contributor's own
 token read items a colleague submitted (Directus answers 403), so the app doesn't rely on it.
 
-**Known gap in Directus:** the Portal Server's create validation `submitted_by: { _nnull: true }` only runs when the
-field is sent, so a create without `submitted_by` goes through. The app always sends it. The fix belongs in
-`scripts/directus/portal-access.mjs` (see §7).
+**Submitter rule:** the Portal Server's create validation has `submitted_by: { _submitted: true }` as well as `_nnull`
+(fixed 2026-12-03), so a create without `submitted_by` is refused (400).
 
 ## 3. Submissions and review
 

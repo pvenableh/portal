@@ -6,6 +6,7 @@
 //   … --apply --unlink-sync        take it out again (rollback; the step itself stays, unreached)
 //   … --apply --activate-review    turn the review email on (it is created inactive)
 //   … --apply --deactivate-review  turn it off
+//   PORTAL_REVIEW_BCC=a@x.com,b@y.com … --apply   set a silent copy on the review email (PORTAL_REVIEW_BCC= clears it)
 //
 // 1. "ST8 · Reconcile access on memberships" (insider/scripts/directus/memberships-flow.mjs) already calls Insider's
 //    /api/auth/sync-access, then Summit's (on success or failure of Insider's). This adds a third request step,
@@ -37,6 +38,9 @@ if (!DRY && !secret) {
   console.error('--apply needs PORTAL_ACCESS_SYNC_SECRET (the value the portal has as ST8_ACCESS_SYNC_SECRET). Nothing was written.')
   process.exit(1)
 }
+
+// Set (even to '') only when the BCC should change; unset leaves the email step's BCC alone.
+const reviewBcc = process.env.PORTAL_REVIEW_BCC?.split(',').map((s) => s.trim()).filter(Boolean).join(',')
 
 await assertAdmin()
 
@@ -197,6 +201,7 @@ const operations = [
       subject: '{{recipients.subject}}',
       type: 'markdown',
       body: ['{{recipients.lead}}', '', 'Review it: {{recipients.queue}}', '', 'In the Studio: {{recipients.studio}}'].join('\n'),
+      ...(reviewBcc ? { bcc: reviewBcc } : {}),
     },
   },
 ]
@@ -217,6 +222,16 @@ if (flag('--deactivate-review')) {
   same(`Flow "${REVIEW_FLOW}" (${existingReview.status})`)
   const have = await api('GET', `/operations?limit=-1&fields=key&filter=${q({ flow: { _eq: existingReview.id } })}`)
   const missingSteps = operations.filter((op) => !have.some((o) => o.key === op.key)).map((o) => o.key)
+  // PORTAL_REVIEW_BCC (comma-separated) puts a silent copy of every review email on the existing email step.
+  if (reviewBcc !== undefined) {
+    const [emailOp] = await api('GET', `/operations?limit=1&fields=id,options&filter=${q({ _and: [{ flow: { _eq: existingReview.id } }, { key: { _eq: 'email' } }] })}`)
+    if (!emailOp) note('no "email" step to set the BCC on')
+    else if ((emailOp.options?.bcc ?? '') === reviewBcc) same(`email step BCC (${reviewBcc || 'none'})`)
+    else {
+      const { bcc: _old, ...rest } = emailOp.options ?? {}
+      await write('change', `email step BCC → ${reviewBcc || 'none'}`, 'PATCH', `/operations/${emailOp.id}`, { options: { ...rest, ...(reviewBcc ? { bcc: reviewBcc } : {}) } })
+    }
+  }
   if (missingSteps.length) note(`its steps differ from the definition (missing: ${missingSteps.join(', ')}): left as it is; rebuild it in the Studio or delete it and re-run`)
   if (flag('--activate-review') && existingReview.status !== 'active') await write('change', `review Flow: status → active`, 'PATCH', `/flows/${existingReview.id}`, { status: 'active' })
 }
