@@ -9,9 +9,6 @@
  *
  * Actions: Save draft · Send for review · Withdraw (edits only). Editing a live item warns that it goes back to review.
  */
-import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
-import { Input } from '~/components/ui/input'
-import { Textarea } from '~/components/ui/textarea'
 import {
   KIND_INPUT,
   KIND_LABEL,
@@ -53,6 +50,11 @@ const needsPartner = computed(() => KIND_NEEDS_PARTNER.includes(props.kind))
 const live = computed(() => props.status === 'published')
 const retired = computed(() => props.status === 'archived' || props.status === 'deleted')
 const label = computed(() => KIND_LABEL[props.kind].one.toLowerCase())
+const partnerOptions = computed(() => [
+  ...(needsPartner.value ? [] : [{ value: null, label: 'Just me' }]),
+  ...props.partners.map((p) => ({ value: p.id as number | null, label: p.name })),
+])
+const industryOptions = computed(() => (industries.value ?? []).map((i) => ({ value: String(i.id), label: i.name })))
 
 if (needsPartner.value && partnerChoice.value === null && props.partners.length === 1)
   partnerChoice.value = props.partners[0]!.id
@@ -120,93 +122,67 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
     </div>
 
     <section v-if="canPickPartner || (needsPartner && isNew)" class="card-surface p-4 sm:p-5">
-      <Field>
-        <FieldLabel :for="idFor('partner')">Submitting for</FieldLabel>
-        <select
-          :id="idFor('partner')"
-          v-model="partnerChoice"
-          class="glass-field h-11 w-full rounded-[var(--radius-control)] px-3 text-base"
-        >
-          <option v-if="!needsPartner" :value="null">Just me</option>
-          <option v-for="p in props.partners" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
-        <FieldDescription v-if="!needsPartner">
-          Choose your organization to let its other people edit this too.
-        </FieldDescription>
-      </Field>
+      <AppField
+        :id="idFor('partner')"
+        label="Submitting for"
+        :hint="needsPartner ? undefined : 'Choose your organization to let its other people edit this too.'"
+      >
+        <AppSelect v-model="partnerChoice" :options="partnerOptions" />
+      </AppField>
     </section>
 
     <section class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
-      <Field
+      <AppField
         v-for="f in fields"
+        :id="idFor(f.name)"
         :key="f.name"
-        :data-invalid="!!errors[f.name] || undefined"
-        :orientation="f.type === 'checkbox' ? 'horizontal' : 'vertical'"
+        v-slot="field"
+        :label="f.type === 'checkbox' ? undefined : f.label"
+        :required="f.required"
+        :hint="f.type === 'checkbox' ? undefined : f.hint"
+        :error="errors[f.name]"
+        :control="f.type !== 'image' && f.type !== 'audio'"
         :class="f.wide || f.type === 'rich' ? 'sm:col-span-2' : ''"
       >
-        <template v-if="f.type === 'checkbox'">
-          <input
-            :id="idFor(f.name)"
-            v-model="values[f.name]"
-            type="checkbox"
-            class="size-5 shrink-0 accent-[var(--color-brand-navy)] dark:accent-[var(--color-brand-aqua)]"
-          />
-          <FieldLabel :for="idFor(f.name)" class="font-normal">{{ f.label }}</FieldLabel>
-        </template>
-        <template v-else>
-          <FieldLabel :for="idFor(f.name)">
-            {{ f.label }}
-            <span v-if="f.required" class="text-destructive" aria-hidden="true">*</span>
-          </FieldLabel>
-          <Textarea
-            v-if="f.type === 'rich' || f.type === 'textarea'"
-            :id="idFor(f.name)"
-            :model-value="str(values[f.name])"
-            :rows="f.name === 'transcript' ? 12 : f.type === 'rich' ? 7 : 3"
-            class="glass-field min-h-24 rounded-2xl text-base"
-            :aria-invalid="!!errors[f.name] || undefined"
-            :aria-describedby="f.hint ? `${idFor(f.name)}-hint` : undefined"
-            @update:model-value="values[f.name] = $event"
-          />
-          <select
-            v-else-if="f.type === 'select' || f.type === 'industry'"
-            :id="idFor(f.name)"
-            :value="str(values[f.name])"
-            class="glass-field h-11 w-full rounded-[var(--radius-control)] px-3 text-base"
-            :aria-invalid="!!errors[f.name] || undefined"
-            @change="values[f.name] = ($event.target as HTMLSelectElement).value || null"
-          >
-            <option value="">Choose…</option>
-            <template v-if="f.type === 'industry'">
-              <option v-for="i in industries" :key="i.id" :value="String(i.id)">{{ i.name }}</option>
-            </template>
-            <option v-for="o in f.options ?? []" v-else :key="o.value" :value="o.value">{{ o.label }}</option>
-          </select>
-          <ManageUpload
-            v-else-if="f.type === 'image' || f.type === 'audio'"
-            v-model="values[f.name] as string | null"
-            :kind="f.type"
-            :use="f.use!"
-            :label="f.label"
-            :describedby="f.hint ? `${idFor(f.name)}-hint` : undefined"
-            @error="errors[f.name] = $event"
-          />
-          <Input
-            v-else
-            :id="idFor(f.name)"
-            :model-value="f.type === 'time' ? str(values[f.name]).slice(0, 5) : str(values[f.name])"
-            :type="inputType(f.type)"
-            :placeholder="f.placeholder"
-            :inputmode="f.type === 'number' ? 'decimal' : undefined"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-            :aria-invalid="!!errors[f.name] || undefined"
-            :aria-describedby="f.hint ? `${idFor(f.name)}-hint` : undefined"
-            @update:model-value="values[f.name] = $event"
-          />
-          <FieldDescription v-if="f.hint" :id="`${idFor(f.name)}-hint`">{{ f.hint }}</FieldDescription>
-        </template>
-        <FieldError v-if="errors[f.name]" :errors="[errors[f.name]!]" />
-      </Field>
+        <AppCheckbox
+          v-if="f.type === 'checkbox'"
+          :model-value="!!values[f.name]"
+          @update:model-value="values[f.name] = $event"
+        >
+          {{ f.label }}
+        </AppCheckbox>
+        <AppTextarea
+          v-else-if="f.type === 'rich' || f.type === 'textarea'"
+          :model-value="str(values[f.name])"
+          :rows="f.name === 'transcript' ? 12 : f.type === 'rich' ? 7 : 3"
+          class="min-h-24"
+          @update:model-value="values[f.name] = $event"
+        />
+        <AppSelect
+          v-else-if="f.type === 'select' || f.type === 'industry'"
+          :model-value="str(values[f.name])"
+          :options="f.type === 'industry' ? industryOptions : (f.options ?? [])"
+          placeholder="Choose…"
+          @update:model-value="values[f.name] = $event || null"
+        />
+        <ManageUpload
+          v-else-if="f.type === 'image' || f.type === 'audio'"
+          v-model="values[f.name] as string | null"
+          :kind="f.type"
+          :use="f.use!"
+          :label="f.label"
+          :describedby="field.describedby"
+          @error="errors[f.name] = $event"
+        />
+        <AppInput
+          v-else
+          :model-value="f.type === 'time' ? str(values[f.name]).slice(0, 5) : str(values[f.name])"
+          :type="inputType(f.type)"
+          :placeholder="f.placeholder"
+          :inputmode="f.type === 'number' ? 'decimal' : undefined"
+          @update:model-value="values[f.name] = $event"
+        />
+      </AppField>
     </section>
 
     <p v-if="formError" class="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">

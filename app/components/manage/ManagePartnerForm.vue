@@ -6,9 +6,7 @@
  *   <ManagePartnerForm :profile="profile" @saved="refresh" />
  */
 import { toast } from 'vue-sonner'
-import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
-import { Input } from '~/components/ui/input'
-import { Textarea } from '~/components/ui/textarea'
+import { FieldError } from '~/components/ui/field'
 import { MANAGE_LIMITS, partnerProfileInput } from '#shared/utils/manage'
 import type { ManagePartnerProfile } from '#shared/types/manage'
 
@@ -92,47 +90,35 @@ async function save() {
 <template>
   <form class="flex flex-col gap-6" novalidate @submit.prevent="save">
     <section class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6" aria-label="Profile">
-      <Field class="sm:col-span-2" :data-invalid="!!errors.partner || undefined">
-        <FieldLabel for="partner-name">Organization name</FieldLabel>
-        <Input
-          id="partner-name"
-          v-model="draft.partner"
-          class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-        />
-        <FieldError v-if="errors.partner" :errors="[errors.partner]" />
-      </Field>
-      <Field class="sm:col-span-2" :data-invalid="!!errors.description || undefined">
-        <FieldLabel for="partner-description">About</FieldLabel>
-        <Textarea
-          id="partner-description"
-          v-model="draft.description"
-          :rows="7"
-          class="glass-field rounded-2xl text-base"
-        />
-        <FieldDescription>Leave a blank line between paragraphs.</FieldDescription>
-        <FieldError v-if="errors.description" :errors="[errors.description]" />
-      </Field>
-      <Field
-        v-for="f in TEXT_FIELDS"
-        :key="f.name"
-        :class="'wide' in f ? 'sm:col-span-2' : ''"
-        :data-invalid="!!errors[f.name] || undefined"
+      <AppField id="partner-name" label="Organization name" class="sm:col-span-2" :error="errors.partner">
+        <AppInput v-model="draft.partner" />
+      </AppField>
+      <AppField
+        id="partner-description"
+        label="About"
+        hint="Leave a blank line between paragraphs."
+        class="sm:col-span-2"
+        :error="errors.description"
       >
-        <FieldLabel :for="`partner-${f.name}`">{{ f.label }}</FieldLabel>
-        <Input
-          :id="`partner-${f.name}`"
+        <AppTextarea v-model="draft.description" :rows="7" />
+      </AppField>
+      <AppField
+        v-for="f in TEXT_FIELDS"
+        :id="`partner-${f.name}`"
+        :key="f.name"
+        :label="f.label"
+        :class="'wide' in f ? 'sm:col-span-2' : ''"
+        :error="errors[f.name]"
+      >
+        <AppInput
           :model-value="draft[f.name] ?? ''"
           :type="f.type"
-          class="glass-field h-11 rounded-[var(--radius-control)] text-base"
           @update:model-value="draft[f.name] = String($event)"
         />
-        <FieldError v-if="errors[f.name]" :errors="[errors[f.name]!]" />
-      </Field>
-      <Field class="sm:col-span-2" :data-invalid="!!errors.logo || undefined">
-        <FieldLabel>Logo</FieldLabel>
+      </AppField>
+      <AppField label="Logo" class="sm:col-span-2" :control="false" :error="errors.logo">
         <ManageUpload v-model="draft.logo" kind="image" use="logos" label="Logo" @error="errors.logo = $event" />
-        <FieldError v-if="errors.logo" :errors="[errors.logo]" />
-      </Field>
+      </AppField>
     </section>
 
     <section class="card-surface flex flex-col gap-4 p-4 sm:p-6" aria-labelledby="services-h">
@@ -159,18 +145,14 @@ async function save() {
         </button>
       </div>
       <FieldError v-if="errors.services" :errors="[errors.services]" />
-      <Field :data-invalid="!!errors.phrases || undefined">
-        <FieldLabel for="partner-phrases">Search phrases</FieldLabel>
-        <Textarea
-          id="partner-phrases"
-          v-model="draft.phrases"
-          :rows="4"
-          class="glass-field rounded-2xl text-base"
-          placeholder="small business loans&#10;site selection help"
-        />
-        <FieldDescription>One per line: what someone might type when they’re looking for you.</FieldDescription>
-        <FieldError v-if="errors.phrases" :errors="[errors.phrases]" />
-      </Field>
+      <AppField
+        id="partner-phrases"
+        label="Search phrases"
+        hint="One per line: what someone might type when they’re looking for you."
+        :error="errors.phrases"
+      >
+        <AppTextarea v-model="draft.phrases" :rows="4" placeholder="small business loans&#10;site selection help" />
+      </AppField>
     </section>
 
     <p v-if="formError" class="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">

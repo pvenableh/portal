@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // /manage/review/<kind>/<id> (staff): read a submission, then approve, return with a note, or unpublish.
 import { toast } from 'vue-sonner'
-import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
-import { Textarea } from '~/components/ui/textarea'
 import { KIND_LABEL, isManageKind, reviewInput, type ManageKind, type ReviewAction } from '#shared/utils/manage'
 import type { ReviewDetail } from '#shared/types/manage'
 
@@ -115,12 +113,14 @@ async function act(action: ReviewAction) {
 
         <aside class="flex flex-col gap-4 xl:sticky xl:top-10 xl:self-start">
           <section v-if="item.status === 'in_review'" class="card-surface flex flex-col gap-4 p-4" aria-label="Decision">
-            <Field :data-invalid="!!noteError || undefined">
-              <FieldLabel for="review-note">Note to the submitter</FieldLabel>
-              <Textarea id="review-note" v-model="note" :rows="4" class="glass-field rounded-2xl text-base" />
-              <FieldDescription>Needed to return it. Say what to change.</FieldDescription>
-              <FieldError v-if="noteError" :errors="[noteError]" />
-            </Field>
+            <AppField
+              id="review-note"
+              label="Note to the submitter"
+              hint="Needed to return it. Say what to change."
+              :error="noteError"
+            >
+              <AppTextarea v-model="note" :rows="4" />
+            </AppField>
             <div class="flex flex-col gap-2">
               <AppButton variant="brand" size="default" :disabled="!!busy" @click="act('approve')">
                 <Icon
@@ -145,10 +145,9 @@ async function act(action: ReviewAction) {
             class="card-surface flex flex-col gap-3 p-4"
             aria-label="Decision"
           >
-            <Field>
-              <FieldLabel for="review-note">Note (optional)</FieldLabel>
-              <Textarea id="review-note" v-model="note" :rows="3" class="glass-field rounded-2xl text-base" />
-            </Field>
+            <AppField id="review-note" label="Note (optional)">
+              <AppTextarea v-model="note" :rows="3" />
+            </AppField>
             <AppButton size="default" :disabled="!!busy" @click="act('unpublish')">
               <Icon name="lucide:eye-off" class="size-4" />
               Take off the site

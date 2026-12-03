@@ -82,10 +82,14 @@ async function profileSaved() {
         </div>
         <label class="flex w-fit items-center gap-2 text-sm text-ink-muted">
           Show
-          <select v-model="kindFilter" class="glass-field h-10 rounded-full px-3 text-base text-foreground">
-            <option value="all">Everything</option>
-            <option v-for="kind in PARTNER_KINDS" :key="kind" :value="kind">{{ KIND_LABEL[kind].many }}</option>
-          </select>
+          <AppSelect
+            v-model="kindFilter"
+            class="w-auto text-foreground"
+            :options="[
+              { value: 'all', label: 'Everything' },
+              ...PARTNER_KINDS.map((kind) => ({ value: kind, label: KIND_LABEL[kind].many })),
+            ]"
+          />
         </label>
         <AppSkeleton v-if="status === 'pending'" class="h-40 rounded-[var(--radius-card)]" />
         <ManageItemList
