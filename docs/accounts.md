@@ -125,6 +125,8 @@ Server only unless the name starts with `NUXT_PUBLIC_`. Names and notes are also
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | yes | Upstash ("st8" database, Vercel Marketplace), shared rate limits. On automatically on Vercel |
 | `NUXT_MANAGE_FOLDERS_*` | no | Folder ids for uploads, when the names in §3 don't fit |
 | `NUXT_PUBLIC_FEATURES_ACCOUNTS` | no | `false` hides the account menu (it's on by default) |
+| `NUXT_INTEGRATIONS_KEY` | for connections with a key | 32 random bytes (`openssl rand -base64 32`). Encrypts stored API keys (§9). Without it ChamberMaster connections can't be saved; calendar feeds still work. Losing it means every key is entered again |
+| `INTEGRATIONS_SYNC_SECRET`, `CRON_SECRET` | for the scheduled sync | One random value under both names (§9). Without it `/api/integrations/sync` is a 404 and nothing syncs on its own |
 
 Never deploy `DIRECTUS_TOKEN` or the admin token.
 
@@ -184,3 +186,58 @@ Unit tests: `tests/manage/` (ownership, partner access, status moves, validators
 - **A partner edits its profile:** the change is live at once (profile fields and services aren't reviewed) and is
   logged in `portal_reviews` with the fields changed.
 - **Make someone a moderator:** Studio → `memberships` → their `portal` row → role `moderator`.
+
+## 9. Connections (imported events)
+
+An organization can connect a calendar it already keeps, and its events are imported into the portal for review. The
+design is `docs/manage-upgrade-plan.md` §8; the screens are on `/manage/partner/<id>/integrations` (Manage →
+Organization → Integrations, or the Integrations button on the organization's page).
+
+**Who.** The organization's `owner` (`partner_members.role`) and portal staff connect, test, sync, pause, resume,
+replace a key and remove. An `editor` sees each connection's status and last sync, with no actions, and the page says
+why. Anyone else gets 404. Every change is a line in the organization's review trail, so it shows in Activity.
+
+**What can be connected.** ChamberMaster / GrowthZone (association id and API key) and any public calendar feed (an
+`https://` `.ics` address: Google Calendar, Outlook, Eventbrite, Localist and most others). The form's fields come from
+the server's provider list (`server/utils/integrations/`), so a new provider needs no screen change.
+
+**What is stored, and how.** One row in `partner_integrations` (readable and writable by the Portal Server account
+only): provider, label, settings (association id or feed address), status, last sync time, count and error, who
+connected it. The API key is encrypted by the portal before it reaches Directus (AES-256-GCM, key in
+`NUXT_INTEGRATIONS_KEY`, Vercel only), so the Studio shows ciphertext. A key is typed once: the screen shows only its
+last four characters and can replace it, never reveal it. Keys are never logged. A test must pass before a new
+connection or a replaced key can be saved.
+
+**The sync.** Every six hours (the Vercel Schedule `integrations-sync` in `vercel.json`, New York time, calling
+`/api/integrations/sync` with `CRON_SECRET`), and on "Sync now" (rate limited). Per connection: fetch the feed (https
+only, no private addresses, 10 s, 5 MB, at most 500 events), clean it, and match each event on `source_integration` +
+`foreign_key`. New events arrive **in review**; an event that changed upstream goes back to review; an upcoming event
+that disappeared upstream is withdrawn (`deleted`); past events are left alone. One failing feed never stops the others.
+Three failures in a row set the connection to "Needs attention" and stop its scheduled syncs until someone syncs it by
+hand or resumes it (the owner is not emailed yet).
+
+**Review.** Nothing imported is published without staff: the Portal Server account cannot publish. Imported events
+show an "Imported · <provider>" mark in every list, and on `/manage/review` a **Calendar** chip per connection: pick one,
+Select, Select all, Approve N. The review email (the Flow "Portal · Email staff when something enters review") skips
+imported events once the change in `scripts/directus/portal-flows.mjs` is applied, so a first import doesn't send one
+email per event. Imported events are read-only in /manage (the item page shows their values and "Managed in <provider>.
+Edit it there; the next sync brings the change in."; the server answers 409 `reason: 'imported'` to any change).
+
+**Pausing and removing.** Pause keeps the connection and its events and stops imports. Remove withdraws the
+connection's events that aren't live yet (drafts and those waiting for review) and keeps its live events as ordinary
+events the organization edits in /manage; nothing changes in the other calendar. The screen states both before, and
+the counts after.
+
+**First import (what staff do).** The 254 events an older ChamberMaster import created have a `foreign_key` (the
+ChamberMaster event id) and no `source_integration`; all 254 are `published` (counted 2026-12-03; 93 upcoming). When a
+connection syncs, each feed event is matched to an event of the **same organization** with the **same `foreign_key`**.
+If several match, the connection's own row wins, then one that isn't deleted, then the oldest. A matched old row is
+never duplicated and never withdrawn, and:
+- a draft or in-review one is adopted at once: linked to the connection, given the feed's fields, status kept;
+- a live (or deleted) one is left exactly as it is while its title, date and time match the feed. The Portal Server
+  account may not write a published event without taking it back to review, so linking it would take it off the site.
+  The first time it changes upstream it is linked, updated and sent to review like any edit of a live item.
+So on the first sync expect: new events (not in the old import) waiting for review, plus later, one by one, old events
+that changed. Approve each chamber's first batch from its Calendar chip. Until an old event is linked it shows as an
+ordinary event in /manage (editable, no Imported mark), and removing the connection doesn't touch it.
+

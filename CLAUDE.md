@@ -95,10 +95,31 @@ Question-based search first, an optional AI answer on top. Staff guide: `docs/se
 - UI: `app/components/search/` (`SearchPanel` is the whole experience; `SearchDialog` wraps it with Cmd/Ctrl+K and `/` and
   must be mounted once in the layout; `/search` is the page). Open it from anywhere with `useSearchOpen()`.
 
+## Integrations (imported events)
+
+Organizations connect ChamberMaster or a public iCal feed on `/manage/partner/<id>/integrations`; their events are
+imported for review. Contract: `docs/manage-upgrade-plan.md` §8; staff guide: `docs/accounts.md` §9.
+
+- Server: `server/utils/integrations/` (one adapter per provider exporting `fields`, `config`, `test`, `fetchEvents`;
+  `providers.ts` lists them; `sync.ts` plans and writes; `feed.ts` is the guarded fetch; `crypto.ts` encrypts keys with
+  `NUXT_INTEGRATIONS_KEY`; `store.ts` is the only Directus access, as the Portal Server account; `manage.ts` the routes'
+  rules). Routes under `server/api/manage/partners/[id]/integrations/` and the private `/api/integrations/sync` (404
+  without `INTEGRATIONS_SYNC_SECRET`/`CRON_SECRET`; run every six hours by the Vercel Schedule in `vercel.json`).
+- Rules: owners and staff manage, editors read status only. A key is never returned or logged (last four only).
+  **Every import goes through review**: never publish from the sync, never read or surface `auto_publish`. Every write
+  that sets `in_review` carries `source_integration` (the review-email Flow skips those). Imported events are read-only
+  in /manage (409 `reason: 'imported'`). Old-import rows (`foreign_key`, no `source_integration`) are matched, never
+  duplicated or retired (`planSync`). Cut every field to its live column (`EVENT_COLUMNS`, `finishEvents`).
+- UI: `ManageIntegrations` (list + actions sheet), `ManageIntegrationConnect` (fields from the server's provider list,
+  Test before Save), `ManageIntegrationKey`, `ManageImportedItem`; helpers in `app/utils/manageIntegrations.ts`.
+- Tests use the mock store (`tests/integrations/helpers.ts`). Never call a real chamber's API or use a real key, and never
+  run `pnpm dev` with `DIRECTUS_SERVER_TOKEN` set and press Sync now: it writes to production.
+
 ## Secrets and environment
 
 Names only in `.env.example`; real values live in `.env` (git-ignored) and Vercel. Nothing secret is hard-coded:
-`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` /
+`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, `NUXT_INTEGRATIONS_KEY`, `INTEGRATIONS_SYNC_SECRET` / `CRON_SECRET`, the
+legacy ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`, retired once the chambers' connections exist) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` /
 `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN`) come from runtime config. Without a Mapbox token the maps are hidden and the rest of
 the page still renders.
 
