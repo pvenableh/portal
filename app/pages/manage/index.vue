@@ -3,7 +3,7 @@
 import { KIND_LABEL, MEMBER_KINDS } from '#shared/utils/manage'
 import type { ManageListItem, ReviewQueueItem } from '#shared/types/manage'
 
-useSeoMeta({ title: 'Your workspace', robots: 'noindex' })
+useSeoMeta({ title: 'Manage', robots: 'noindex' })
 
 const { me, setOrg } = await useManage()
 const { data: items, status } = await useFetch<ManageListItem[]>('/api/manage/items', {
@@ -17,7 +17,7 @@ const { data: queue } = await useFetch<ReviewQueueItem[]>('/api/manage/review', 
 })
 
 const returned = computed(() => items.value.filter((i) => i.returnNote))
-const greeting = computed(() => (me.value?.firstName ? `Hi, ${me.value.firstName}` : 'Your workspace'))
+const greeting = computed(() => (me.value?.firstName ? `Hi, ${me.value.firstName}` : 'Manage'))
 const blurbs: Record<string, string> = {
   event: 'Share an event on the regional calendar.',
   business: 'List a business in the regional directory.',
@@ -28,7 +28,7 @@ const blurbs: Record<string, string> = {
 
 <template>
   <ManagePage class="flex flex-col gap-10">
-    <ManageHeading eyebrow="SO-TIER workspace" :title="greeting" class="mb-0!">
+    <ManageHeading eyebrow="Manage" :title="greeting" class="mb-0!">
       Submit events, listings, podcasts and featured spots. SO-TIER staff review everything before it goes on the site.
     </ManageHeading>
 
@@ -107,7 +107,7 @@ const blurbs: Record<string, string> = {
             </span>
             <span class="flex flex-col">
               <span class="font-regular">Activity</span>
-              <span class="text-sm text-ink-muted">Everything that happened in the workspace</span>
+              <span class="text-sm text-ink-muted">Everything that happened in Manage</span>
             </span>
           </div>
         </AppCard>

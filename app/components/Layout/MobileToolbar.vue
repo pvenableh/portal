@@ -31,7 +31,7 @@ const theme = computed({
 
 <template>
   <nav
-    :aria-label="shell.workspace ? 'Workspace' : 'Sections'"
+    :aria-label="shell.workspace ? 'Manage' : 'Sections'"
     class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full md:hidden"
   >
     <div ref="trackEl" class="relative flex h-[var(--toolbar-h)] items-stretch px-1.5">
@@ -68,7 +68,7 @@ const theme = computed({
     </div>
   </nav>
 
-  <AppSheet v-model:open="more" :title="shell.workspace ? 'Workspace' : 'More'" variant="glass" :detents="[0.62, 0.92]">
+  <AppSheet v-model:open="more" :title="shell.workspace ? 'Manage' : 'More'" variant="glass" :detents="[0.62, 0.92]">
     <div class="ios-group">
       <NuxtLink
         v-for="item in moreItems"

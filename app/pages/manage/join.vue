@@ -37,7 +37,7 @@ async function accept() {
 <template>
   <ManagePage class="mx-auto max-w-lg">
     <ManageHeading eyebrow="Invitation" :title="preview ? `Manage ${preview.partner}` : 'Invitation'" />
-    <div class="ios-group flex flex-col gap-4 p-5">
+    <div class="card-surface flex flex-col gap-4 p-5">
       <template v-if="preview">
         <p v-if="preview.matches">
           You’ve been invited to look after

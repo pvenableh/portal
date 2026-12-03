@@ -47,10 +47,10 @@ export interface LinkRow {
 }
 
 export interface ActivityLookups {
-  users: Map<string, { id: string; name: string; email: string | null }>
+  users: Map<string, { id: string; name: string; email: string | null; avatar?: string | null }>
   /** `<collection>:<id>` → title. */
   titles: Map<string, string>
-  partners: Map<number, { name: string; slug: string | null; published: boolean }>
+  partners: Map<number, { name: string; slug: string | null; published: boolean; logo?: string | null }>
 }
 
 const REVIEW_ACTIONS = new Set(['submitted', 'approved', 'returned', 'unpublished', 'archived'])
@@ -107,6 +107,7 @@ export function buildActivity(reviews: ReviewRow[], links: LinkRow[], look: Acti
           id: r.target_item,
           title: p?.name ?? `Partner ${r.target_item}`,
           href: p?.slug && p.published ? `/partners/${p.slug}` : null,
+          logo: p?.logo ?? null,
         },
         subject: null,
         note: r.note,
@@ -149,8 +150,9 @@ export function buildActivity(reviews: ReviewRow[], links: LinkRow[], look: Acti
         id: String(pid),
         title: p?.name ?? `Partner ${pid}`,
         href: p?.slug && p.published ? `/partners/${p.slug}` : null,
+        logo: p?.logo ?? null,
       },
-      subject: { id: l.user, name: person?.name ?? 'Unnamed account' },
+      subject: { id: l.user, name: person?.name ?? 'Unnamed account', avatar: person?.avatar ?? null },
       note:
         l.status === 'pending'
           ? `Invited as ${l.role ?? 'editor'}, not accepted yet.`
@@ -208,12 +210,19 @@ async function partnerInfo(ids: number[]) {
   const list = [...new Set(ids.filter((i) => Number.isInteger(i) && i > 0))]
   const out: ActivityLookups['partners'] = new Map()
   if (!list.length) return out
-  const rows = await serverRows<{ id: number; partner: string; slug: string | null; status: string | null }>(
-    'partners',
-    { fields: ['id', 'partner', 'slug', 'status'], filter: { id: { _in: list } }, limit: -1 },
-  ).catch(() => [])
+  const rows = await serverRows<{
+    id: number
+    partner: string
+    slug: string | null
+    status: string | null
+    logo: string | null
+  }>('partners', {
+    fields: ['id', 'partner', 'slug', 'status', 'logo'],
+    filter: { id: { _in: list } },
+    limit: -1,
+  }).catch(() => [])
   for (const r of rows) {
-    out.set(Number(r.id), { name: r.partner, slug: r.slug, published: r.status === 'published' })
+    out.set(Number(r.id), { name: r.partner, slug: r.slug, published: r.status === 'published', logo: r.logo })
   }
   return out
 }

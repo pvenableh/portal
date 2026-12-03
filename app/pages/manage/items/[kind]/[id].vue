@@ -62,7 +62,7 @@ async function saved(res: ManageSaved) {
         />
         <aside class="flex flex-col gap-3 xl:sticky xl:top-10 xl:self-start" aria-labelledby="history-h">
           <h2 id="history-h" class="eyebrow text-ink-muted">Review</h2>
-          <div class="ios-group p-4">
+          <div class="card-surface p-4">
             <ManageHistory :entries="item.history" :highlight-return="item.status === 'draft'" />
           </div>
         </aside>
@@ -74,7 +74,7 @@ async function saved(res: ManageSaved) {
         title="We couldn’t open that"
         :description="error?.statusCode === 404 ? 'It doesn’t exist, or it isn’t yours to edit.' : 'Please try again.'"
       >
-        <AppButton to="/manage">Back to your workspace</AppButton>
+        <AppButton to="/manage">Back to Manage</AppButton>
       </AppEmpty>
     </div>
   </ManagePage>

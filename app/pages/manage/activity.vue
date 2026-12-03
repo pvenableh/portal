@@ -55,54 +55,62 @@ async function loadMore() {
   }
 }
 
-const ACTION: Record<ActivityAction, { verb: string; label: string; icon: string; tone: string }> = {
+const ACTION: Record<ActivityAction, { verb: string; label: string; icon: string; tone: string; solid: string }> = {
   submitted: {
     verb: 'sent for review',
     label: 'Sent for review',
     icon: 'send',
     tone: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+    solid: 'bg-amber-500 text-white',
   },
   approved: {
     verb: 'approved',
     label: 'Approved',
     icon: 'circle-check',
     tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    solid: 'bg-emerald-600 text-white',
   },
   returned: {
     verb: 'returned',
     label: 'Returned',
     icon: 'undo-2',
     tone: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
+    solid: 'bg-orange-500 text-white',
   },
   unpublished: {
     verb: 'took down',
     label: 'Taken down',
     icon: 'eye-off',
     tone: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+    solid: 'bg-rose-600 text-white',
   },
   archived: {
     verb: 'withdrew',
     label: 'Withdrawn',
     icon: 'archive',
     tone: 'bg-foreground/[0.07] text-ink-muted',
+    solid: 'bg-slate-500 text-white',
   },
   profile_edited: {
     verb: 'edited the profile of',
     label: 'Profile edits',
     icon: 'pencil-line',
     tone: 'bg-brand-aqua/20 text-accent-ink',
+    solid: 'bg-brand-aqua text-brand-navy',
   },
   linked: {
     verb: 'linked',
     label: 'People linked',
     icon: 'user-plus',
     tone: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+    solid: 'bg-sky-600 text-white',
   },
   unlinked: {
     verb: 'unlinked',
     label: 'People unlinked',
     icon: 'user-minus',
     tone: 'bg-foreground/[0.07] text-ink-muted',
+    solid: 'bg-slate-500 text-white',
   },
 }
 
@@ -173,8 +181,8 @@ function clearFilters() {
 <template>
   <ManagePage>
     <ManageHeading eyebrow="Admin" title="Activity">
-      Everything that happens in the workspace: what people send, what staff approve or return, profile edits and who
-      was linked to which organization.
+      Everything that happens in Manage: what people send, what staff approve or return, profile edits and who was
+      linked to which organization.
     </ManageHeading>
 
     <div v-if="!me?.admin" class="ios-group">
@@ -231,12 +239,17 @@ function clearFilters() {
           <h2 class="eyebrow text-ink-muted">{{ day.label }}</h2>
           <ul class="ios-group">
             <li v-for="e in day.items" :key="e.id" class="flex items-start gap-3 px-4 py-3.5">
-              <span
-                class="grid size-10 shrink-0 place-items-center rounded-xl"
-                :class="ACTION[e.action].tone"
-                aria-hidden="true"
-              >
-                <Icon :name="`lucide:${ACTION[e.action].icon}`" class="size-5" />
+              <span class="relative shrink-0" aria-hidden="true">
+                <ManageAvatar v-if="e.by" :name="e.by.name" :avatar="e.by.avatar" />
+                <span v-else class="grid size-10 place-items-center rounded-full bg-foreground/[0.06] text-ink-muted">
+                  <Icon name="lucide:user-round" class="size-5" />
+                </span>
+                <span
+                  class="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full ring-2 ring-[var(--group-bg)]"
+                  :class="ACTION[e.action].solid"
+                >
+                  <Icon :name="`lucide:${ACTION[e.action].icon}`" class="size-3" />
+                </span>
               </span>
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p class="leading-snug">
@@ -261,6 +274,12 @@ function clearFilters() {
                     </button>
                     {{ e.action === 'unlinked' ? 'from' : 'to' }}
                   </template>
+                  <ManageLogo
+                    v-if="e.target.kind === 'partner'"
+                    :logo="e.target.logo"
+                    size="xs"
+                    class="mr-1 inline-grid align-[-4px]"
+                  />
                   <NuxtLink
                     v-if="e.target.href"
                     :to="e.target.href"
@@ -289,9 +308,7 @@ function clearFilters() {
         <AppEmpty
           icon="activity"
           :title="filtered ? 'Nothing matches' : 'No activity yet'"
-          :description="
-            filtered ? 'Try another filter, or clear them.' : 'What people do in the workspace shows up here.'
-          "
+          :description="filtered ? 'Try another filter, or clear them.' : 'What people do in Manage shows up here.'"
         />
       </div>
     </template>

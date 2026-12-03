@@ -13,7 +13,7 @@ const { me } = await useManage()
 const haptic = useHaptic()
 const { data, refresh, error } = await useFetch<PeopleResponse>('/api/manage/people', {
   key: 'manage-people',
-  default: () => ({ links: [], partners: [] }),
+  default: () => ({ links: [], partners: [], accounts: [] }),
   immediate: !!me.value?.staff,
 })
 
@@ -22,6 +22,32 @@ const errors = reactive<Record<string, string | null>>({})
 const busy = ref(false)
 const invite = ref<PeopleLinkResult | null>(null)
 const filter = ref('')
+const view = ref<'linked' | 'everyone'>('linked')
+const unlinkedOnly = ref(false)
+const accountsShown = computed(() => {
+  const q = filter.value.trim().toLowerCase()
+  return data.value.accounts.filter(
+    (a) =>
+      (!unlinkedOnly.value || !a.partners.length) &&
+      (!q || [a.user.name, a.user.email, ...a.partners.map((p) => p.name)].some((s) => s?.toLowerCase().includes(q))),
+  )
+})
+const unlinkedCount = computed(() => data.value.accounts.filter((a) => !a.partners.length).length)
+const ROLE_LABEL: Record<string, string> = {
+  member: 'Member',
+  contributor: 'Contributor',
+  moderator: 'Moderator',
+  admin: 'Admin',
+}
+const since = (at: string | null) =>
+  at ? new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
+/** Fill the form with this person's email and take the visitor to it. */
+function startLink(email: string | null) {
+  if (!email) return
+  form.email = email
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  nextTick(() => document.getElementById('pp-partner')?.focus({ preventScroll: true }))
+}
 const shown = computed(() => {
   const q = filter.value.trim().toLowerCase()
   if (!q) return data.value.links
@@ -46,7 +72,7 @@ async function link() {
     const res = await $fetch<PeopleLinkResult>('/api/manage/people/link', { method: 'POST', body: check.data })
     haptic.success()
     if (res.outcome === 'linked') {
-      toast.success('Linked. They can manage the partner next time they open the workspace.')
+      toast.success('Linked. They can manage the partner next time they open Manage.')
       form.email = ''
     } else {
       invite.value = res
@@ -93,7 +119,7 @@ async function copy(text: string) {
     </div>
     <div v-else class="flex flex-col gap-8">
       <form
-        class="ios-group grid gap-5 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start sm:p-6"
+        class="card-surface grid gap-5 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start sm:p-6"
         novalidate
         @submit.prevent="link"
       >
@@ -144,7 +170,7 @@ async function copy(text: string) {
         </div>
       </form>
 
-      <div v-if="invite" class="ios-group flex flex-col gap-3 p-4 sm:p-6" role="status">
+      <div v-if="invite" class="card-surface flex flex-col gap-3 p-4 sm:p-6" role="status">
         <p class="font-regular">
           {{ invite.emailed ? 'Invitation sent.' : 'There’s no account with that email yet.' }}
         </p>
@@ -162,8 +188,16 @@ async function copy(text: string) {
       </div>
 
       <section aria-labelledby="links-h" class="flex flex-col gap-3">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="links-h" class="eyebrow text-ink-muted">Linked people ({{ data.links.length }})</h2>
+        <h2 id="links-h" class="sr-only">People</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <AppSegmented
+            v-model="view"
+            label="Which people"
+            :options="[
+              { value: 'linked', label: `Linked (${data.links.length})`, icon: 'link' },
+              { value: 'everyone', label: `Everyone (${data.accounts.length})`, icon: 'users' },
+            ]"
+          />
           <Input
             v-model="filter"
             type="search"
@@ -173,25 +207,69 @@ async function copy(text: string) {
           />
         </div>
         <p v-if="error" class="text-destructive" role="alert">{{ manageError(error).message }}</p>
-        <ul v-if="shown.length" class="ios-group divide-y divide-border overflow-hidden">
-          <li v-for="l in shown" :key="l.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate font-regular">{{ l.user.name }}</span>
-              <span class="truncate text-sm text-ink-muted">{{ l.user.email }}</span>
-            </span>
-            <span class="flex min-w-0 flex-col text-sm sm:w-64">
-              <span class="truncate">{{ l.partner.name }}</span>
-              <span class="text-ink-muted">
-                {{ l.role === 'owner' ? 'Owner' : 'Editor' }} · portal {{ l.portalRole ?? 'no membership' }}
-                <template v-if="l.status === 'pending'">· pending</template>
+
+        <template v-if="view === 'linked'">
+          <ul v-if="shown.length" class="ios-group">
+            <li v-for="l in shown" :key="l.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
+              <ManageAvatar :name="l.user.name" :avatar="l.user.avatar" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate font-regular">{{ l.user.name }}</span>
+                <span class="truncate text-sm text-ink-muted">{{ l.user.email }}</span>
               </span>
-            </span>
-            <AppButton size="sm" variant="ghost" @click="unlink(l.id, l.user.name, l.partner.name)">Unlink</AppButton>
-          </li>
-        </ul>
-        <div v-else class="ios-group">
-          <AppEmpty icon="users" title="Nobody linked yet" description="Linked people appear here." />
-        </div>
+              <span class="flex min-w-0 flex-col text-sm sm:w-64">
+                <span class="flex min-w-0 items-center gap-2">
+                  <ManageLogo :logo="l.partner.logo" size="xs" />
+                  <span class="truncate">{{ l.partner.name }}</span>
+                </span>
+                <span class="text-ink-muted">
+                  {{ l.role === 'owner' ? 'Owner' : 'Editor' }} · portal {{ l.portalRole ?? 'no membership' }}
+                  <template v-if="l.status === 'pending'">· pending</template>
+                </span>
+              </span>
+              <AppButton size="sm" variant="ghost" @click="unlink(l.id, l.user.name, l.partner.name)">Unlink</AppButton>
+            </li>
+          </ul>
+          <div v-else class="ios-group">
+            <AppEmpty icon="users" title="Nobody linked yet" description="Linked people appear here." />
+          </div>
+        </template>
+
+        <template v-else>
+          <label class="flex w-fit items-center gap-2 text-sm text-ink-muted">
+            <input v-model="unlinkedOnly" type="checkbox" class="size-4 accent-brand-navy" />
+            Only people not linked to a partner ({{ unlinkedCount }})
+          </label>
+          <ul v-if="accountsShown.length" class="ios-group">
+            <li v-for="a in accountsShown" :key="a.user.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
+              <ManageAvatar :name="a.user.name" :avatar="a.user.avatar" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate font-regular">
+                  {{ a.user.name }}
+                  <span v-if="a.status === 'suspended'" class="text-sm text-destructive">· suspended</span>
+                </span>
+                <span class="truncate text-sm text-ink-muted">{{ a.user.email }}</span>
+              </span>
+              <span class="flex min-w-0 flex-col text-sm sm:w-64">
+                <span v-for="p in a.partners" :key="p.id" class="flex min-w-0 items-center gap-2">
+                  <ManageLogo :logo="p.logo" size="xs" />
+                  <span class="truncate">
+                    {{ p.name }}
+                    <template v-if="p.pending">(invited)</template>
+                  </span>
+                </span>
+                <span v-if="!a.partners.length" class="text-ink-muted italic">Not linked</span>
+                <span class="text-ink-muted">
+                  {{ ROLE_LABEL[a.portalRole ?? ''] ?? 'No role' }}
+                  <template v-if="a.since">· joined {{ since(a.since) }}</template>
+                </span>
+              </span>
+              <AppButton v-if="a.user.email" size="sm" variant="ghost" @click="startLink(a.user.email)">Link</AppButton>
+            </li>
+          </ul>
+          <div v-else class="ios-group">
+            <AppEmpty icon="users" title="Nobody matches" />
+          </div>
+        </template>
       </section>
     </div>
   </ManagePage>

@@ -19,9 +19,13 @@ type Loose = any
 
 export async function manageUserNames(ids: string[]) {
   const list = [...new Set(ids.filter(isUuid))]
-  if (!list.length) return new Map<string, { id: string; name: string; email: string | null }>()
+  if (!list.length) return new Map<string, { id: string; name: string; email: string | null; avatar: string | null }>()
   const users = (await getDirectus().request(
-    readUsers({ fields: ['id', 'first_name', 'last_name', 'email'], filter: { id: { _in: list } }, limit: -1 }),
+    readUsers({
+      fields: ['id', 'first_name', 'last_name', 'email', 'avatar'],
+      filter: { id: { _in: list } },
+      limit: -1,
+    }),
   )) as Loose[]
   return new Map(
     users.map((u) => [
@@ -30,6 +34,7 @@ export async function manageUserNames(ids: string[]) {
         id: String(u.id),
         name: [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Unnamed account',
         email: u.email ?? null,
+        avatar: u.avatar ? String(u.avatar) : null,
       },
     ]),
   )

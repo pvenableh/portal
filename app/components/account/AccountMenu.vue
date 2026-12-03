@@ -111,7 +111,7 @@ async function signOut() {
           </NuxtLink>
           <NuxtLink v-else to="/manage">
             <Icon name="lucide:layout-dashboard" class="size-4" />
-            Your workspace
+            Manage
           </NuxtLink>
         </DropdownMenuItem>
         <DropdownMenuItem as-child class="rounded-xl px-2.5 py-2">

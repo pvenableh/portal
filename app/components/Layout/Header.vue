@@ -2,7 +2,7 @@
 /**
  * The site header: glass chrome, fixed, compacts once the page scrolls. Desktop nav in the middle (items from
  * shared/utils/navigation.ts, a sliding pill under the current section), actions on the right. Inside /manage the
- * nav carries the workspace entries instead (useShellNav) and a "Workspace" label sits by the logo.
+ * nav carries the workspace entries instead (useShellNav) and a "Manage" label sits by the logo.
  *
  * Slots for later sessions (nothing else in the shell needs to change):
  *   #search   the search button/field. Default: a button calling useSearchOpen().open(), shown when
@@ -39,7 +39,7 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => i
         to="/manage"
         class="eyebrow ios-press hidden shrink-0 rounded-full bg-brand-aqua/20 px-2.5 py-1 text-[10px] tracking-[0.15em] text-accent-ink lg:inline-flex"
       >
-        Workspace
+        Manage
       </NuxtLink>
 
       <nav ref="trackEl" aria-label="Primary" class="relative mx-auto hidden items-center md:flex">

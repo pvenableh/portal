@@ -119,7 +119,7 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
       This {{ label }} is live. Saving a change takes it off the site until SO-TIER staff approve it again.
     </div>
 
-    <section v-if="canPickPartner || (needsPartner && isNew)" class="ios-group p-4 sm:p-5">
+    <section v-if="canPickPartner || (needsPartner && isNew)" class="card-surface p-4 sm:p-5">
       <Field>
         <FieldLabel :for="idFor('partner')">Submitting for</FieldLabel>
         <select
@@ -136,7 +136,7 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
       </Field>
     </section>
 
-    <section class="ios-group grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
+    <section class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
       <Field
         v-for="f in fields"
         :key="f.name"

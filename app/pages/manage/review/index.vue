@@ -42,7 +42,7 @@ const when = (at: string | null) =>
       />
       <AppSkeleton v-if="status === 'pending'" class="h-48 rounded-[var(--radius-card)]" />
       <p v-else-if="error" class="text-destructive" role="alert">{{ manageError(error).message }}</p>
-      <ul v-else-if="items.length" class="ios-group divide-y divide-border overflow-hidden">
+      <ul v-else-if="items.length" class="ios-group">
         <li v-for="item in items" :key="`${item.kind}:${item.id}`">
           <NuxtLink
             :to="`/manage/review/${item.kind}/${item.id}`"

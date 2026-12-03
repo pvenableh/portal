@@ -7,6 +7,8 @@ import type { ManageListItem, ManagePartnerProfile } from '#shared/types/manage'
 const route = useRoute()
 const id = computed(() => Number(route.params.id))
 const { me, setOrg } = await useManage()
+const { user } = useUserSession()
+const meName = computed(() => [user.value?.first_name, user.value?.last_name].filter(Boolean).join(' '))
 const {
   data: profile,
   error,
@@ -22,7 +24,7 @@ const { data: items, status } = await useFetch<ManageListItem[]>('/api/manage/it
 useSeoMeta({ title: () => profile.value?.values.partner ?? 'Organization', robots: 'noindex' })
 if (profile.value) setOrg(id.value)
 
-const tab = ref<'content' | 'profile'>('content')
+const tab = ref<'content' | 'profile' | 'people'>('content')
 const kindFilter = ref<'all' | ManageKind>('all')
 const shown = computed(() =>
   kindFilter.value === 'all' ? items.value : items.value.filter((i) => i.kind === kindFilter.value),
@@ -61,10 +63,11 @@ async function profileSaved() {
       <AppSegmented
         v-model="tab"
         class="mb-6 w-full sm:w-auto"
-        label="Workspace section"
+        label="Organization section"
         :options="[
           { value: 'content', label: 'Content', icon: 'files' },
           { value: 'profile', label: 'Profile & services', icon: 'building-2' },
+          { value: 'people', label: 'People', icon: 'users' },
         ]"
       />
 
@@ -96,11 +99,45 @@ async function profileSaved() {
         />
       </div>
 
+      <section v-else-if="tab === 'people'" aria-labelledby="members-h" class="flex flex-col gap-3">
+        <h2 id="members-h" class="eyebrow text-ink-muted">Who looks after {{ profile.values.partner }}</h2>
+        <ul v-if="profile.members.length" class="ios-group">
+          <li v-for="m in profile.members" :key="m.id" class="flex items-center gap-3 px-4 py-3">
+            <ManageAvatar :name="m.name" :avatar="m.avatar" />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate font-regular">
+                {{ m.name }}
+                <template v-if="m.name === meName">(you)</template>
+              </span>
+              <span v-if="m.email" class="truncate text-sm text-ink-muted">{{ m.email }}</span>
+            </span>
+            <span
+              v-if="m.pending"
+              class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold tracking-wide text-amber-700 dark:text-amber-300"
+            >
+              Invited
+            </span>
+            <span class="text-sm text-ink-muted">{{ m.role === 'owner' ? 'Owner' : 'Editor' }}</span>
+          </li>
+        </ul>
+        <div v-else class="ios-group">
+          <AppEmpty icon="users" title="Nobody linked yet" />
+        </div>
+        <p class="text-sm text-ink-muted">
+          <template v-if="me?.staff">
+            Add or remove people on
+            <NuxtLink to="/manage/people" class="text-accent-ink underline">People</NuxtLink>
+            .
+          </template>
+          <template v-else>To add or remove someone, ask SO-TIER staff.</template>
+        </p>
+      </section>
+
       <div v-else class="grid gap-8 xl:grid-cols-[1fr_18rem]">
         <ManagePartnerForm :key="formKey" :profile="profile" @saved="profileSaved" />
         <aside class="flex flex-col gap-3 xl:self-start" aria-labelledby="changes-h">
           <h2 id="changes-h" class="eyebrow text-ink-muted">Recent changes</h2>
-          <div class="ios-group p-4">
+          <div class="card-surface p-4">
             <ManageHistory :entries="profile.history" :labels="{ submitted: 'Edited' }" />
           </div>
         </aside>
@@ -112,7 +149,7 @@ async function profileSaved() {
         title="Not one of your organizations"
         :description="error?.statusCode === 404 ? 'Ask SO-TIER staff to link your account to it.' : 'Please try again.'"
       >
-        <AppButton to="/manage">Back to your workspace</AppButton>
+        <AppButton to="/manage">Back to Manage</AppButton>
       </AppEmpty>
     </div>
   </ManagePage>
