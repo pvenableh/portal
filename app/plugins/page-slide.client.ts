@@ -26,9 +26,11 @@ import {
  * /regional-news) goes back and anything else, such as into a detail page, forward.
  *
  * The two pages overlap while they slide, so the old page is pinned where the visitor was looking and the window jumps
- * straight to where the new page should be: the top, or the saved spot when going back. The router's own scroll (after
- * the transition) then lands on the same place, or on a #hash when there is one. Vue Router keeps its saved spots to
- * itself, so this records its own, by history entry.
+ * straight to where the new page should be: the top, or the saved spot when going back. For a whole page the router's
+ * own scroll then lands on the same place, or on a #hash when there is one. Between two /manage pages the router does
+ * not scroll at all (router.options.ts): the transition is the only thing that moves the window, and "the top" there is
+ * where the sticky strip has just stuck (utils/pageScroll.ts). Vue Router keeps its saved spots to itself, so this
+ * records its own, by history entry.
  */
 export default defineNuxtPlugin(() => {
   const router = useRouter()
@@ -61,7 +63,7 @@ export default defineNuxtPlugin(() => {
 
     // On popstate history.state is already the entry being returned to; on a push it is still the one being left.
     scrolled.set(current, window.scrollY)
-    setPageLanding(popped ? (scrolled.get(entry()) ?? 0) : 0)
+    setPageLanding(popped ? (scrolled.get(entry()) ?? 0) : null)
     setPageDirection(popped ?? pageLinkDirection(to.path, from.path))
   })
 })
