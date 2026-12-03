@@ -49,6 +49,11 @@
 [data-page-frame][data-page-sliding] {
   clip-path: inset(var(--frame-clip-top, 0px) var(--frame-clip-x) var(--frame-clip-bottom, 0px) var(--frame-clip-x));
 }
+/* No edge shadow on a page sliding inside the column: it reads as a stray band beside the content, not as a page on top. */
+[data-page-frame] > .slide-enter-active,
+[data-page-frame] > .slide-leave-active {
+  box-shadow: none;
+}
 
 /* Cross-fade: the reduced-motion transition, and the first paint. */
 .page-enter-active,

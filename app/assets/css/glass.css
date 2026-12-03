@@ -143,6 +143,27 @@
     0 8px 24px -12px color-mix(in srgb, #011529 18%, transparent);
 }
 
+/* /manage on phones: content cards and grouped lists stop being boxes, so a page reads as one sheet. No outline, no
+   shadow, no fill of their own (so no panel in dark mode either), and they run out to the screen's edges (the frame's
+   1rem side padding), which puts their own 1rem padding exactly on the page's text edge: nothing sits inset. A card's
+   top and bottom padding goes too; the gaps between sections already space them. Tiles that are buttons or links keep
+   their look. From sm everything is a card again. (Unlayered, so it wins over the utilities above.) */
+@media (max-width: 39.9375rem) {
+  [data-page-frame] :is(.card-surface, .ios-group):not(button, a) {
+    margin-inline: -1rem;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-page-frame] .card-surface:not(button, a) {
+    padding-block: 0;
+  }
+  /* One inside another is already at the edge. */
+  [data-page-frame] :is(.card-surface, .ios-group) :is(.card-surface, .ios-group):not(button, a) {
+    margin-inline: 0;
+  }
+}
+
 @utility safe-pt {
   padding-top: var(--safe-top);
 }
