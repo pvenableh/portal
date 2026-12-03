@@ -1,0 +1,41 @@
+[
+  {
+    "Id": 4101,
+    "Status": 2,
+    "EventName": "Business After Hours",
+    "Description": "<p onclick=\"x()\">Meet <strong>local</strong> owners.</p><script>alert(1)</script>",
+    "StartTime": "2027-03-14T17:30:00",
+    "EndTime": "2027-03-14T19:00:00",
+    "Contact": "Pat Example",
+    "ContactEmail": "pat@chamber.example",
+    "LinkUrl": "https://chamber.example/events/4101",
+    "EventRegistrationURL": "https://chamber.example/register/4101",
+    "EventLocation": "12 Main St, Oneonta",
+    "Admission": "Free for members"
+  },
+  {
+    "Id": 4102,
+    "Status": 1,
+    "EventName": "Not approved yet",
+    "StartTime": "2027-03-20T09:00:00",
+    "EndTime": "2027-03-20T10:00:00"
+  },
+  {
+    "Id": 4103,
+    "Status": 2,
+    "EventName": "Annual Dinner",
+    "Description": "Plain text, two lines.\n\nSecond paragraph.",
+    "StartTime": "2027-04-02T18:00:00",
+    "EndTime": "",
+    "LinkUrl": "javascript:alert(1)",
+    "ContactEmail": "not an email"
+  },
+  {
+    "Id": 4000,
+    "Status": 2,
+    "EventName": "Already over",
+    "StartTime": "2027-02-01T18:00:00",
+    "EndTime": "2027-02-01T19:00:00"
+  },
+  { "Id": 4104, "Status": 2, "EventName": "No date", "StartTime": null }
+]
