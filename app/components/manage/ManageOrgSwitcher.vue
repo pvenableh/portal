@@ -2,7 +2,7 @@
 /**
  * ManageOrgSwitcher: for people who act for more than one organization. A pill with the current logo and name, opening
  * a menu of their organizations with logo, name and role, the current one ticked. Choosing one remembers it
- * (useChosenOrg) and opens its page. Sits at the top of ManageNav's rail, and in the organization page's title actions
+ * (useChosenOrg) and opens its page (its Integrations, when that is the current page). Sits at the top of ManageNav's rail, and in the organization page's title actions
  * below lg (where there is no rail).
  *   <ManageOrgSwitcher :current="profile.id" />
  *   <ManageOrgSwitcher :current="org.id" block />            full width (the rail)
@@ -28,6 +28,7 @@ const props = defineProps<{
   preview?: boolean
 }>()
 const me = useManageMe()
+const route = useRoute()
 const chosen = useChosenOrg()
 const partners = computed(() => props.partners ?? me.value?.partners ?? [])
 const currentOrg = computed(() => partners.value.find((p) => p.id === props.current) ?? null)
@@ -35,7 +36,8 @@ const currentOrg = computed(() => partners.value.find((p) => p.id === props.curr
 function choose(id: number) {
   if (id === props.current || props.preview) return
   chosen.value = id
-  navigateTo(`/manage/partner/${id}`)
+  // On an organization's Integrations, stay on Integrations.
+  navigateTo(`/manage/partner/${id}${route.path.endsWith('/integrations') ? '/integrations' : ''}`)
 }
 </script>
 

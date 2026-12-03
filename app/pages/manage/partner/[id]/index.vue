@@ -59,6 +59,10 @@ async function profileSaved() {
             :status="profile.status"
             @changed="refresh()"
           />
+          <AppButton :to="`/manage/partner/${profile.id}/integrations`" size="sm">
+            <Icon name="lucide:plug" class="size-4" />
+            Integrations
+          </AppButton>
           <AppButton v-if="profile.slug && profile.status === 'published'" :to="`/partners/${profile.slug}`" size="sm">
             View page
           </AppButton>

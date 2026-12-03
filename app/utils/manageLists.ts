@@ -106,8 +106,7 @@ export interface QueueFilter {
 
 export function filterQueue<T extends ReviewQueueItem>(items: T[], f: QueueFilter): T[] {
   return items.filter(
-    (i) =>
-      (!f.kind || i.kind === f.kind) && (!f.org || queueOrg(i) === f.org) && (!f.source || i.source === f.source),
+    (i) => (!f.kind || i.kind === f.kind) && (!f.org || queueOrg(i) === f.org) && (!f.source || i.source === f.source),
   )
 }
 

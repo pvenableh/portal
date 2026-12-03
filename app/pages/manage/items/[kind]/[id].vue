@@ -61,12 +61,7 @@ async function becameImported() {
         </span>
       </ManageTitle>
       <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
-        <ManageImportedItem
-          v-if="item.imported"
-          :kind="item.kind"
-          :values="item.values"
-          :source="item.importedFrom"
-        />
+        <ManageImportedItem v-if="item.imported" :kind="item.kind" :values="item.values" :source="item.importedFrom" />
         <ManageItemForm
           v-else
           :key="formKey"
