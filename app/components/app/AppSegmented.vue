@@ -4,7 +4,9 @@
  *
  *   <AppSegmented v-model="view" :options="[{ value: 'map', label: 'Map', icon: 'map' }, { value: 'list', label: 'List' }]" />
  *
- * Arrow keys move the selection (role=radiogroup). The pill is transform-only; reduced motion removes the slide.
+ * Arrow keys move the selection (role=radiogroup). The pill is transform-only; reduced motion removes the slide. In a
+ * /manage page a new choice brings the content it changes back into view if the window has scrolled past it
+ * (useInPageReveal).
  */
 import type { HTMLAttributes } from 'vue'
 import { cn } from '~/utils/cn'
@@ -18,6 +20,7 @@ export interface SegmentOption {
 const props = defineProps<{ options: SegmentOption[]; label?: string; class?: HTMLAttributes['class'] }>()
 const model = defineModel<string>({ required: true })
 const haptic = useHaptic()
+const reveal = useInPageReveal()
 
 const activeIndex = computed(() => props.options.findIndex((o) => o.value === model.value))
 const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => props.options.map((o) => o.label).join())
@@ -26,9 +29,11 @@ function select(value: string) {
   if (value === model.value) return
   haptic.selection()
   model.value = value
+  reveal(trackEl.value)
 }
 function onKey(e: KeyboardEvent) {
-  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+  const step =
+    e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
   if (!step) return
   e.preventDefault()
   const next = props.options[(activeIndex.value + step + props.options.length) % props.options.length]
