@@ -1,22 +1,27 @@
 <script setup lang="ts">
 /**
  * Phone bottom toolbar: glass, safe-area aware, the main sections plus a "More" sheet for the rest (and the theme).
- * Hidden from md up, where the header carries the navigation.
+ * Hidden from md up, where the header carries the navigation. Inside /manage it carries the workspace entries instead
+ * (useShellNav), with the way back to the site in the More sheet.
  */
 const route = useRoute()
-const nav = useNav()
+const shell = useShellNav()
 const more = ref(false)
 const mode = useColorMode()
 
-const items = computed(() => nav.toolbar)
-const moreActive = computed(() => nav.more.some((item) => isActivePath(item.to, route.path)))
+const items = computed(() => shell.value.toolbar)
+const moreItems = computed(() => shell.value.more)
+const moreActive = computed(() => moreItems.value.some((item) => item.to !== '/' && shell.value.isActive(item.to)))
 const activeIndex = computed(() => {
-  const i = items.value.findIndex((item) => isActivePath(item.to, route.path))
+  const i = items.value.findIndex((item) => shell.value.isActive(item.to))
   return i === -1 && moreActive.value ? items.value.length : i
 })
-const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex)
+const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => items.value.map((i) => i.to).join())
 
-watch(() => route.path, () => (more.value = false))
+watch(
+  () => route.path,
+  () => (more.value = false),
+)
 
 const theme = computed({
   get: () => mode.preference,
@@ -26,13 +31,10 @@ const theme = computed({
 
 <template>
   <nav
-    aria-label="Sections"
+    :aria-label="shell.workspace ? 'Manage' : 'Sections'"
     class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full md:hidden"
   >
-    <div
-      ref="trackEl"
-      class="relative flex h-[var(--toolbar-h)] items-stretch px-1.5"
-    >
+    <div ref="trackEl" class="relative flex h-[var(--toolbar-h)] items-stretch px-1.5">
       <span
         class="glass-selected-fill pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full transition-[transform,width,opacity] duration-[380ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
         :style="thumbStyle"
@@ -66,10 +68,10 @@ const theme = computed({
     </div>
   </nav>
 
-  <AppSheet v-model:open="more" title="More" variant="glass" :detents="[0.62, 0.92]">
+  <AppSheet v-model:open="more" :title="shell.workspace ? 'Manage' : 'More'" variant="glass" :detents="[0.62, 0.92]">
     <div class="ios-group">
       <NuxtLink
-        v-for="item in nav.more"
+        v-for="item in moreItems"
         :key="item.to"
         v-haptic
         :to="item.to"

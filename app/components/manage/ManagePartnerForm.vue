@@ -91,7 +91,7 @@ async function save() {
 
 <template>
   <form class="flex flex-col gap-6" novalidate @submit.prevent="save">
-    <section class="ios-group grid gap-5 p-4 sm:grid-cols-2 sm:p-6" aria-label="Profile">
+    <section class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6" aria-label="Profile">
       <Field class="sm:col-span-2" :data-invalid="!!errors.partner || undefined">
         <FieldLabel for="partner-name">Organization name</FieldLabel>
         <Input
@@ -135,7 +135,7 @@ async function save() {
       </Field>
     </section>
 
-    <section class="ios-group flex flex-col gap-4 p-4 sm:p-6" aria-labelledby="services-h">
+    <section class="card-surface flex flex-col gap-4 p-4 sm:p-6" aria-labelledby="services-h">
       <div>
         <h3 id="services-h" class="font-regular">Services</h3>
         <p class="text-sm text-ink-muted">What visitors can come to you for. Up to {{ MANAGE_LIMITS.services }}.</p>

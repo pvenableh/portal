@@ -5,7 +5,6 @@ import { toast } from 'vue-sonner'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'Your profile', robots: 'noindex' })
 
 const { data, save, uploadAvatar, removeAvatar } = await useOwnProfile()
@@ -67,12 +66,12 @@ async function dropPhoto() {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <ManageHeading eyebrow="Account" title="Your profile" back="/manage">
       One Southern Tier 8 account works on SO-TIER, Industry Insider and the Summit. Changes here show on all of them.
     </ManageHeading>
     <div v-if="data" class="flex max-w-2xl flex-col gap-6">
-      <section class="ios-group flex flex-wrap items-center gap-5 p-4 sm:p-6" aria-label="Photo">
+      <section class="card-surface flex flex-wrap items-center gap-5 p-4 sm:p-6" aria-label="Photo">
         <span
           class="grid size-20 place-items-center overflow-hidden rounded-full bg-brand-navy text-2xl font-bold text-brand-aqua"
         >
@@ -104,7 +103,7 @@ async function dropPhoto() {
           </div>
         </div>
       </section>
-      <form class="ios-group grid gap-5 p-4 sm:grid-cols-2 sm:p-6" novalidate @submit.prevent="submit">
+      <form class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6" novalidate @submit.prevent="submit">
         <Field>
           <FieldLabel for="pf-first">First name</FieldLabel>
           <Input
@@ -161,5 +160,5 @@ async function dropPhoto() {
         </div>
       </form>
     </div>
-  </div>
+  </ManagePage>
 </template>

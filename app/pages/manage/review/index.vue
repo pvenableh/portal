@@ -4,7 +4,6 @@
 import { KIND_LABEL } from '#shared/utils/manage'
 import type { ReviewQueueItem } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'Review', robots: 'noindex' })
 
 const { me } = await useManage()
@@ -24,7 +23,7 @@ const when = (at: string | null) =>
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <ManageHeading eyebrow="Staff" title="Review">
       Approve to publish, or return with a note saying what to change. Approving uses your own account.
     </ManageHeading>
@@ -43,7 +42,7 @@ const when = (at: string | null) =>
       />
       <AppSkeleton v-if="status === 'pending'" class="h-48 rounded-[var(--radius-card)]" />
       <p v-else-if="error" class="text-destructive" role="alert">{{ manageError(error).message }}</p>
-      <ul v-else-if="items.length" class="ios-group divide-y divide-border overflow-hidden">
+      <ul v-else-if="items.length" class="ios-group">
         <li v-for="item in items" :key="`${item.kind}:${item.id}`">
           <NuxtLink
             :to="`/manage/review/${item.kind}/${item.id}`"
@@ -79,5 +78,5 @@ const when = (at: string | null) =>
         />
       </div>
     </template>
-  </div>
+  </ManagePage>
 </template>

@@ -11,6 +11,7 @@ import {
   KIND_PARTNER_LINK,
   buildActor,
   firstIssue,
+  isAdminRole,
   isStaffRole,
 } from '#shared/utils/manage'
 
@@ -30,6 +31,7 @@ export interface ManageContext {
   role: PortalRole | null
   actor: Actor
   staff: boolean
+  admin: boolean
 }
 
 export async function manageContext(event: H3Event): Promise<ManageContext> {
@@ -43,11 +45,23 @@ export async function manageContext(event: H3Event): Promise<ManageContext> {
     limit: -1,
   })
   const actor = buildActor(me, membership as { role?: PortalRole | null; status?: string | null } | null, links)
-  return { event, me, user: directus, role: actor.role, actor, staff: isStaffRole(actor.role) }
+  return {
+    event,
+    me,
+    user: directus,
+    role: actor.role,
+    actor,
+    staff: isStaffRole(actor.role),
+    admin: isAdminRole(actor.role),
+  }
 }
 
 export function requireStaff(ctx: ManageContext) {
   if (!ctx.staff) throw createError({ statusCode: 403, message: 'Only SO-TIER staff can do that.' })
+}
+
+export function requireAdmin(ctx: ManageContext) {
+  if (!ctx.admin) throw createError({ statusCode: 403, message: 'Only SO-TIER admins can do that.' })
 }
 
 /** Per-person fixed-window limits, counted in the layer's rate-limit store (shared on Vercel). [max, seconds] */

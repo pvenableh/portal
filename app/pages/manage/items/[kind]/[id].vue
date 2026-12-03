@@ -4,7 +4,7 @@ import { toast } from 'vue-sonner'
 import { KIND_LABEL, isManageKind, type ManageKind } from '#shared/utils/manage'
 import type { ManageItem, ManageSaved } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage', validate: (route) => isManageKind(route.params.kind) })
+definePageMeta({ validate: (route) => isManageKind(route.params.kind) })
 
 const route = useRoute()
 const kind = computed(() => route.params.kind as ManageKind)
@@ -36,7 +36,7 @@ async function saved(res: ManageSaved) {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <template v-if="item">
       <ManageHeading :eyebrow="KIND_LABEL[item.kind].one" :title="item.title" :back="back">
         <span class="inline-flex flex-wrap items-center gap-2">
@@ -62,7 +62,7 @@ async function saved(res: ManageSaved) {
         />
         <aside class="flex flex-col gap-3 xl:sticky xl:top-10 xl:self-start" aria-labelledby="history-h">
           <h2 id="history-h" class="eyebrow text-ink-muted">Review</h2>
-          <div class="ios-group p-4">
+          <div class="card-surface p-4">
             <ManageHistory :entries="item.history" :highlight-return="item.status === 'draft'" />
           </div>
         </aside>
@@ -74,8 +74,8 @@ async function saved(res: ManageSaved) {
         title="We couldn’t open that"
         :description="error?.statusCode === 404 ? 'It doesn’t exist, or it isn’t yours to edit.' : 'Please try again.'"
       >
-        <AppButton to="/manage">Back to your workspace</AppButton>
+        <AppButton to="/manage">Back to Manage</AppButton>
       </AppEmpty>
     </div>
-  </div>
+  </ManagePage>
 </template>

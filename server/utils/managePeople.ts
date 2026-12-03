@@ -2,7 +2,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createItem, readItems, updateItem } from '@directus/sdk'
 import { renderEmail } from '@hue-studios/st8-layers/st8-auth/server/utils/emails/shell'
 import { linkInput, unlinkInput } from '#shared/utils/manage'
-import type { PeopleLink, PeopleLinkResult, PeopleResponse } from '#shared/types/manage'
+import type {
+  PeopleAccount,
+  PeopleLink,
+  PeopleLinkResult,
+  PeopleOrganization,
+  PeopleResponse,
+} from '#shared/types/manage'
 
 // People (staff only): link an account to a partner, unlink it, invite someone who has no account yet.
 //
@@ -148,29 +154,65 @@ export async function listPeople(ctx: ManageContext): Promise<PeopleResponse> {
         'id',
         'role',
         'status',
-        { user: ['id', 'first_name', 'last_name', 'email'] },
-        { partner: ['id', 'partner'] },
+        { user: ['id', 'first_name', 'last_name', 'email', 'avatar'] },
+        { partner: ['id', 'partner', 'logo'] },
       ],
       filter: { status: { _in: ['active', 'pending'] } },
       sort: ['-date_created'],
       limit: 500,
     }),
-    serverRows<{ id: number; partner: string }>('partners', {
-      fields: ['id', 'partner'],
-      sort: ['partner'],
-      limit: -1,
-    }),
-  ])
-  const users = [...new Set(rows.map((r: Loose) => r.user?.id).filter(Boolean))] as string[]
-  const memberships = users.length
-    ? await serverRows<{ user: string; role: PeopleLink['portalRole'] }>('memberships', {
-        fields: ['user', 'role'],
-        filter: { app: { _eq: 'portal' }, user: { _in: users } },
+    serverRows<{ id: number; partner: string; logo: string | null; status: string | null; slug: string | null }>(
+      'partners',
+      {
+        fields: ['id', 'partner', 'logo', 'status', 'slug'],
+        sort: ['partner'],
         limit: -1,
-      })
-    : []
-  const roleOf = new Map(memberships.map((m) => [String(m.user), m.role]))
+      },
+    ),
+  ])
+  // Every portal membership (a few hundred at most): roles for the links, and the "Everyone" list, which is how staff
+  // find people who signed up but aren't linked to a partner.
+  const memberships = await serverRows<Loose>('memberships', {
+    fields: [
+      'role',
+      'status',
+      'joined_at',
+      'date_created',
+      { user: ['id', 'first_name', 'last_name', 'email', 'avatar'] },
+    ],
+    filter: { app: { _eq: 'portal' } },
+    sort: ['-date_created'],
+    limit: -1,
+  })
+  const roleOf = new Map(memberships.filter((m: Loose) => m.user).map((m: Loose) => [String(m.user.id), m.role]))
+  const linksOf = new Map<string, PeopleAccount['partners']>()
+  for (const r of rows as Loose[]) {
+    if (!r.user || !r.partner) continue
+    const list = linksOf.get(String(r.user.id)) ?? []
+    list.push({
+      id: Number(r.partner.id),
+      name: r.partner.partner,
+      logo: r.partner.logo ?? null,
+      pending: r.status === 'pending',
+    })
+    linksOf.set(String(r.user.id), list)
+  }
+  const accounts = memberships
+    .filter((m: Loose) => m.user)
+    .map((m: Loose): PeopleAccount => ({
+      user: {
+        id: String(m.user.id),
+        name: [m.user.first_name, m.user.last_name].filter(Boolean).join(' ') || 'Unnamed account',
+        email: m.user.email ?? null,
+        avatar: m.user.avatar ?? null,
+      },
+      portalRole: m.role ?? null,
+      status: m.status ?? null,
+      since: m.joined_at ?? m.date_created ?? null,
+      partners: linksOf.get(String(m.user.id)) ?? [],
+    }))
   return {
+    accounts,
     links: rows
       .filter((r: Loose) => r.user && r.partner)
       .map((r: Loose): PeopleLink => ({
@@ -179,13 +221,20 @@ export async function listPeople(ctx: ManageContext): Promise<PeopleResponse> {
           id: r.user.id,
           name: [r.user.first_name, r.user.last_name].filter(Boolean).join(' ') || 'Unnamed account',
           email: r.user.email ?? null,
+          avatar: r.user.avatar ?? null,
         },
-        partner: { id: Number(r.partner.id), name: r.partner.partner },
+        partner: { id: Number(r.partner.id), name: r.partner.partner, logo: r.partner.logo ?? null },
         role: r.role,
         status: r.status,
         portalRole: roleOf.get(String(r.user.id)) ?? null,
       })),
-    partners: partners.map((p) => ({ id: Number(p.id), name: p.partner })),
+    partners: partners.map((p): PeopleOrganization => ({
+      id: Number(p.id),
+      name: p.partner,
+      logo: p.logo ?? null,
+      status: (p.status as PeopleOrganization['status']) ?? null,
+      slug: p.slug ?? null,
+    })),
   }
 }
 

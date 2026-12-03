@@ -6,7 +6,7 @@
  * Client-only on purpose: public pages may be cached for everyone, so they render signed out on the server (st8-auth's
  * cached-pages plugin) and pick the session up in the browser. A placeholder of the same size avoids a jump.
  *   <AccountMenu />                      header (compact)
- *   <AccountMenu placement="sidebar" />  the /manage sidebar (name shown)
+ *   <AccountMenu placement="sidebar" />  a sidebar (name shown)
  */
 import {
   DropdownMenu,
@@ -42,12 +42,14 @@ const signInHref = computed(() =>
     ? '/login'
     : `/login?redirect=${encodeURIComponent(route.fullPath)}`,
 )
+const inWorkspace = computed(() => isWorkspacePath(route.path))
 const signingOut = ref(false)
 
 async function signOut() {
   signingOut.value = true
   try {
     await logout()
+    clearNuxtState('manage-me')
     if (route.path.startsWith('/manage')) await navigateTo('/')
   } finally {
     signingOut.value = false
@@ -103,9 +105,13 @@ async function signOut() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem as-child class="rounded-xl px-2.5 py-2">
-          <NuxtLink to="/manage">
+          <NuxtLink v-if="inWorkspace" to="/">
+            <Icon name="lucide:arrow-left" class="size-4" />
+            Back to SO-TIER
+          </NuxtLink>
+          <NuxtLink v-else to="/manage">
             <Icon name="lucide:layout-dashboard" class="size-4" />
-            Your workspace
+            Manage
           </NuxtLink>
         </DropdownMenuItem>
         <DropdownMenuItem as-child class="rounded-xl px-2.5 py-2">

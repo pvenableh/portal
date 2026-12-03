@@ -19,6 +19,8 @@ export interface ManageMe {
   firstName: string | null
   role: PortalRole | null
   staff: boolean
+  /** Portal admin: staff who also see /manage/activity. */
+  admin: boolean
   partners: ManagePartnerLink[]
 }
 
@@ -87,6 +89,19 @@ export interface ManagePartnerProfile {
   }
   serviceOptions: ManageServiceOption[]
   history: ManageReviewEntry[]
+  /** Who looks after the organization (active and pending links). */
+  members: ManagePartnerMember[]
+}
+
+export interface ManagePartnerMember {
+  id: string
+  name: string
+  /** Staff only. */
+  email: string | null
+  avatar: string | null
+  role: 'owner' | 'editor'
+  /** Invited, not accepted yet. */
+  pending: boolean
 }
 
 export interface ReviewQueueItem {
@@ -95,7 +110,7 @@ export interface ReviewQueueItem {
   title: string
   status: ItemStatus
   updatedAt: string | null
-  submitter: { id: string; name: string; email: string | null } | null
+  submitter: { id: string; name: string; email: string | null; avatar?: string | null } | null
   partner: { id: number; name: string } | null
 }
 
@@ -106,8 +121,8 @@ export interface ReviewDetail extends ReviewQueueItem {
 
 export interface PeopleLink {
   id: string
-  user: { id: string; name: string; email: string | null }
-  partner: { id: number; name: string }
+  user: { id: string; name: string; email: string | null; avatar: string | null }
+  partner: { id: number; name: string; logo: string | null }
   role: 'owner' | 'editor'
   status: 'active' | 'pending' | 'removed'
   portalRole: PortalRole | null
@@ -115,7 +130,20 @@ export interface PeopleLink {
 
 export interface PeopleResponse {
   links: PeopleLink[]
-  partners: { id: number; name: string }[]
+  /** Every organization, whatever its status (drafts too), by name. */
+  partners: PeopleOrganization[]
+  /** Everyone with a portal membership, linked to a partner or not. */
+  accounts: PeopleAccount[]
+}
+
+export interface PeopleAccount {
+  user: { id: string; name: string; email: string | null; avatar: string | null }
+  portalRole: PortalRole | null
+  status: 'active' | 'suspended' | null
+  /** When they joined the portal. */
+  since: string | null
+  /** Partners they're actively linked to (or invited to: `pending`). Empty = not linked. */
+  partners: { id: number; name: string; logo: string | null; pending: boolean }[]
 }
 
 export interface PeopleLinkResult {
@@ -124,4 +152,53 @@ export interface PeopleLinkResult {
   emailed: boolean
   /** The join link, for staff to send by hand when email isn't configured. */
   joinUrl: string | null
+}
+
+// ── Activity (admins) ──────────────────────────────────────────────────────────────────────────────────────────
+
+export type ActivityAction =
+  'submitted' | 'approved' | 'returned' | 'unpublished' | 'archived' | 'profile_edited' | 'linked' | 'unlinked'
+
+export const ACTIVITY_ACTIONS: readonly ActivityAction[] = [
+  'submitted',
+  'approved',
+  'returned',
+  'unpublished',
+  'archived',
+  'profile_edited',
+  'linked',
+  'unlinked',
+]
+
+export interface ActivityEntry {
+  /** Unique across sources: `review:<id>` or `link:<id>`. */
+  id: string
+  action: ActivityAction
+  at: string | null
+  /** Who did it (null: a removed account or the system). */
+  by: { id: string; name: string; email: string | null; avatar?: string | null } | null
+  /** What it happened to. `kind` is a ManageKind, 'partner' (a profile or a person's link) or null when unknown. */
+  target: { kind: ManageKind | 'partner' | null; id: string; title: string; href: string | null; logo?: string | null }
+  /** For a link: the person linked or unlinked. */
+  subject: { id: string; name: string; avatar?: string | null } | null
+  note: string | null
+}
+
+export interface ActivityResponse {
+  entries: ActivityEntry[]
+  /** Counts over the last 30 days, by action, across everything (not just this page). */
+  last30: Partial<Record<ActivityAction, number>>
+  /** Items in review right now. */
+  waiting: number
+  /** Pass as `before` for the next (older) page; null at the end. */
+  next: string | null
+}
+
+export interface PeopleOrganization {
+  id: number
+  name: string
+  logo: string | null
+  status: 'published' | 'draft' | 'archived' | null
+  /** For the public page, when it's published. */
+  slug: string | null
 }

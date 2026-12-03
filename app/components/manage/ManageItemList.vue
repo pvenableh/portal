@@ -26,7 +26,7 @@ const when = (item: ManageListItem) => {
 </script>
 
 <template>
-  <ul v-if="props.items.length" class="ios-group divide-y divide-border overflow-hidden">
+  <ul v-if="props.items.length" class="ios-group">
     <li v-for="item in props.items" :key="`${item.kind}:${item.id}`">
       <NuxtLink
         :to="`/manage/items/${item.kind}/${item.id}`"

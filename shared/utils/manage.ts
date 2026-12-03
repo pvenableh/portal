@@ -84,6 +84,8 @@ export interface Actor {
 }
 
 export const isStaffRole = (role: PortalRole | null | undefined) => role === 'moderator' || role === 'admin'
+/** Admins are staff who also see all workspace activity (/manage/activity). Set in the Studio (`memberships`). */
+export const isAdminRole = (role: PortalRole | null | undefined) => role === 'admin'
 
 /**
  * The partners this person may act for. A `partner_members` row grants something only alongside a contributor (or
@@ -439,6 +441,11 @@ export const partnerProfileInput = z.object({
   services: z.array(z.uuid()).max(MANAGE_LIMITS.services, `Up to ${MANAGE_LIMITS.services} services.`).optional(),
 })
 export type PartnerProfileInput = z.output<typeof partnerProfileInput>
+
+/** Partner statuses (the Directus dropdown). Only portal admins set them from /manage (Portal Admin policy). */
+export const PARTNER_STATUSES = ['published', 'draft', 'archived'] as const
+export type PartnerStatus = (typeof PARTNER_STATUSES)[number]
+export const partnerStatusInput = z.object({ status: z.enum(PARTNER_STATUSES) })
 
 export const PARTNER_PROFILE_FIELDS = [
   'partner',

@@ -6,7 +6,7 @@ import { Textarea } from '~/components/ui/textarea'
 import { KIND_LABEL, isManageKind, reviewInput, type ManageKind, type ReviewAction } from '#shared/utils/manage'
 import type { ReviewDetail } from '#shared/types/manage'
 
-definePageMeta({ layout: 'manage', validate: (route) => isManageKind(route.params.kind) })
+definePageMeta({ validate: (route) => isManageKind(route.params.kind) })
 
 const route = useRoute()
 const kind = computed(() => route.params.kind as ManageKind)
@@ -68,7 +68,7 @@ async function act(action: ReviewAction) {
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <template v-if="item">
       <ManageHeading :eyebrow="`Review · ${KIND_LABEL[item.kind].one}`" :title="item.title" back="/manage/review">
         <span class="inline-flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ async function act(action: ReviewAction) {
       </ManageHeading>
 
       <div class="grid gap-8 xl:grid-cols-[1fr_20rem]">
-        <dl class="ios-group divide-y divide-border">
+        <dl class="ios-group">
           <div v-for="f in fields" :key="f.name" class="grid gap-1 px-4 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
             <dt class="text-sm text-ink-muted">{{ f.label }}</dt>
             <dd class="min-w-0">
@@ -114,7 +114,7 @@ async function act(action: ReviewAction) {
         </dl>
 
         <aside class="flex flex-col gap-4 xl:sticky xl:top-10 xl:self-start">
-          <section v-if="item.status === 'in_review'" class="ios-group flex flex-col gap-4 p-4" aria-label="Decision">
+          <section v-if="item.status === 'in_review'" class="card-surface flex flex-col gap-4 p-4" aria-label="Decision">
             <Field :data-invalid="!!noteError || undefined">
               <FieldLabel for="review-note">Note to the submitter</FieldLabel>
               <Textarea id="review-note" v-model="note" :rows="4" class="glass-field rounded-2xl text-base" />
@@ -142,7 +142,7 @@ async function act(action: ReviewAction) {
           </section>
           <section
             v-else-if="item.status === 'published'"
-            class="ios-group flex flex-col gap-3 p-4"
+            class="card-surface flex flex-col gap-3 p-4"
             aria-label="Decision"
           >
             <Field>
@@ -154,11 +154,11 @@ async function act(action: ReviewAction) {
               Take off the site
             </AppButton>
           </section>
-          <p v-else class="ios-group p-4 text-sm text-ink-muted">
+          <p v-else class="card-surface p-4 text-sm text-ink-muted">
             Nothing to decide: this item is {{ item.status === 'draft' ? 'a draft' : 'withdrawn' }}.
           </p>
           <h2 class="eyebrow text-ink-muted">History</h2>
-          <div class="ios-group p-4"><ManageHistory :entries="item.history" /></div>
+          <div class="card-surface p-4"><ManageHistory :entries="item.history" /></div>
         </aside>
       </div>
     </template>
@@ -171,5 +171,5 @@ async function act(action: ReviewAction) {
         <AppButton to="/manage/review">Back to the queue</AppButton>
       </AppEmpty>
     </div>
-  </div>
+  </ManagePage>
 </template>

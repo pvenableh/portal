@@ -2,7 +2,6 @@
 // /manage/new: choose what to submit. Partner-only kinds appear for people who act for an organization.
 import { KIND_LABEL, MEMBER_KINDS, PARTNER_KINDS, type ManageKind } from '#shared/utils/manage'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'Submit', robots: 'noindex' })
 
 const { me, org } = await useManage()
@@ -12,7 +11,7 @@ const partnerOnly = computed<ManageKind[]>(() =>
 </script>
 
 <template>
-  <div>
+  <ManagePage>
     <ManageHeading eyebrow="Submit" title="What would you like to share?" back="/manage">
       Everything is saved as a draft until you send it for review. SO-TIER staff publish it, or send it back with a
       note.
@@ -41,5 +40,5 @@ const partnerOnly = computed<ManageKind[]>(() =>
         </div>
       </AppCard>
     </div>
-  </div>
+  </ManagePage>
 </template>

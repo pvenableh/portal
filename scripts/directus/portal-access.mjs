@@ -13,12 +13,13 @@
 // - `Portal Server` can never publish: every create or update of a reviewable item must carry a status of draft,
 //   in_review or archived (events: deleted). Publishing, returning and unpublishing are done with the moderator's own
 //   token, through `Portal Moderator`, so a leaked server token cannot put anything live.
-// - `Portal Server` grants only the three portal policies through directus_access, only on user-level rows, and only
+// - `Portal Server` grants only the four portal policies through directus_access, only on user-level rows, and only
 //   writes `memberships` rows for app = portal (roles member or contributor; moderators and admins are set in the
 //   Studio).
 //
-// Idempotent, matched by name. Only the four portal policies are created or given permissions; an existing permission
-// row is never edited (a difference is reported with `!`). Existing Insider, Summit, Public and `User` policies, roles
+// Idempotent, matched by name. Only the five portal policies are created or given permissions; an existing permission
+// row is never edited (a difference is reported with `!`), except Portal Server's directus_access grant rules when
+// only their list of portal policies changed (`~`). Existing Insider, Summit, Public and `User` policies, roles
 // and app_role_policies rows are read for ids and never written.
 
 import { api, write, same, note, section, summary, assertAdmin, q, DRY, PORTAL_POLICY_NAMES, json } from './lib.mjs'
@@ -32,10 +33,11 @@ const POLICIES = {
   member: { name: PORTAL_POLICY_NAMES.member, icon: 'person', description: 'Every signed-in portal user: reads their own submissions and partner links. No writes (they go through the portal server). Created by portal/scripts/directus/portal-access.mjs.' },
   contributor: { name: PORTAL_POLICY_NAMES.contributor, icon: 'storefront', description: 'Partner staff: also reads the partner rows, services, people and content of partners they belong to (active partner_members row). No writes. Created by portal/scripts/directus/portal-access.mjs.' },
   moderator: { name: PORTAL_POLICY_NAMES.moderator, icon: 'fact_check', description: 'ST8 staff in the portal review queue: reads every portal submission and sets its status (approve, return, unpublish). Created by portal/scripts/directus/portal-access.mjs.' },
+  admin: { name: PORTAL_POLICY_NAMES.admin, icon: 'admin_panel_settings', description: 'SO-TIER portal admins (on top of Portal Moderator): publish, unpublish and archive partners from /manage. Created by portal/scripts/directus/portal-access.mjs.' },
   server: { name: PORTAL_POLICY_NAMES.server, icon: 'dns', description: 'Scoped service policy for the portal server (so-tier.com). Creates ST8 Member users, grants only the Portal policies, writes portal submissions but can never publish them. Created by portal/scripts/directus/portal-access.mjs.' },
 }
 // Policies the service account may attach or detach on users (the ones app_role_policies maps for app portal).
-const GRANTABLE = ['member', 'contributor', 'moderator']
+const GRANTABLE = ['member', 'contributor', 'moderator', 'admin']
 
 // ── collections ──────────────────────────────────────────────────────────────
 // Items a member submits and staff review. Value: the statuses the portal server may write (never published).
@@ -65,6 +67,9 @@ const MY_DEVOPP = { partners: { _some: { partners_id: MY_PARTNER } } }
 
 // Partner profile fields the server may change for a contributor. Not status, slug, sort, owner, category or the
 // legacy service fields: staff keep those (services move to partners_services).
+// Every partner status (the existing dropdown); only Portal Admin sets it from the portal.
+const PARTNER_STATUSES = ['published', 'draft', 'archived']
+
 const PARTNER_PROFILE_FIELDS = ['partner', 'description', 'email', 'phone', 'website', 'address', 'address_two', 'city', 'state', 'zip', 'location', 'logo', 'search_phrases']
 
 function permissionsFor(key, ids) {
@@ -94,6 +99,9 @@ function permissionsFor(key, ids) {
         // Approve / return / unpublish: the status, nothing else, and only to a known value.
         ...Object.entries(MODERATOR_STATUSES).map(([c, list]) => P(c, 'update', {}, ['status'], { validation: { status: { _in: list } } })),
       ]
+    case 'admin':
+      // Partner status from /manage (the admin's own token): the status, nothing else, and only to a known value.
+      return [P('partners', 'update', {}, ['status'], { validation: { status: { _in: PARTNER_STATUSES } } })]
     case 'server': {
       const grantable = GRANTABLE.map((k) => ids[k])
       const deleteFiles = ids.avatarFolder ? { _or: [{ uploaded_by: ME }, { folder: { _eq: ids.avatarFolder } }] } : { uploaded_by: ME }
@@ -163,7 +171,7 @@ const MAPPING = [
   ['portal', 'member', ['member']],
   ['portal', 'contributor', ['member', 'contributor']],
   ['portal', 'moderator', ['member', 'moderator']],
-  ['portal', 'admin', ['member', 'moderator']],
+  ['portal', 'admin', ['member', 'moderator', 'admin']],
 ]
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -193,6 +201,16 @@ function describePerm(p) {
   return bits.join('; ')
 }
 
+/** True when an existing Portal Server directus_access rule differs from the definition only in its policy list. */
+function grantListOnly(policyId, found, p) {
+  if (policyId !== ids.server || p.collection !== 'directus_access' || !['create', 'delete'].includes(p.action)) return false
+  if (json([...(found.fields ?? [])].sort()) !== json([...p.fields].sort())) return false
+  // Swap every portal policy id (or placeholder) for one token, then compare: anything else that differs is left alone.
+  const known = new Set([...Object.keys(POLICIES).map((k) => ids[k]), ...Object.values(POLICIES).map((d) => `<${d.name}>`)])
+  const norm = (v) => JSON.stringify(v ?? null, (_k, x) => (Array.isArray(x) && x.length && x.every((i) => known.has(i)) ? ['<portal policies>'] : x))
+  return norm(found.permissions) === norm(p.permissions) && norm(found.validation) === norm(p.validation)
+}
+
 async function ensurePermissions(policyName, policyId, list) {
   if (!OURS.has(policyName)) throw new Error(`refusing to touch permissions of "${policyName}"`)
   const existing = isPlaceholder(policyId) ? [] : await api('GET', `/permissions?limit=-1&filter=${q({ policy: { _eq: policyId } })}`)
@@ -200,6 +218,13 @@ async function ensurePermissions(policyName, policyId, list) {
     const found = existing.find((e) => e.collection === p.collection && e.action === p.action)
     if (found) {
       const differs = json(found.permissions ?? null) !== json(p.permissions ?? null) || json(found.validation ?? null) !== json(p.validation ?? null) || json([...(found.fields ?? [])].sort()) !== json([...p.fields].sort())
+      // The one exception to "never edit": Portal Server's directus_access grant rules, when the only difference is the
+      // list of grantable portal policies (a policy added to GRANTABLE, as Portal Admin was). Without it syncAccess
+      // can't attach the new policy. Nothing else on the row is touched.
+      if (differs && grantListOnly(policyId, found, p)) {
+        await write('change', `${p.collection}.${p.action}: grantable policies → ${GRANTABLE.map((k) => POLICIES[k].name).join(', ')}`, 'PATCH', `/permissions/${found.id}`, { permissions: p.permissions ?? null, validation: p.validation ?? null })
+        continue
+      }
       if (differs) note(`${p.collection}.${p.action} exists and differs from the definition: left as it is (edit by hand if intended)`)
       else same(`${p.collection}.${p.action}`)
       continue
@@ -232,7 +257,7 @@ if (!ids.avatarFolder) note('Files folder "Member avatars" not found: Portal Ser
 
 // Every portal collection the permissions name must exist (portal-schema.mjs first), except in a dry-run.
 const collections = new Set((await api('GET', '/collections')).map((c) => c.collection))
-const named = new Set(['member', 'contributor', 'moderator', 'server'].flatMap((k) => permissionsFor(k, { ...ids, member: '<m>', contributor: '<c>', moderator: '<mod>' }).map((p) => p.collection)))
+const named = new Set(['member', 'contributor', 'moderator', 'admin', 'server'].flatMap((k) => permissionsFor(k, { ...ids, member: '<m>', contributor: '<c>', moderator: '<mod>', admin: '<adm>' }).map((p) => p.collection)))
 const missing = [...named].filter((c) => !c.startsWith('directus_') && !collections.has(c))
 if (missing.length) {
   if (DRY) note(`not created yet (portal-schema.mjs adds them): ${missing.join(', ')}`)

@@ -101,17 +101,55 @@ export function navRank(path: string): number | null {
   return index === -1 ? null : index
 }
 
-/** The /manage workspace. `staff` items show for portal moderators and admins only (the routes check it too). */
+/**
+ * The /manage workspace. Inside it the site's header and phone toolbar carry these instead of the site sections (see
+ * useShellNav). `staff` items show for portal moderators and admins, `admin` items for admins only (the routes check
+ * it too). "Organization" is added for people who act for a partner. Order = display order = page-slide order.
+ */
 export interface ManageNavItem {
   to: string
   label: string
   icon: string
+  description: string
   staff?: boolean
+  admin?: boolean
 }
+
 export const MANAGE_NAV: ManageNavItem[] = [
-  { to: '/manage', label: 'Overview', icon: 'layout-dashboard' },
-  { to: '/manage/new', label: 'Submit', icon: 'square-pen' },
-  { to: '/manage/profile', label: 'Profile', icon: 'user-round' },
-  { to: '/manage/review', label: 'Review', icon: 'clipboard-check', staff: true },
-  { to: '/manage/people', label: 'People', icon: 'users', staff: true },
+  { to: '/manage', label: 'Overview', icon: 'layout-dashboard', description: 'Your workspace' },
+  { to: '/manage/partner', label: 'Organization', icon: 'building-2', description: 'Your organization’s page' },
+  { to: '/manage/new', label: 'Submit', icon: 'square-pen', description: 'Share an event, listing or podcast' },
+  { to: '/manage/review', label: 'Review', icon: 'clipboard-check', description: 'Approve or return', staff: true },
+  { to: '/manage/people', label: 'People', icon: 'users', description: 'Link people to partners', staff: true },
+  { to: '/manage/activity', label: 'Activity', icon: 'activity', description: 'Everything that happened', admin: true },
+  { to: '/manage/profile', label: 'Profile', icon: 'user-round', description: 'Your name and photo' },
 ]
+
+/** The workspace entries one person sees. `org` is the partner id their Organization entry opens. */
+export function manageNav(who: { staff?: boolean; admin?: boolean; org?: number | null }): ManageNavItem[] {
+  return MANAGE_NAV.flatMap((item) => {
+    if (item.staff && !who.staff) return []
+    if (item.admin && !who.admin) return []
+    if (item.to === '/manage/partner') return who.org ? [{ ...item, to: `/manage/partner/${who.org}` }] : []
+    return [item]
+  })
+}
+
+/** The phone toolbar holds three workspace entries; the rest go to its More sheet. */
+export const MANAGE_TOOLBAR_SIZE = 3
+
+export const isWorkspacePath = (path: string) => path === '/manage' || path.startsWith('/manage/')
+
+/** Whether a workspace entry is the current one (`/manage` only matches exactly; `/manage/partner/*` as one). */
+export function isManageActive(itemTo: string, path: string): boolean {
+  if (itemTo === '/manage') return path === '/manage' || path === '/manage/'
+  if (itemTo.startsWith('/manage/partner')) return path.startsWith('/manage/partner/')
+  return isActivePath(itemTo, path)
+}
+
+/** A workspace path's place in MANAGE_NAV, for the page-slide direction. Null outside the workspace's entries. */
+export function manageRank(path: string): number | null {
+  if (!isWorkspacePath(path)) return null
+  const index = MANAGE_NAV.findIndex((item) => isManageActive(item.to, path))
+  return index === -1 ? null : index
+}

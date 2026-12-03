@@ -3,7 +3,6 @@
 // first (the layer's middleware keeps ?t= in the redirect); it only works for the email it was sent to.
 import { toast } from 'vue-sonner'
 
-definePageMeta({ layout: 'manage' })
 useSeoMeta({ title: 'Join your organization', robots: 'noindex' })
 
 const route = useRoute()
@@ -36,9 +35,9 @@ async function accept() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-lg">
+  <ManagePage class="mx-auto max-w-lg">
     <ManageHeading eyebrow="Invitation" :title="preview ? `Manage ${preview.partner}` : 'Invitation'" />
-    <div class="ios-group flex flex-col gap-4 p-5">
+    <div class="card-surface flex flex-col gap-4 p-5">
       <template v-if="preview">
         <p v-if="preview.matches">
           You’ve been invited to look after
@@ -60,5 +59,5 @@ async function accept() {
         {{ manageError(error, 'This invitation link is invalid or has expired.').message }}
       </p>
     </div>
-  </div>
+  </ManagePage>
 </template>

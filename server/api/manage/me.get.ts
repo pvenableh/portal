@@ -18,6 +18,7 @@ export default defineEventHandler(async (event): Promise<ManageMe> => {
     firstName: session.user?.first_name ?? null,
     role: ctx.role,
     staff: ctx.staff,
+    admin: ctx.admin,
     partners: links
       .filter((l) => l.partner && scope.has(Number(l.partner.id)))
       .map((l) => ({
