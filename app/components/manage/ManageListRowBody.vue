@@ -34,7 +34,7 @@ const props = defineProps<{
       <span class="truncate">{{ props.imported }}</span>
     </span>
     <span v-if="props.firstLine" class="line-clamp-2 text-sm text-orange-700 dark:text-orange-300">
-      <Icon name="lucide:message-square-warning" class="mr-1 inline size-4 align-[-3px]" aria-hidden="true" />
+      <Icon name="lucide:message-square-warning" class="mr-1 inline-block size-4 align-[-3px]" aria-hidden="true" />
       {{ props.firstLine }}
     </span>
   </span>
