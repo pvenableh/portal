@@ -57,7 +57,7 @@ function choose(id: number) {
           <span class="truncate">{{ p.name }}</span>
           <span class="text-xs text-muted-foreground">{{ p.role === 'owner' ? 'Owner' : 'Editor' }}</span>
         </span>
-        <Icon v-if="p.id === current" name="lucide:check" class="size-4 text-[var(--accent-ink)]" />
+        <Icon v-if="p.id === current" name="lucide:check" class="size-4 text-accent-ink" />
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

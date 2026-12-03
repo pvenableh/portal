@@ -56,7 +56,7 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => i
           :style="thumbStyle"
           aria-hidden="true"
         >
-          <span class="mx-1.5 block h-full rounded-full bg-[var(--accent-ink)] lg:mx-3 2xl:mx-4" />
+          <span class="mx-1.5 block h-full rounded-full bg-accent-ink lg:mx-3 2xl:mx-4" />
         </span>
         <NuxtLink
           v-for="(item, i) in items"

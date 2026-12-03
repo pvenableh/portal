@@ -27,6 +27,7 @@
   --color-page-from: var(--page-from);
   --color-page-to: var(--page-to);
   --color-accent-brand: var(--accent-brand);
+  --color-accent-ink: var(--accent-ink);
 }
 
 :root,
