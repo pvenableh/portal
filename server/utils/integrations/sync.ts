@@ -20,8 +20,10 @@ import { feedMessage, type IntegrationEvent, type IntegrationFetch } from './typ
 // - an upcoming event that is no longer in the feed is retired (`deleted`). Past events are left alone, and nothing is
 //   retired when the feed was cut at the per-run cap, because then "missing" doesn't mean "gone".
 // - the partner's events from the import that ran before connections existed (a foreign key, no connection) are
-//   matched by that key instead of being added a second time. They are not written until they change upstream, and
-//   never retired.
+//   matched by that key instead of being added a second time, and adopted (see `planSync`). They are never retired.
+//
+// Every write that sets `in_review` also carries `source_integration`, so the review-email Flow can tell an import from
+// a person's submission (scripts/directus/portal-flows.mjs skips the former).
 //
 // A run never throws: one failing feed never stops the others. Three failures in a row set `status: error`, and the
 // schedule skips the connection until someone syncs it by hand or resumes it.
@@ -110,21 +112,39 @@ function same(field: (typeof IMPORTED)[number], stored: unknown, incoming: strin
 
 export interface SyncPlan {
   create: (Imported & { foreign_key: string })[]
-  update: { id: number; patch: Imported & { status: 'in_review'; source_integration?: string } }[]
+  update: { id: number; patch: Imported & { status: 'draft' | 'in_review'; source_integration: string } }[]
   retire: number[]
   unchanged: number
+  /** Rows of the old import this run links to the connection (a subset of `update`). */
+  adopted: number[]
 }
 
-/** What a run would write for connection `integration`. Pure, so the rules above are tested without a store. */
+/** Statuses the Portal Server account may write (its `events.update` validation): adoption keeps these as they are. */
+const ADOPTABLE = new Set(['draft', 'in_review'])
+
+/**
+ * What a run would write for connection `integration`. Pure, so the rules above are tested without a store.
+ *
+ * Adopting the old import's rows (the 254 events that have a `foreign_key` and no `source_integration`). A feed event
+ * matches a stored row when both belong to the connection's partner (the store reads only that partner's rows) and
+ * `foreign_key` is equal, exactly (the adapters produce the same key the old ChamberMaster import stored: its EventId).
+ * When several rows match, one is chosen: the connection's own row first, then a row that isn't deleted, then the
+ * oldest (lowest id); the others are never read again by this connection and are left as they are. The chosen row of
+ * the old import is then:
+ * - `draft` or `in_review`: adopted now. It gets `source_integration` and the feed's fields, and keeps its status.
+ * - `published` or `deleted`: left exactly as it is while its title, date and time match the feed. The Portal Server
+ *   account may only write `draft`, `in_review` or `deleted` (its `events.update` validation), so linking a live row
+ *   would take it off the site. The first time it changes upstream it is adopted the way every edit of a live item
+ *   is: linked, updated and sent to review.
+ * Rows of the old import are never retired, linked or not by this run.
+ */
 export function planSync(
   integration: string,
   existing: StoredEvent[],
   fetched: IntegrationFetch,
   today: string,
 ): SyncPlan {
-  const plan: SyncPlan = { create: [], update: [], retire: [], unchanged: 0 }
-  // One row per key. The connection's own row wins over an unlinked one from the old import, a live row over a
-  // retired one.
+  const plan: SyncPlan = { create: [], update: [], retire: [], unchanged: 0, adopted: [] }
   const rank = (row: StoredEvent) =>
     (row.source_integration === integration ? 2 : 0) + (row.status === 'deleted' ? 0 : 1)
   const stored = new Map<string, StoredEvent>()
@@ -132,7 +152,9 @@ export function planSync(
     if (!row.foreign_key) continue
     if (row.source_integration && row.source_integration !== integration) continue
     const have = stored.get(row.foreign_key)
-    if (!have || rank(row) > rank(have)) stored.set(row.foreign_key, row)
+    if (!have || rank(row) > rank(have) || (rank(row) === rank(have) && row.id < have.id)) {
+      stored.set(row.foreign_key, row)
+    }
   }
   const incoming = new Set<string>()
   for (const event of fetched.events) {
@@ -144,15 +166,21 @@ export function planSync(
       continue
     }
     const linked = row.source_integration === integration
-    // An unlinked row is judged on what and when only: its text was stored before imports were cleaned, so it would
-    // always look changed. While those match it is left exactly as it is (linking it would be an update, and every
-    // update by the server account takes a live event back to review). It is linked the first time they change.
-    const changed = (linked ? IMPORTED : LEGACY_COMPARED).some((f) => !same(f, row[f], fields[f]))
-    if (changed || (linked && row.status === 'deleted')) {
+    if (!linked && ADOPTABLE.has(row.status ?? '')) {
+      // Not live yet: adopt it as it stands.
       plan.update.push({
         id: row.id,
-        patch: { ...fields, status: 'in_review', ...(linked ? {} : { source_integration: integration }) },
+        patch: { ...fields, status: row.status as 'draft' | 'in_review', source_integration: integration },
       })
+      plan.adopted.push(row.id)
+      continue
+    }
+    // An unlinked live or deleted row is judged on what and when only: its text was stored before imports were
+    // cleaned, so it would always look changed.
+    const changed = (linked ? IMPORTED : LEGACY_COMPARED).some((f) => !same(f, row[f], fields[f]))
+    if (changed || (linked && row.status === 'deleted')) {
+      plan.update.push({ id: row.id, patch: { ...fields, status: 'in_review', source_integration: integration } })
+      if (!linked) plan.adopted.push(row.id)
     } else plan.unchanged++
   }
   if (!fetched.truncated) {
