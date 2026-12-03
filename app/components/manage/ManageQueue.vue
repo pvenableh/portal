@@ -193,7 +193,7 @@ async function run() {
       :title="result ? `Approved ${plural(result.approved)}` : `Approve ${plural(picked.length)}?`"
       :description="
         result
-          ? `${plural(result.failed)} couldn’t be approved. They’re still selected.`
+          ? `${plural(result.failed)} couldn’t be approved. ${result.failed === 1 ? 'It’s' : 'They’re'} still selected.`
           : 'They go live on so-tier.com now, approved with your own account. Each one is logged in its history.'
       "
       :detents="[0.6, 0.92]"

@@ -42,6 +42,8 @@ function send() {
     }
     emit('return', text)
   } else emit('unpublish', text || null)
+  // The page is reused when the next item opens: start it with an empty note.
+  note.value = ''
   sheet.value = null
 }
 const spin = (a: ReviewAction) => (props.busy === a ? 'lucide:loader-circle' : null)
