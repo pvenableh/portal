@@ -19,6 +19,8 @@ import {
 } from '~/components/ui/dropdown-menu'
 import type { ManagePartnerLink } from '#shared/types/manage'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{
   current: number | null
   partners?: ManagePartnerLink[]
@@ -45,6 +47,7 @@ function choose(id: number) {
         type="button"
         class="ios-press inline-flex h-11 min-w-0 items-center gap-2.5 rounded-full bg-surface-raised pr-3.5 pl-1.5 text-left text-sm ring-1 ring-border transition-colors hover:bg-foreground/[0.04]"
         :class="block ? 'w-full' : 'max-w-full'"
+        v-bind="$attrs"
         :aria-label="`Organization: ${currentOrg?.name ?? 'none'}. Switch organization`"
       >
         <ManageLogo :logo="currentOrg?.logo" size="sm" class="rounded-full" />
