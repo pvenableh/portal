@@ -85,10 +85,10 @@ const day = (n: number) => new Date(Date.UTC(2026, 11, n, 15)).toISOString()
 const ana = { id: 'u1', name: 'Ana Ruiz', email: null }
 const ben = { id: 'u2', name: 'Ben Okafor', email: null }
 const mockMine: ManageListItem[] = [
-  { kind: 'event', id: 11, title: 'Winter Market on Court Street', status: 'draft', updatedAt: day(1), date: '2026-12-12', partner: 1, mine: true, returnNote: 'Add the start time, and a photo that isn’t a flyer.\nThanks!' },
-  { kind: 'podcast', id: 12, title: 'Episode 14: Main Street grants', status: 'in_review', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null },
-  { kind: 'business', id: 13, title: 'Tioga Coffee Roasters', status: 'draft', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null },
-  { kind: 'promotion', id: 14, title: 'Holiday shopping guide', status: 'published', updatedAt: day(1), date: null, partner: null, mine: true, returnNote: null },
+  { kind: 'event', id: 11, title: 'Winter Market on Court Street', status: 'draft', updatedAt: day(1), date: '2026-12-12', partner: 1, mine: true, returnNote: 'Add the start time, and a photo that isn’t a flyer.\nThanks!', imported: false, importedFrom: null },
+  { kind: 'podcast', id: 12, title: 'Episode 14: Main Street grants', status: 'in_review', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null, imported: false, importedFrom: null },
+  { kind: 'business', id: 13, title: 'Tioga Coffee Roasters', status: 'draft', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null, imported: false, importedFrom: null },
+  { kind: 'promotion', id: 14, title: 'Holiday shopping guide', status: 'published', updatedAt: day(1), date: null, partner: null, mine: true, returnNote: null, imported: false, importedFrom: null },
 ]
 const mockQueue: ReviewQueueItem[] = [
   { kind: 'event', id: 21, title: 'Chamber breakfast: 2027 outlook', status: 'in_review', updatedAt: day(1), submitter: ana, partner: { id: 1, name: orgs[0]!.name } },
