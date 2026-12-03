@@ -103,7 +103,8 @@ imported for review. Contract: `docs/manage-upgrade-plan.md` §8; staff guide: `
 - Server: `server/utils/integrations/` (one adapter per provider exporting `fields`, `config`, `test`, `fetchEvents`;
   `providers.ts` lists them; `sync.ts` plans and writes; `feed.ts` is the guarded fetch; `crypto.ts` encrypts keys with
   `NUXT_INTEGRATIONS_KEY`; `store.ts` is the only Directus access, as the Portal Server account; `manage.ts` the routes'
-  rules). Routes under `server/api/manage/partners/[id]/integrations/` and the private `/api/integrations/sync` (404
+  rules; `notify.ts` emails the owners once when a connection turns to `error`, wired in by the routes as the sync's
+  `notify`, so tests never send mail). Routes under `server/api/manage/partners/[id]/integrations/` and the private `/api/integrations/sync` (404
   without `INTEGRATIONS_SYNC_SECRET`/`CRON_SECRET`; run every six hours by the Vercel Schedule in `vercel.json`).
 - Rules: owners and staff manage, editors read status only. A key is never returned or logged (last four only).
   **Every import goes through review**: never publish from the sync, never read or surface `auto_publish`. Every write

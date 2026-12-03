@@ -19,7 +19,8 @@ import {
 import type { FeedDeps } from './feed'
 import { integrationProvider, providerInfo, type ProviderLookup } from './providers'
 import { directusIntegrationStore, type IntegrationRow, type IntegrationStore } from './store'
-import { syncIntegration } from './sync'
+import { emailOwnersAboutFailure } from './notify'
+import { syncIntegration, type SyncDeps } from './sync'
 import type { IntegrationProvider } from './types'
 
 // The /api/manage/partners/<id>/integrations routes (docs/manage-upgrade-plan.md §8, "Who").
@@ -37,11 +38,14 @@ export interface IntegrationDeps {
   now?: () => Date
   /** The integrations key (null = not set). Read from the environment when not given. */
   key?: () => Buffer | null
+  /** Told once when a sync turns a connection to `error` (the owners' email). Tests leave it out. */
+  notify?: SyncDeps['notify']
 }
 
 export const integrationDeps = (): IntegrationDeps => ({
   store: directusIntegrationStore(),
   providers: integrationProvider,
+  notify: emailOwnersAboutFailure,
 })
 
 type Ctx = Pick<ManageContext, 'event' | 'me' | 'actor' | 'staff'>
@@ -382,6 +386,7 @@ export async function syncIntegrationNow(
     feed: deps.feed,
     now: deps.now,
     key: readKey(deps),
+    notify: deps.notify,
   })
   const outcome = result.ok
     ? `${result.created} new, ${result.updated} updated, ${result.retired} retired`

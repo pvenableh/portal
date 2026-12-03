@@ -26,7 +26,8 @@ import { feedMessage, type IntegrationEvent, type IntegrationFetch } from './typ
 // a person's submission (scripts/directus/portal-flows.mjs skips the former).
 //
 // A run never throws: one failing feed never stops the others. Three failures in a row set `status: error`, and the
-// schedule skips the connection until someone syncs it by hand or resumes it.
+// schedule skips the connection until someone syncs it by hand or resumes it. The moment it turns to `error`, `notify`
+// (when given) tells the organization's owners, once: a connection that is already in error is not reported again.
 
 export interface SyncDeps {
   store: IntegrationStore
@@ -35,6 +36,16 @@ export interface SyncDeps {
   now?: () => Date
   /** The integrations key; read from the environment when not given. */
   key?: Buffer | null
+  /** Called once when a connection turns to `error` (the routes email the owners: integrations/notify.ts). */
+  notify?: (failure: IntegrationFailure) => Promise<void>
+}
+
+/** A connection that just stopped syncing: what the owners are told. Never a feed address or a key. */
+export interface IntegrationFailure {
+  row: IntegrationRow
+  /** Why the last run failed, in words for a person. */
+  message: string
+  failures: number
 }
 
 const IMPORTED = [
@@ -298,6 +309,13 @@ export async function syncIntegration(row: IntegrationRow, deps: SyncDeps): Prom
       await deps.store.update(row.id, { status, last_error: message.slice(0, 300), failures })
     } catch {
       console.warn(`[integrations] sync result not recorded: ${row.id}`)
+    }
+    if (status === 'error' && row.status !== 'error' && deps.notify) {
+      try {
+        await deps.notify({ row, message, failures })
+      } catch {
+        console.warn(`[integrations] owners not told about ${row.id}`)
+      }
     }
     return { id: row.id, ok: false, ...counts, status, error: message }
   }

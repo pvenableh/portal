@@ -214,7 +214,10 @@ only, no private addresses, 10 s, 5 MB, at most 500 events), clean it, and match
 `foreign_key`. New events arrive **in review**; an event that changed upstream goes back to review; an upcoming event
 that disappeared upstream is withdrawn (`deleted`); past events are left alone. One failing feed never stops the others.
 Three failures in a row set the connection to "Needs attention" and stop its scheduled syncs until someone syncs it by
-hand or resumes it (the owner is not emailed yet).
+hand or resumes it. At that moment the organization's active owners get one email ("<connection> stopped syncing", the
+error in words, a link to the connection; `server/utils/integrations/notify.ts`, through SendGrid like the partner
+invite, so no email without `SENDGRID_API_KEY`). They aren't emailed again until it has worked and failed three times
+more. With no owner linked, nobody is emailed: it shows only as "Needs attention" on the page.
 
 **Review.** Nothing imported is published without staff: the Portal Server account cannot publish. Imported events
 show an "Imported · <provider>" mark in every list, and on `/manage/review` a **Calendar** chip per connection: pick one,
