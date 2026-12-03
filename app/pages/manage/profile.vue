@@ -66,9 +66,9 @@ async function dropPhoto() {
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Account" title="Your profile" back="/manage">
+    <ManageTitle title="Your profile" back="/manage">
       One Southern Tier 8 account works on SO-TIER, Industry Insider and the Summit. Changes here show on all of them.
-    </ManageHeading>
+    </ManageTitle>
     <div v-if="data" class="flex max-w-2xl flex-col gap-6">
       <section class="card-surface flex flex-wrap items-center gap-5 p-4 sm:p-6" aria-label="Photo">
         <span

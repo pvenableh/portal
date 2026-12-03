@@ -28,9 +28,9 @@ const blurbs: Record<string, string> = {
 
 <template>
   <ManagePage class="flex flex-col gap-10">
-    <ManageHeading eyebrow="Manage" :title="greeting" class="mb-0!">
+    <ManageTitle :title="greeting" class="mb-0!">
       Submit events, listings, podcasts and featured spots. SO-TIER staff review everything before it goes on the site.
-    </ManageHeading>
+    </ManageTitle>
 
     <section v-if="returned.length" aria-labelledby="returned-h" class="flex flex-col gap-3">
       <h2 id="returned-h" class="eyebrow text-amber-700 dark:text-amber-300">Needs your changes</h2>

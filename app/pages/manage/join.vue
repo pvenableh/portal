@@ -35,8 +35,8 @@ async function accept() {
 </script>
 
 <template>
-  <ManagePage class="mx-auto max-w-lg">
-    <ManageHeading eyebrow="Invitation" :title="preview ? `Manage ${preview.partner}` : 'Invitation'" />
+  <ManagePage :nav="false" class="mx-auto max-w-lg">
+    <ManageTitle :title="preview ? `Manage ${preview.partner}` : 'Invitation'" />
     <div class="card-surface flex flex-col gap-4 p-5">
       <template v-if="preview">
         <p v-if="preview.matches">

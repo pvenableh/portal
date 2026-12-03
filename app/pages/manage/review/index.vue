@@ -24,9 +24,9 @@ const when = (at: string | null) =>
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Staff" title="Review">
+    <ManageTitle title="Review">
       Approve to publish, or return with a note saying what to change. Approving uses your own account.
-    </ManageHeading>
+    </ManageTitle>
     <div v-if="!me?.staff" class="ios-group">
       <AppEmpty icon="lock" title="For SO-TIER staff" description="Review is for portal moderators and admins." />
     </div>

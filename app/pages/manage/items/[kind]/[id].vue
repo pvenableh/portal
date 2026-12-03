@@ -38,7 +38,7 @@ async function saved(res: ManageSaved) {
 <template>
   <ManagePage>
     <template v-if="item">
-      <ManageHeading :eyebrow="KIND_LABEL[item.kind].one" :title="item.title" :back="back">
+      <ManageTitle :title="item.title" :back="back">
         <span class="inline-flex flex-wrap items-center gap-2">
           <ManageStatus :status="item.status" />
           <span v-if="item.status === 'in_review'">Waiting for SO-TIER staff. You can still change it.</span>
@@ -49,7 +49,7 @@ async function saved(res: ManageSaved) {
             can see this.
           </span>
         </span>
-      </ManageHeading>
+      </ManageTitle>
       <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
         <ManageItemForm
           :key="formKey"

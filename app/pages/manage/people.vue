@@ -158,9 +158,9 @@ async function copy(text: string) {
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Staff" title="People">
+    <ManageTitle title="People">
       Link a person to the partner they work for. They can then edit its profile and services and manage its content.
-    </ManageHeading>
+    </ManageTitle>
     <div v-if="!me?.staff" class="ios-group">
       <AppEmpty icon="lock" title="For SO-TIER staff" description="People is for portal moderators and admins." />
     </div>

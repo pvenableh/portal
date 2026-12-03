@@ -12,10 +12,10 @@ const partnerOnly = computed<ManageKind[]>(() =>
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Submit" title="What would you like to share?" back="/manage">
+    <ManageTitle title="What would you like to share?" back="/manage">
       Everything is saved as a draft until you send it for review. SO-TIER staff publish it, or send it back with a
       note.
-    </ManageHeading>
+    </ManageTitle>
     <div class="grid gap-3 sm:grid-cols-2">
       <AppCard v-for="kind in MEMBER_KINDS" :key="kind" :to="`/manage/new/${kind}`" interactive>
         <div class="flex items-center gap-4">

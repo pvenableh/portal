@@ -4,7 +4,6 @@
  * nothing for anyone else. Posts to /api/manage/partners/<id>/status, which uses the admin's own Directus account and
  * logs the change, so it shows in Activity.
  *   <ManagePartnerStatus :id="o.id" :name="o.name" :status="o.status" @changed="refresh()" />
- *   <ManagePartnerStatus ... on-dark />   (on a navy hero)
  */
 import { toast } from 'vue-sonner'
 import {
@@ -17,7 +16,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import type { PartnerStatus } from '#shared/utils/manage'
 
-const props = defineProps<{ id: number; name: string; status: string | null; onDark?: boolean }>()
+const props = defineProps<{ id: number; name: string; status: string | null }>()
 const emit = defineEmits<{ changed: [status: PartnerStatus] }>()
 
 const { me } = await useManage()
@@ -71,12 +70,7 @@ async function set(status: PartnerStatus) {
 <template>
   <DropdownMenu v-if="me?.admin">
     <DropdownMenuTrigger as-child>
-      <AppButton
-        size="sm"
-        :variant="onDark ? 'glass' : 'ghost'"
-        :disabled="busy"
-        :aria-label="`Change the status of ${name}`"
-      >
+      <AppButton size="sm" variant="outline" :disabled="busy" :aria-label="`Change the status of ${name}`">
         <Icon
           :name="busy ? 'lucide:loader-circle' : 'lucide:toggle-right'"
           :class="['size-4', busy && 'animate-spin']"

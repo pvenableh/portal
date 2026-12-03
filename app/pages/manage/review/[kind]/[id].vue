@@ -68,16 +68,17 @@ async function act(action: ReviewAction) {
 <template>
   <ManagePage>
     <template v-if="item">
-      <ManageHeading :eyebrow="`Review · ${KIND_LABEL[item.kind].one}`" :title="item.title" back="/manage/review">
+      <ManageTitle :title="item.title" back="/manage/review">
         <span class="inline-flex flex-wrap items-center gap-2">
           <ManageStatus :status="item.status" />
-          <span v-if="item.partner">For {{ item.partner.name }}</span>
+          <span>{{ KIND_LABEL[item.kind].one }}</span>
+          <span v-if="item.partner">· for {{ item.partner.name }}</span>
           <span v-if="item.submitter">
             · sent by {{ item.submitter.name }}
             <template v-if="item.submitter.email">({{ item.submitter.email }})</template>
           </span>
         </span>
-      </ManageHeading>
+      </ManageTitle>
 
       <div class="grid gap-8 xl:grid-cols-[1fr_20rem]">
         <dl class="ios-group">
@@ -112,7 +113,11 @@ async function act(action: ReviewAction) {
         </dl>
 
         <aside class="flex flex-col gap-4 xl:sticky xl:top-10 xl:self-start">
-          <section v-if="item.status === 'in_review'" class="card-surface flex flex-col gap-4 p-4" aria-label="Decision">
+          <section
+            v-if="item.status === 'in_review'"
+            class="card-surface flex flex-col gap-4 p-4"
+            aria-label="Decision"
+          >
             <AppField
               id="review-note"
               label="Note to the submitter"

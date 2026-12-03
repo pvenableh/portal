@@ -40,22 +40,21 @@ async function profileSaved() {
 <template>
   <ManagePage>
     <template v-if="profile">
-      <ManageHeading eyebrow="Your organization" :title="profile.values.partner">
+      <ManageTitle :title="profile.values.partner">
         Edit how {{ profile.values.partner }} appears on SO-TIER, and manage what it shares.
         <template #actions>
-          <ManageOrgSwitcher :current="profile.id" />
+          <ManageOrgSwitcher :current="profile.id" class="lg:hidden" />
           <ManagePartnerStatus
             :id="profile.id"
             :name="profile.values.partner"
             :status="profile.status"
-            on-dark
             @changed="refresh()"
           />
           <AppButton v-if="profile.slug && profile.status === 'published'" :to="`/partners/${profile.slug}`" size="sm">
             View page
           </AppButton>
         </template>
-      </ManageHeading>
+      </ManageTitle>
 
       <AppSegmented
         v-model="tab"
