@@ -22,7 +22,7 @@ const errors = reactive<Record<string, string | null>>({})
 const busy = ref(false)
 const invite = ref<PeopleLinkResult | null>(null)
 const filter = ref('')
-const view = ref<'linked' | 'everyone'>('linked')
+const view = ref<'linked' | 'everyone' | 'organizations'>('linked')
 const unlinkedOnly = ref(false)
 const accountsShown = computed(() => {
   const q = filter.value.trim().toLowerCase()
@@ -41,6 +41,39 @@ const ROLE_LABEL: Record<string, string> = {
 }
 const since = (at: string | null) =>
   at ? new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
+/** Every organization with the people linked to it (active and invited), filterable by status and the search box. */
+const orgStatus = ref<'all' | 'published' | 'draft' | 'archived'>('all')
+const orgs = computed(() =>
+  data.value.partners.map((o) => ({
+    ...o,
+    people: data.value.links
+      .filter((l) => l.partner.id === o.id)
+      .map((l) => ({ id: l.user.id, name: l.user.name, avatar: l.user.avatar })),
+  })),
+)
+const orgFilters = computed(() => {
+  const n = (s: string) => orgs.value.filter((o) => (o.status ?? 'draft') === s).length
+  return [
+    { value: 'all' as const, label: 'All', count: orgs.value.length },
+    { value: 'published' as const, label: 'Live', count: n('published') },
+    { value: 'draft' as const, label: 'Draft', count: n('draft') },
+    { value: 'archived' as const, label: 'Archived', count: n('archived') },
+  ]
+})
+const orgsShown = computed(() => {
+  const q = filter.value.trim().toLowerCase()
+  return orgs.value.filter(
+    (o) =>
+      (orgStatus.value === 'all' || (o.status ?? 'draft') === orgStatus.value) &&
+      (!q || [o.name, ...o.people.map((p) => p.name)].some((s) => s.toLowerCase().includes(q))),
+  )
+})
+/** Pick this organization in the form and take the visitor to it. */
+function startLinkTo(id: number) {
+  form.partner = id
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  nextTick(() => document.getElementById('pp-email')?.focus({ preventScroll: true }))
+}
 /** Fill the form with this person's email and take the visitor to it. */
 function startLink(email: string | null) {
   if (!email) return
@@ -212,6 +245,7 @@ async function copy(text: string) {
             :options="[
               { value: 'linked', label: `Linked (${people.length})`, icon: 'link' },
               { value: 'everyone', label: `Everyone (${data.accounts.length})`, icon: 'users' },
+              { value: 'organizations', label: `Organizations (${data.partners.length})`, icon: 'building-2' },
             ]"
           />
           <Input
@@ -263,7 +297,7 @@ async function copy(text: string) {
           </div>
         </template>
 
-        <template v-else>
+        <template v-else-if="view === 'everyone'">
           <label class="flex w-fit items-center gap-2 text-sm text-ink-muted">
             <input v-model="unlinkedOnly" type="checkbox" class="size-4 accent-brand-navy" />
             Only people not linked to a partner ({{ unlinkedCount }})
@@ -297,6 +331,69 @@ async function copy(text: string) {
           </ul>
           <div v-else class="ios-group">
             <AppEmpty icon="users" title="Nobody matches" />
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Show organizations">
+            <button
+              v-for="f in orgFilters"
+              :key="f.value"
+              type="button"
+              class="ios-press inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm"
+              :class="orgStatus === f.value ? 'bg-brand-navy text-white' : 'bg-foreground/[0.06] text-ink-muted'"
+              :aria-pressed="orgStatus === f.value"
+              @click="orgStatus = f.value"
+            >
+              {{ f.label }}
+              <span class="tabular-nums opacity-70">{{ f.count }}</span>
+            </button>
+          </div>
+          <ul v-if="orgsShown.length" class="ios-group">
+            <li v-for="o in orgsShown" :key="o.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
+              <ManageLogo :logo="o.logo" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate font-regular">{{ o.name }}</span>
+                <span class="flex items-center gap-2 text-sm text-ink-muted">
+                  <ManageStatus :status="o.status ?? 'draft'" />
+                  <template v-if="o.people.length">
+                    {{ o.people.length === 1 ? '1 person' : `${o.people.length} people` }}
+                  </template>
+                  <template v-else>Nobody linked</template>
+                </span>
+              </span>
+              <span v-if="o.people.length" class="flex -space-x-2" :aria-label="o.people.map((p) => p.name).join(', ')">
+                <ManageAvatar
+                  v-for="p in o.people.slice(0, 5)"
+                  :key="p.id"
+                  :name="p.name"
+                  :avatar="p.avatar"
+                  size="sm"
+                  class="ring-2 ring-[var(--group-bg)]"
+                  :title="p.name"
+                />
+                <span
+                  v-if="o.people.length > 5"
+                  class="grid size-8 place-items-center rounded-full bg-foreground/[0.08] text-[11px] font-bold ring-2 ring-[var(--group-bg)]"
+                >
+                  +{{ o.people.length - 5 }}
+                </span>
+              </span>
+              <span class="flex gap-1">
+                <AppButton
+                  v-if="o.slug && o.status === 'published'"
+                  :to="`/partners/${o.slug}`"
+                  size="sm"
+                  variant="ghost"
+                >
+                  View page
+                </AppButton>
+                <AppButton size="sm" variant="ghost" @click="startLinkTo(o.id)">Link someone</AppButton>
+              </span>
+            </li>
+          </ul>
+          <div v-else class="ios-group">
+            <AppEmpty icon="building-2" title="No organizations match" />
           </div>
         </template>
       </section>

@@ -2,7 +2,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createItem, readItems, updateItem } from '@directus/sdk'
 import { renderEmail } from '@hue-studios/st8-layers/st8-auth/server/utils/emails/shell'
 import { linkInput, unlinkInput } from '#shared/utils/manage'
-import type { PeopleAccount, PeopleLink, PeopleLinkResult, PeopleResponse } from '#shared/types/manage'
+import type {
+  PeopleAccount,
+  PeopleLink,
+  PeopleLinkResult,
+  PeopleOrganization,
+  PeopleResponse,
+} from '#shared/types/manage'
 
 // People (staff only): link an account to a partner, unlink it, invite someone who has no account yet.
 //
@@ -155,11 +161,14 @@ export async function listPeople(ctx: ManageContext): Promise<PeopleResponse> {
       sort: ['-date_created'],
       limit: 500,
     }),
-    serverRows<{ id: number; partner: string }>('partners', {
-      fields: ['id', 'partner'],
-      sort: ['partner'],
-      limit: -1,
-    }),
+    serverRows<{ id: number; partner: string; logo: string | null; status: string | null; slug: string | null }>(
+      'partners',
+      {
+        fields: ['id', 'partner', 'logo', 'status', 'slug'],
+        sort: ['partner'],
+        limit: -1,
+      },
+    ),
   ])
   // Every portal membership (a few hundred at most): roles for the links, and the "Everyone" list, which is how staff
   // find people who signed up but aren't linked to a partner.
@@ -219,7 +228,13 @@ export async function listPeople(ctx: ManageContext): Promise<PeopleResponse> {
         status: r.status,
         portalRole: roleOf.get(String(r.user.id)) ?? null,
       })),
-    partners: partners.map((p) => ({ id: Number(p.id), name: p.partner })),
+    partners: partners.map((p): PeopleOrganization => ({
+      id: Number(p.id),
+      name: p.partner,
+      logo: p.logo ?? null,
+      status: (p.status as PeopleOrganization['status']) ?? null,
+      slug: p.slug ?? null,
+    })),
   }
 }
 

@@ -130,7 +130,8 @@ export interface PeopleLink {
 
 export interface PeopleResponse {
   links: PeopleLink[]
-  partners: { id: number; name: string }[]
+  /** Every organization, whatever its status (drafts too), by name. */
+  partners: PeopleOrganization[]
   /** Everyone with a portal membership, linked to a partner or not. */
   accounts: PeopleAccount[]
 }
@@ -191,4 +192,13 @@ export interface ActivityResponse {
   waiting: number
   /** Pass as `before` for the next (older) page; null at the end. */
   next: string | null
+}
+
+export interface PeopleOrganization {
+  id: number
+  name: string
+  logo: string | null
+  status: 'published' | 'draft' | 'archived' | null
+  /** For the public page, when it's published. */
+  slug: string | null
 }
