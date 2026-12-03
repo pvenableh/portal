@@ -42,8 +42,8 @@ const canSave = computed(
 
 function reset(id: IntegrationProviderInfo['id'] | null) {
   chosen.value = id
-  for (const k of Object.keys(values)) delete values[k]
-  for (const k of Object.keys(errors)) delete errors[k]
+  for (const k of Object.keys(values)) values[k] = ''
+  for (const k of Object.keys(errors)) errors[k] = null
   label.value = ''
   formError.value = null
   result.value = null
