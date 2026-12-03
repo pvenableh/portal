@@ -149,6 +149,7 @@ export const PORTAL_POLICY_NAMES = {
   member: 'Portal Member',
   contributor: 'Portal Contributor',
   moderator: 'Portal Moderator',
+  admin: 'Portal Admin',
   server: 'Portal Server',
 }
 

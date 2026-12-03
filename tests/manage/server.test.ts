@@ -51,7 +51,13 @@ describe('upload tickets', () => {
     expect(media.readMediaTicket(t, ME, 'image')).toBe(FILE)
     expect(media.readMediaTicket(t, OTHER, 'image')).toBeNull()
     expect(media.readMediaTicket(t, ME, 'audio')).toBeNull()
-    expect(media.readMediaTicket(t.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')), ME, 'image')).toBeNull()
+    expect(
+      media.readMediaTicket(
+        t.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')),
+        ME,
+        'image',
+      ),
+    ).toBeNull()
     const [id, kind, , sig] = t.split('.')
     expect(media.readMediaTicket(`${id}.${kind}.${Date.now() - 1}.${sig}`, ME, 'image')).toBeNull()
   })
@@ -81,7 +87,9 @@ describe('partner join links', () => {
     expect(people.readJoinToken(t, now)).toMatchObject({ e: 'pat@example.com', p: 7, r: 'editor', b: ME })
     expect(people.readJoinToken(t, now + 15 * 24 * 3600_000)).toBeNull()
     const [payload, sig] = t.split('.')
-    const forged = Buffer.from(JSON.stringify({ e: 'pat@example.com', p: 8, r: 'owner', b: ME, x: now + 1e9 })).toString('base64url')
+    const forged = Buffer.from(
+      JSON.stringify({ e: 'pat@example.com', p: 8, r: 'owner', b: ME, x: now + 1e9 }),
+    ).toString('base64url')
     expect(people.readJoinToken(`${forged}.${sig}`, now)).toBeNull()
     expect(people.readJoinToken(`${payload}.${sig}.x`, now)).toBeNull()
     expect(people.readJoinToken(42, now)).toBeNull()
@@ -91,7 +99,9 @@ describe('partner join links', () => {
 describe('partner profile', () => {
   it('sends only the profile fields that changed', () => {
     const current = { partner: 'Chamber', phone: '1', email: null, status: 'published', search_phrases: ['a'] }
-    expect(partners.profilePatch(current, { partner: 'Chamber', phone: '2', search_phrases: ['a'] })).toEqual({ phone: '2' })
+    expect(partners.profilePatch(current, { partner: 'Chamber', phone: '2', search_phrases: ['a'] })).toEqual({
+      phone: '2',
+    })
     expect(partners.profilePatch(current, { status: 'archived' } as Record<string, unknown>)).toEqual({})
     // A no-change save sends nothing at all.
     expect(partners.profilePatch(current, { partner: 'Chamber', phone: '1', email: null })).toEqual({})
@@ -105,5 +115,13 @@ describe('partner profile', () => {
     expect(partners.servicesDiff(rows, ['a', 'b'])).toEqual({ add: [], remove: [] })
     expect(partners.servicesDiff(rows, ['b', 'c'])).toEqual({ add: [{ category: 'c', sort: 2 }], remove: [1] })
     expect(partners.servicesDiff(rows, [])).toEqual({ add: [], remove: [1, 2] })
+  })
+
+  it('takes only the three partner statuses, and logs each as a review action Activity understands', async () => {
+    const { partnerStatusInput } = await import('../../shared/utils/manage')
+    expect(partnerStatusInput.safeParse({ status: 'published' }).success).toBe(true)
+    for (const status of ['in_review', 'deleted', '', undefined])
+      expect(partnerStatusInput.safeParse({ status }).success).toBe(false)
+    expect(partners.STATUS_LOG_ACTION).toEqual({ published: 'approved', draft: 'unpublished', archived: 'archived' })
   })
 })

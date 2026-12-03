@@ -48,14 +48,19 @@ describe('activity', () => {
     expect(act.sourcesFor({ action: 'linked' })).toEqual({ reviews: false, links: true })
     expect(act.sourcesFor({ action: 'approved' })).toEqual({ reviews: true, links: false })
     expect(act.sourcesFor({ kind: 'event' })).toEqual({ reviews: true, links: false })
-    expect(act.sourcesFor({ kind: 'partner', action: 'approved' })).toEqual({ reviews: false, links: false })
+    // Partners: admin status changes are in the review trail, submissions and returns never are.
+    expect(act.sourcesFor({ kind: 'partner', action: 'approved' })).toEqual({ reviews: true, links: false })
+    expect(act.sourcesFor({ kind: 'partner', action: 'returned' })).toEqual({ reviews: false, links: false })
   })
 
   it('keeps profile edits apart from content reviews', () => {
     expect(JSON.stringify(act.reviewFilter({ action: 'profile_edited' }))).toContain(
       '"target_collection":{"_eq":"partners"}',
     )
+    expect(JSON.stringify(act.reviewFilter({ action: 'profile_edited' }))).toContain('"action":{"_eq":"submitted"}')
     expect(JSON.stringify(act.reviewFilter({ action: 'submitted' }))).toContain('"_neq":"partners"')
+    // Approved / unpublished / archived include partners (an admin's status change).
+    expect(JSON.stringify(act.reviewFilter({ action: 'archived' }))).not.toContain('partners')
     expect(act.reviewFilter({})).toEqual({})
   })
 
@@ -92,6 +97,24 @@ describe('activity', () => {
     expect(out[2]).toMatchObject({ by: { name: 'Ana Staff' }, subject: { name: 'Ben Partner' }, note: 'As editor.' })
     // An item that no longer exists keeps its entry, without a link.
     expect(out[3]).toMatchObject({ target: { title: 'Removed item', href: null }, note: 'Add a date' })
+  })
+
+  it('shows an admin publishing an organization as that action, not a profile edit', () => {
+    const [e] = act.buildActivity(
+      [
+        review({
+          target_collection: 'partners',
+          target_item: '5',
+          action: 'approved',
+          note: 'Status: draft → published',
+        }),
+      ],
+      [],
+      look,
+    )
+    expect(e).toMatchObject({ action: 'approved', target: { kind: 'partner', title: 'Broome Chamber' } })
+    expect(act.reviewAction('partners', 'submitted')).toBe('profile_edited')
+    expect(act.reviewAction('partners', 'archived')).toBe('archived')
   })
 
   it('shows removals without a "by" (partner_members does not record it) and pending invites as such', () => {

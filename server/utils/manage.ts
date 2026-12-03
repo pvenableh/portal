@@ -61,7 +61,7 @@ export function requireStaff(ctx: ManageContext) {
 }
 
 export function requireAdmin(ctx: ManageContext) {
-  if (!ctx.admin) throw createError({ statusCode: 403, message: 'Only SO-TIER admins can see that.' })
+  if (!ctx.admin) throw createError({ statusCode: 403, message: 'Only SO-TIER admins can do that.' })
 }
 
 /** Per-person fixed-window limits, counted in the layer's rate-limit store (shared on Vercel). [max, seconds] */

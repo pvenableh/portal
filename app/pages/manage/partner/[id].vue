@@ -44,6 +44,13 @@ async function profileSaved() {
         Edit how {{ profile.values.partner }} appears on SO-TIER, and manage what it shares.
         <template #actions>
           <ManageOrgSwitcher :current="profile.id" />
+          <ManagePartnerStatus
+            :id="profile.id"
+            :name="profile.values.partner"
+            :status="profile.status"
+            on-dark
+            @changed="refresh()"
+          />
           <AppButton v-if="profile.slug && profile.status === 'published'" :to="`/partners/${profile.slug}`" size="sm">
             View page
           </AppButton>

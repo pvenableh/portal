@@ -114,6 +114,15 @@ const ACTION: Record<ActivityAction, { verb: string; label: string; icon: string
   },
 }
 
+// An organization is published, unpublished or archived by an admin, not reviewed.
+const PARTNER_VERB: Partial<Record<ActivityAction, string>> = {
+  approved: 'published',
+  unpublished: 'unpublished',
+  archived: 'archived',
+}
+const verbOf = (e: ActivityEntry) =>
+  (e.target.kind === 'partner' ? PARTNER_VERB[e.action] : undefined) ?? ACTION[e.action].verb
+
 const actionOptions = (Object.keys(ACTION) as ActivityAction[]).map((a) => ({ value: a, label: ACTION[a].label }))
 const kindOptions = [
   ...(Object.keys(KIND_LABEL) as ManageKind[]).map((k) => ({ value: k, label: KIND_LABEL[k].many })),
@@ -263,7 +272,7 @@ function clearFilters() {
                     {{ e.by.name }}
                   </button>
                   <span v-else class="text-ink-muted">Someone</span>
-                  {{ ' ' }}{{ ACTION[e.action].verb }}
+                  {{ ' ' }}{{ verbOf(e) }}
                   <template v-if="e.subject">
                     <button
                       type="button"

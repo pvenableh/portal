@@ -442,6 +442,11 @@ export const partnerProfileInput = z.object({
 })
 export type PartnerProfileInput = z.output<typeof partnerProfileInput>
 
+/** Partner statuses (the Directus dropdown). Only portal admins set them from /manage (Portal Admin policy). */
+export const PARTNER_STATUSES = ['published', 'draft', 'archived'] as const
+export type PartnerStatus = (typeof PARTNER_STATUSES)[number]
+export const partnerStatusInput = z.object({ status: z.enum(PARTNER_STATUSES) })
+
 export const PARTNER_PROFILE_FIELDS = [
   'partner',
   'description',

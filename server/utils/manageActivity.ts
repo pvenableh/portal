@@ -10,6 +10,7 @@ import { type ActivityAction, type ActivityEntry, type ActivityResponse, ACTIVIT
 // Sources and what they become:
 //   portal_reviews (submitted, approved, returned, unpublished, archived) on a content collection → that action
 //   portal_reviews `submitted` on `partners` (a live profile edit, managePartners.ts)              → profile_edited
+//   portal_reviews approved / unpublished / archived on `partners` (an admin's status change)      → that action
 //   partner_members created (active or pending) / set to removed                                  → linked / unlinked
 
 type Loose = any
@@ -54,11 +55,16 @@ export interface ActivityLookups {
 }
 
 const REVIEW_ACTIONS = new Set(['submitted', 'approved', 'returned', 'unpublished', 'archived'])
+/** What a portal_reviews row shows as: on `partners`, `submitted` is a live profile edit. */
+export function reviewAction(collection: string | null, action: string): ActivityAction {
+  return collection === 'partners' && action === 'submitted' ? 'profile_edited' : (action as ActivityAction)
+}
 
 /** Which sources a filter needs: links are only people events, partner profile edits only partner events. */
 export function sourcesFor(q: Pick<ActivityQuery, 'action' | 'kind'>) {
   const linkAction = q.action === 'linked' || q.action === 'unlinked'
-  const reviews = !linkAction && (q.kind !== 'partner' || !q.action || q.action === 'profile_edited')
+  // Partners have profile edits and admin status changes in the review trail, never submissions or returns.
+  const reviews = !linkAction && !(q.kind === 'partner' && (q.action === 'submitted' || q.action === 'returned'))
   const links = (!q.action || linkAction) && (!q.kind || q.kind === 'partner')
   return { reviews, links }
 }
@@ -68,8 +74,11 @@ export function reviewFilter(q: ActivityQuery): Record<string, unknown> {
   const and: Record<string, unknown>[] = []
   if (q.before) and.push({ date_created: { _lt: q.before } })
   if (q.person) and.push({ by: { _eq: q.person } })
-  if (q.action === 'profile_edited') and.push({ target_collection: { _eq: 'partners' } })
-  else if (q.action) and.push({ action: { _eq: q.action } }, { target_collection: { _neq: 'partners' } })
+  if (q.action === 'profile_edited')
+    and.push({ target_collection: { _eq: 'partners' } }, { action: { _eq: 'submitted' } })
+  else if (q.action === 'submitted')
+    and.push({ action: { _eq: 'submitted' } }, { target_collection: { _neq: 'partners' } })
+  else if (q.action) and.push({ action: { _eq: q.action } })
   if (q.kind === 'partner') and.push({ target_collection: { _eq: 'partners' } })
   else if (q.kind) and.push({ target_collection: { _eq: KIND_COLLECTION[q.kind as ManageKind] } })
   return and.length ? { _and: and } : {}
@@ -99,7 +108,7 @@ export function buildActivity(reviews: ReviewRow[], links: LinkRow[], look: Acti
       const p = look.partners.get(pid)
       out.push({
         id: `review:${r.id}`,
-        action: 'profile_edited',
+        action: reviewAction(r.target_collection, r.action),
         at: r.date_created,
         by,
         target: {
@@ -254,7 +263,7 @@ async function summary(): Promise<Pick<ActivityResponse, 'last30' | 'waiting'>> 
   for (const r of reviews) {
     const a = r.action as string
     if (!REVIEW_ACTIONS.has(a)) continue
-    add(r.target_collection === 'partners' ? 'profile_edited' : (a as ActivityAction), r.count)
+    add(reviewAction(r.target_collection as string | null, a), r.count)
   }
   add('linked', created[0]?.count)
   add('unlinked', removed[0]?.count)

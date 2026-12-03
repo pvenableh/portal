@@ -1,6 +1,14 @@
 import { createItems, deleteItems, updateItem } from '@directus/sdk'
-import { PARTNER_PROFILE_FIELDS, canUsePartner, changedKeys, partnerProfileInput } from '#shared/utils/manage'
+import {
+  type PartnerStatus,
+  PARTNER_PROFILE_FIELDS,
+  canUsePartner,
+  changedKeys,
+  partnerProfileInput,
+  partnerStatusInput,
+} from '#shared/utils/manage'
 import type { ManagePartnerMember, ManagePartnerProfile } from '#shared/types/manage'
+import type { ReviewLogAction } from './manage'
 
 // A partner's own profile (name, description, contacts, logo, search phrases) and its services (partners_services).
 // Edits go live at once (portal-schema.md decision D2): the partner row stays published. Each saved change writes a
@@ -179,4 +187,33 @@ export async function updatePartnerProfile(ctx: ManageContext, id: number, body:
   }
   await logReview('partners', id, 'submitted', ctx.me, `Profile edited (live): ${changed.join(', ')}`)
   return { changed }
+}
+
+/** How a status change shows in the review trail (and so in Activity). */
+export const STATUS_LOG_ACTION: Record<PartnerStatus, ReviewLogAction> = {
+  published: 'approved',
+  draft: 'unpublished',
+  archived: 'archived',
+}
+
+/**
+ * Publish, unpublish (back to draft) or archive any partner. Portal admins only, and made with the admin's own token:
+ * Directus checks it too (Portal Admin policy: `partners` status only, to one of the three values), so the server
+ * account still can't change a partner's status. Logged in portal_reviews, so it shows in Activity.
+ */
+export async function setPartnerStatus(ctx: ManageContext, id: number, body: unknown) {
+  requireAdmin(ctx)
+  await manageLimit(ctx, 'review')
+  const parsed = partnerStatusInput.safeParse(body ?? {})
+  if (!parsed.success) badInput(parsed.error)
+  const { status } = parsed.data
+  const row = await readPartner(id)
+  if (row.status === status) return { id, status, changed: false }
+  try {
+    await ctx.user.request(updateItem('partners', id, { status } as Loose, { fields: ['id'] } as Loose))
+  } catch (err) {
+    directusFailed(err, 'change that organization’s status')
+  }
+  await logReview('partners', id, STATUS_LOG_ACTION[status], ctx.me, `Status: ${row.status ?? 'none'} → ${status}`)
+  return { id, status, changed: true }
 }

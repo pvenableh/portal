@@ -389,6 +389,7 @@ async function copy(text: string) {
                   View page
                 </AppButton>
                 <AppButton size="sm" variant="ghost" @click="startLinkTo(o.id)">Link someone</AppButton>
+                <ManagePartnerStatus :id="o.id" :name="o.name" :status="o.status" @changed="refresh()" />
               </span>
             </li>
           </ul>

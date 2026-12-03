@@ -167,14 +167,16 @@ There is no separate `returned` status: a return is `draft` plus a `portal_revie
 
 ### How it works
 
-Access follows the `st8-auth` contract: `memberships` (user, app, role, status) → `app_role_policies` → user-level `directus_access` rows, reconciled by the layer's `syncAccess`. The portal adds four policies. None of them has admin or Studio (`app_access`) access.
+Access follows the `st8-auth` contract: `memberships` (user, app, role, status) → `app_role_policies` → user-level `directus_access` rows, reconciled by the layer's `syncAccess`. The portal adds five policies. None of them has admin or Studio (`app_access`) access.
 
 | Membership (app `portal`) | Policies granted |
 |---|---|
 | `member` | Portal Member |
 | `contributor` | Portal Member + Portal Contributor |
 | `moderator` | Portal Member + Portal Moderator |
-| `admin` | Portal Member + Portal Moderator |
+| `admin` | Portal Member + Portal Moderator + Portal Admin |
+
+`Portal Admin` has one permission: update `partners`, field `status` only, validated to `published`, `draft` or `archived`. Admins publish, unpublish and archive organizations from `/manage` (People → Organizations, and the organization page); the route (`POST /api/manage/partners/<id>/status`) checks the `admin` role and then writes with the admin's own token, so Directus enforces it too and the server account still can't change a partner's status. Each change is logged in `portal_reviews` (`approved`, `unpublished` or `archived` on `partners`) and shows in Activity.
 
 `Portal Server` is attached directly to the `Portal Server` service user. That user has no role, the same as Insider Server and Summit Server.
 
@@ -190,15 +192,15 @@ So the split is:
 | | Member and contributor tokens | `Portal Server` | Moderator token |
 |---|---|---|---|
 | Read | Own submissions. Contributors also read their partners' rows and content. All of these are row-filtered by Directus, so `/manage` lists can be read with `getUserDirectus(token)` and Directus enforces the ownership | Everything the portal shows | Every submission |
-| Create / edit | **Nothing.** Members' tokens need no write permission | Creates and edits submissions after the route's ownership check. **It can never publish** | Status only: approve, return, unpublish |
-| Grant access | n/a | Only the three portal policies | n/a |
+| Create / edit | **Nothing.** Members' tokens need no write permission | Creates and edits submissions after the route's ownership check. **It can never publish** | Status only: approve, return, unpublish. Admins also: partner status |
+| Grant access | n/a | Only the four portal policies | n/a |
 
 What the plan's row-level rules become in practice:
 
 - **"A member can read and edit only their own submissions."** Reading is a Directus rule on their token: `submitted_by = $CURRENT_USER`. Editing is the server route's check (`submitted_by` equals the session user), followed by a write as `Portal Server`.
 - **"A member can never set a published status."** This is enforced at two levels. The member's token has no write at all. The server account's permissions reject `published` on create and on update, and every update must carry a status. Editing a live item therefore always takes it back to `in_review` or `draft`, and a leaked server token cannot publish anything.
 - **"A contributor can also edit the partner rows and content tied to their partner."** Reading is a Directus rule: an active `partner_members` row for the item's partner, followed with `$FOLLOW(partner_members, partner)` (checked to work on this instance). Writing goes through the server route's check, then `Portal Server`. Partner profile edits are limited to the profile fields listed below.
-- **"The server account can only grant the portal's own policies."** `directus_access` create is validated as `policy _in [Portal Member, Portal Contributor, Portal Moderator]` and `user _nnull`. Delete is filtered the same way. It can't touch role-level rows or any other app's policies.
+- **"The server account can only grant the portal's own policies."** `directus_access` create is validated as `policy _in [Portal Member, Portal Contributor, Portal Moderator, Portal Admin]` and `user _nnull`. Delete is filtered the same way. It can't touch role-level rows or any other app's policies.
 
 Two things for session 4 to know:
 
@@ -217,7 +219,7 @@ Abbreviations: R = read, C = create, U = update, D = delete. "own" means `submit
 | `development_opportunities` | R own | R partner (through the `partners` m2m) | R all; U `status` | R; C; U (as above) |
 | `development_opportunities_{partners,files,counties}` | R where the parent is own | R where the parent is partner | R all | CRUD |
 | `podcast_shows`, `podcast_episodes`, `promotions` | R own | R partner (`partner`) | R all; U `status` | R; C; U (as above) |
-| `partners` | — (Public already reads published partners) | R partner | R all | R; U `partner, description, email, phone, website, address, address_two, city, state, zip, location, logo, search_phrases` (not status, slug, sort, owner, category, or the service fields) |
+| `partners` | — (Public already reads published partners) | R partner | R all (Portal Admin: U `status` ∈ published, draft, archived) | R; U `partner, description, email, phone, website, address, address_two, city, state, zip, location, logo, search_phrases` (not status, slug, sort, owner, category, or the service fields) |
 | `partner_categories` | — | — | — | R |
 | `partners_services` | — | R partner | R all | C, R, D |
 | `partner_members` | R own (`id, partner, role, status`) | R partner (`id, user, partner, role, status`) | R all | C, R, U |
@@ -230,7 +232,7 @@ Abbreviations: R = read, C = create, U = update, D = delete. "own" means `submit
 | `password_reset_tokens` | — | — | — | C, R, U |
 | `app_role_policies`, `industries`, `counties` | — | — | — | R |
 | `directus_users` | — (ST8 Member Base reads and updates own) | — | — | R `id, email, first_name, last_name, avatar, title, location, status, role, provider, last_access`; C `email, password, first_name, last_name, title, avatar` with presets role = ST8 Member, status = active; U `first_name, last_name, title, avatar, password`, never on an admin (by role or user-level admin policy) or a role-less account |
-| `directus_access` | — | — | — | R `id, role, user, policy`; C `user, policy` validated to the 3 portal policies and user-level rows only; D with the same filter |
+| `directus_access` | — | — | — | R `id, role, user, policy`; C `user, policy` validated to the 4 grantable portal policies and user-level rows only; D with the same filter |
 | `directus_files` | — | — | — | C, R; U own uploads; D own uploads or files in "Member avatars" (as Summit Server) |
 | `directus_folders` | — | — | — | R |
 | `directus_roles`, `directus_policies` | — | — | — | R `id, name` |
@@ -241,7 +243,7 @@ Why the member and contributor reads on `development_opportunities` include its 
 
 ### Who becomes a moderator
 
-The `Portal Server` account cannot create or promote a membership to `moderator` or `admin`. Staff set those roles in the Studio, and the Flow then runs `syncAccess`. The server can still grant `Portal Moderator` through `directus_access`, because `syncAccess` must be able to. That makes a leaked server token able to give someone moderator rights, the same exposure Insider has with `Insider Moderator`. See decision D5.
+The `Portal Server` account cannot create or promote a membership to `moderator` or `admin`. Staff set those roles in the Studio, and the Flow then runs `syncAccess`. The server can still grant `Portal Moderator` and `Portal Admin` through `directus_access`, because `syncAccess` must be able to. That makes a leaked server token able to give someone moderator rights (or partner status changes), the same exposure Insider has with `Insider Moderator`. See decision D5.
 
 ## 5. Flows
 
@@ -287,7 +289,7 @@ The backup from step 0 has every original permission, access row, policy and Flo
 | 4 | New FK constraints on `events`, `news`, `businesses` and `development_opportunities` | The columns are new and all null. `ON DELETE SET NULL` means deleting a user never blocks or cascades into content. Adding a nullable column and FK on these table sizes (at most 1,295 rows) is instant |
 | 5 | `app_role_policies` rows for `portal` change what Insider's or Summit's `syncAccess` does | `syncAccess` only adds or removes policies that `app_role_policies` maps for **its own** app (`managedBy(map, app)` in st8-auth v0.5.1 `server/utils/app-access.ts`). The portal policies are new and mapped only for `portal`, so Insider and Summit never touch them. **Summit's st8-layers version was not checked** (`summit-v2` has no scripts in this checkout); see §8 |
 | 6 | Extending the memberships Flow delays or breaks Insider's or Summit's sync | The portal step is added after Summit's and reached on both its resolve and reject, so it always runs last and can't stop the others. It isn't linked until `--link-sync`. Action Flows run after the response, so a slow portal never slows a membership write |
-| 7 | The `Portal Server` token leaks | It can't publish, can't change roles or statuses on `directus_users`, can't touch administrators or role-less accounts, can only grant the three portal policies, and only writes `memberships` rows for `portal`. It can still create ST8 Member users, reset non-admin passwords, read every user's email, and grant `Portal Moderator` (decision D5). That is the same reach Insider Server and Summit Server have today |
+| 7 | The `Portal Server` token leaks | It can't publish, can't change roles or statuses on `directus_users`, can't touch administrators or role-less accounts, can only grant the four portal policies, and only writes `memberships` rows for `portal`. It can still create ST8 Member users, reset non-admin passwords, read every user's email, and grant `Portal Moderator` (decision D5). That is the same reach Insider Server and Summit Server have today |
 | 8 | Legacy partners (`User` role, 79 accounts) | Untouched. Their role, Studio access and `User` policy are unchanged. When one signs in to the portal they also get Portal Member (and Contributor once linked), which only adds reads |
 | 9 | The review Flow fires on Insider or Summit activity | It is limited to the 7 portal collections and stops unless the payload sets `in_review`, which only the portal does. It is created inactive |
 | 10 | A Studio editor (an admin) sees new fields on familiar forms | `submitted_by` is read-only, and all new fields are optional with notes. Staff forms gain fields and lose nothing |
