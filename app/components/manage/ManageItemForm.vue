@@ -112,7 +112,12 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
 </script>
 
 <template>
-  <form class="flex flex-col gap-6" novalidate @submit.prevent="save(retired ? 'draft' : 'in_review')">
+  <!-- One column, at most max-w-2xl. Focused fields keep clear of the sticky bar (and the phone toolbar). -->
+  <form
+    class="flex w-full max-w-2xl flex-col gap-6 [&_:is(input,select,textarea)]:scroll-mb-[calc(var(--toolbar-h)+var(--safe-bottom)+6rem)] md:[&_:is(input,select,textarea)]:scroll-mb-24"
+    novalidate
+    @submit.prevent="save(retired ? 'draft' : 'in_review')"
+  >
     <div
       v-if="live"
       class="rounded-[var(--radius-card)] border border-amber-500/30 bg-amber-500/10 p-4 text-sm"
@@ -131,7 +136,7 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
       </AppField>
     </section>
 
-    <section class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
+    <section class="card-surface grid gap-5 p-4 sm:p-6">
       <AppField
         v-for="f in fields"
         :id="idFor(f.name)"
@@ -142,7 +147,6 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
         :hint="f.type === 'checkbox' ? undefined : f.hint"
         :error="errors[f.name]"
         :control="f.type !== 'image' && f.type !== 'audio'"
-        :class="f.wide || f.type === 'rich' ? 'sm:col-span-2' : ''"
       >
         <AppCheckbox
           v-if="f.type === 'checkbox'"
@@ -189,40 +193,29 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
       {{ formError }}
     </p>
 
-    <div
-      class="sticky bottom-[calc(var(--toolbar-h)+var(--safe-bottom)+1.25rem)] z-10 flex flex-wrap items-center gap-2 lg:bottom-4"
-    >
-      <div class="glass flex w-full flex-wrap items-center gap-2 rounded-[1.75rem] p-2 sm:w-auto">
-        <AppButton type="submit" variant="brand" size="default" class="flex-1 sm:flex-none" :disabled="!!saving">
-          <Icon
-            v-if="saving && saving === (retired ? 'draft' : 'in_review')"
-            name="lucide:loader-circle"
-            class="size-4 animate-spin"
-          />
-          {{ retired ? 'Reopen as a draft' : 'Send for review' }}
-        </AppButton>
-        <AppButton
-          v-if="!retired"
-          type="button"
-          size="default"
-          class="flex-1 sm:flex-none"
-          :disabled="!!saving"
-          @click="save('draft')"
-        >
-          <Icon v-if="saving === 'draft'" name="lucide:loader-circle" class="size-4 animate-spin" />
-          Save draft
-        </AppButton>
-        <AppButton
-          v-if="!isNew && !retired"
-          type="button"
-          size="default"
-          variant="ghost"
-          :disabled="!!saving"
-          @click="save(retiredStatus(props.kind))"
-        >
-          Withdraw
-        </AppButton>
-      </div>
-    </div>
+    <ManageActionBar>
+      <AppButton type="submit" variant="brand" size="default" :disabled="!!saving">
+        <Icon
+          v-if="saving && saving === (retired ? 'draft' : 'in_review')"
+          name="lucide:loader-circle"
+          class="size-4 animate-spin"
+        />
+        {{ retired ? 'Reopen as a draft' : 'Send for review' }}
+      </AppButton>
+      <AppButton v-if="!retired" type="button" size="default" :disabled="!!saving" @click="save('draft')">
+        <Icon v-if="saving === 'draft'" name="lucide:loader-circle" class="size-4 animate-spin" />
+        Save draft
+      </AppButton>
+      <AppButton
+        v-if="!isNew && !retired"
+        type="button"
+        size="default"
+        variant="ghost"
+        :disabled="!!saving"
+        @click="save(retiredStatus(props.kind))"
+      >
+        Withdraw
+      </AppButton>
+    </ManageActionBar>
   </form>
 </template>
