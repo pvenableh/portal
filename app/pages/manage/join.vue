@@ -3,6 +3,9 @@
 // first (the layer's middleware keeps ?t= in the redirect); it only works for the email it was sent to.
 import { toast } from 'vue-sonner'
 
+// The frame (pages/manage.vue) leaves out the workspace navigation here.
+definePageMeta({ manageNav: false })
+
 useSeoMeta({ title: 'Join your organization', robots: 'noindex' })
 
 const route = useRoute()
@@ -35,7 +38,7 @@ async function accept() {
 </script>
 
 <template>
-  <ManagePage :nav="false" class="mx-auto max-w-lg">
+  <ManagePage class="mx-auto max-w-lg">
     <ManageTitle :title="preview ? `Manage ${preview.partner}` : 'Invitation'" />
     <div class="card-surface flex flex-col gap-4 p-5">
       <template v-if="preview">
