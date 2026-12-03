@@ -10,11 +10,7 @@ import type { ManageMe } from '#shared/types/manage'
  */
 export async function useManage() {
   const me = useManageMe()
-  const chosen = useCookie<number | null>('portal-manage-org', {
-    default: () => null,
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 365,
-  })
+  const chosen = useChosenOrg()
   const load = useLoadManageMe()
   if (!me.value) await load()
 
@@ -25,6 +21,26 @@ export async function useManage() {
   }
 
   return { me, org, setOrg, refresh: load }
+}
+
+/**
+ * The organization a person who acts for several is working in: one shared value (the header, toolbar and pages all
+ * read this one), remembered in a cookie for next time.
+ */
+export function useChosenOrg() {
+  const cookie = useCookie<number | null>('portal-manage-org', {
+    default: () => null,
+    sameSite: 'lax',
+    maxAge: 60 * 60 * 24 * 365,
+  })
+  const state = useState<number | null>('manage-org', () => cookie.value ?? null)
+  return computed({
+    get: () => state.value,
+    set: (id: number | null) => {
+      state.value = id
+      cookie.value = id
+    },
+  })
 }
 
 /** The viewer as last loaded (null signed out, or before the workspace loaded it). */

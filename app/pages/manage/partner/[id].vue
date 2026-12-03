@@ -31,11 +31,6 @@ const shown = computed(() =>
 )
 const formKey = ref(0)
 
-function switchOrg(e: Event) {
-  const next = Number((e.target as HTMLSelectElement).value)
-  setOrg(next)
-  navigateTo(`/manage/partner/${next}`)
-}
 async function profileSaved() {
   await refresh()
   formKey.value++
@@ -48,12 +43,7 @@ async function profileSaved() {
       <ManageHeading eyebrow="Your organization" :title="profile.values.partner">
         Edit how {{ profile.values.partner }} appears on SO-TIER, and manage what it shares.
         <template #actions>
-          <label v-if="(me?.partners.length ?? 0) > 1" class="flex items-center gap-2 text-sm">
-            <span class="sr-only">Switch organization</span>
-            <select :value="id" class="glass-field h-10 rounded-full px-3 text-base" @change="switchOrg">
-              <option v-for="p in me?.partners" :key="p.id" :value="p.id">{{ p.name }}</option>
-            </select>
-          </label>
+          <ManageOrgSwitcher :current="profile.id" />
           <AppButton v-if="profile.slug && profile.status === 'published'" :to="`/partners/${profile.slug}`" size="sm">
             View page
           </AppButton>

@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { linkInput } from '#shared/utils/manage'
-import type { PeopleLinkResult, PeopleResponse } from '#shared/types/manage'
+import type { PeopleLink, PeopleLinkResult, PeopleResponse } from '#shared/types/manage'
 
 useSeoMeta({ title: 'People', robots: 'noindex' })
 
@@ -48,11 +48,27 @@ function startLink(email: string | null) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
   nextTick(() => document.getElementById('pp-partner')?.focus({ preventScroll: true }))
 }
+/** Linked people, one row per person with every organization they look after (a person may act for several). */
+const people = computed(() => {
+  const byUser = new Map<
+    string,
+    { user: PeopleLink['user']; portalRole: PeopleLink['portalRole']; links: PeopleLink[] }
+  >()
+  for (const l of data.value.links) {
+    const p = byUser.get(l.user.id) ?? { user: l.user, portalRole: l.portalRole, links: [] }
+    p.links.push(l)
+    byUser.set(l.user.id, p)
+  }
+  return [...byUser.values()].map((p) => ({
+    ...p,
+    links: p.links.sort((a, b) => a.partner.name.localeCompare(b.partner.name)),
+  }))
+})
 const shown = computed(() => {
   const q = filter.value.trim().toLowerCase()
-  if (!q) return data.value.links
-  return data.value.links.filter((l) =>
-    [l.user.name, l.user.email, l.partner.name].some((s) => s?.toLowerCase().includes(q)),
+  if (!q) return people.value
+  return people.value.filter((p) =>
+    [p.user.name, p.user.email, ...p.links.map((l) => l.partner.name)].some((s) => s?.toLowerCase().includes(q)),
   )
 })
 
@@ -194,7 +210,7 @@ async function copy(text: string) {
             v-model="view"
             label="Which people"
             :options="[
-              { value: 'linked', label: `Linked (${data.links.length})`, icon: 'link' },
+              { value: 'linked', label: `Linked (${people.length})`, icon: 'link' },
               { value: 'everyone', label: `Everyone (${data.accounts.length})`, icon: 'users' },
             ]"
           />
@@ -210,23 +226,36 @@ async function copy(text: string) {
 
         <template v-if="view === 'linked'">
           <ul v-if="shown.length" class="ios-group">
-            <li v-for="l in shown" :key="l.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
-              <ManageAvatar :name="l.user.name" :avatar="l.user.avatar" />
+            <li v-for="p in shown" :key="p.user.id" class="flex flex-wrap items-start gap-3 px-4 py-3">
+              <ManageAvatar :name="p.user.name" :avatar="p.user.avatar" />
               <span class="flex min-w-0 flex-1 flex-col">
-                <span class="truncate font-regular">{{ l.user.name }}</span>
-                <span class="truncate text-sm text-ink-muted">{{ l.user.email }}</span>
-              </span>
-              <span class="flex min-w-0 flex-col text-sm sm:w-64">
-                <span class="flex min-w-0 items-center gap-2">
-                  <ManageLogo :logo="l.partner.logo" size="xs" />
-                  <span class="truncate">{{ l.partner.name }}</span>
-                </span>
-                <span class="text-ink-muted">
-                  {{ l.role === 'owner' ? 'Owner' : 'Editor' }} · portal {{ l.portalRole ?? 'no membership' }}
-                  <template v-if="l.status === 'pending'">· pending</template>
+                <span class="truncate font-regular">{{ p.user.name }}</span>
+                <span class="truncate text-sm text-ink-muted">{{ p.user.email }}</span>
+                <span class="text-sm text-ink-muted">
+                  {{ ROLE_LABEL[p.portalRole ?? ''] ?? 'No portal role' }}
+                  <template v-if="p.links.length > 1">· {{ p.links.length }} organizations</template>
                 </span>
               </span>
-              <AppButton size="sm" variant="ghost" @click="unlink(l.id, l.user.name, l.partner.name)">Unlink</AppButton>
+              <ul class="flex w-full flex-col gap-1 sm:w-80">
+                <li v-for="l in p.links" :key="l.id" class="flex min-w-0 items-center gap-2 text-sm">
+                  <ManageLogo :logo="l.partner.logo" size="sm" />
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="truncate">{{ l.partner.name }}</span>
+                    <span class="text-xs text-ink-muted">
+                      {{ l.role === 'owner' ? 'Owner' : 'Editor' }}
+                      <template v-if="l.status === 'pending'">· invited</template>
+                    </span>
+                  </span>
+                  <AppButton
+                    size="sm"
+                    variant="ghost"
+                    :aria-label="`Unlink ${p.user.name} from ${l.partner.name}`"
+                    @click="unlink(l.id, p.user.name, l.partner.name)"
+                  >
+                    Unlink
+                  </AppButton>
+                </li>
+              </ul>
             </li>
           </ul>
           <div v-else class="ios-group">

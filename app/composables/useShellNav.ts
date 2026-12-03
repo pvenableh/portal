@@ -11,7 +11,7 @@ export function useShellNav() {
   const route = useRoute()
   const site = useNav()
   const me = useManageMe()
-  const chosen = useCookie<number | null>('portal-manage-org')
+  const chosen = useChosenOrg()
 
   return computed(() => {
     if (!isWorkspacePath(route.path)) {
@@ -24,12 +24,13 @@ export function useShellNav() {
       }
     }
     const org = me.value?.partners.find((p) => p.id === chosen.value) ?? me.value?.partners[0] ?? null
-    const items: NavItem[] = manageNav({ staff: me.value?.staff, admin: me.value?.admin, org: org?.id }).map((i) => ({
-      to: i.to,
-      label: i.label,
-      icon: i.icon,
-      description: i.description,
-    }))
+    // Someone who acts for several organizations sees which one they're in (the full name from xl, where it fits).
+    const several = (me.value?.partners.length ?? 0) > 1
+    const items: NavItem[] = manageNav({ staff: me.value?.staff, admin: me.value?.admin, org: org?.id }).map((i) =>
+      i.to.startsWith('/manage/partner/') && several && org
+        ? { to: i.to, label: org.name, short: i.label, icon: i.icon, description: 'Your current organization' }
+        : { to: i.to, label: i.label, icon: i.icon, description: i.description },
+    )
     return {
       workspace: true,
       header: items,

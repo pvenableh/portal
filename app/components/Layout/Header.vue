@@ -43,21 +43,32 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => i
       </NuxtLink>
 
       <nav ref="trackEl" aria-label="Primary" class="relative mx-auto hidden items-center md:flex">
+        <!-- The site: a pill under the current section. Manage: an underline under the current entry's text. -->
         <span
+          v-if="!shell.workspace"
           class="glass-selected-fill pointer-events-none absolute top-0 bottom-0 left-0 rounded-full transition-[transform,width,opacity] duration-[350ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
           :style="thumbStyle"
           aria-hidden="true"
         />
+        <span
+          v-else
+          class="pointer-events-none absolute bottom-1 left-0 h-0.5 transition-[transform,width,opacity] duration-[350ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
+          :style="thumbStyle"
+          aria-hidden="true"
+        >
+          <span class="mx-1.5 block h-full rounded-full bg-[var(--accent-ink)] lg:mx-3 2xl:mx-4" />
+        </span>
         <NuxtLink
           v-for="(item, i) in items"
           :key="item.to"
           :ref="setItemRef(i)"
           :to="item.to"
+          :title="item.short && item.short !== item.label ? item.label : undefined"
           class="eyebrow relative z-10 rounded-full px-1.5 py-2.5 text-[10px] tracking-[0.1em] whitespace-nowrap text-ink-muted transition-colors hover:text-foreground lg:px-3 lg:text-[11px] lg:tracking-[0.2em] 2xl:px-4"
           :class="{ '!text-foreground': i === activeIndex }"
         >
           <span class="xl:hidden">{{ item.short ?? item.label }}</span>
-          <span class="hidden xl:inline">{{ item.label }}</span>
+          <span class="hidden max-w-[14rem] truncate align-bottom xl:inline-block">{{ item.label }}</span>
         </NuxtLink>
       </nav>
 
