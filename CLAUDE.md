@@ -158,10 +158,16 @@ write a bare `<input>`, `<select>` or `ui/input` in a page.
 
 **Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
 st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and the header and phone toolbar never change
-there (signed in, the More sheet has a "Manage" row). Manage's own navigation is `ManageNav` inside the page: a sticky rail
-from `lg`, a sticky strip of pills below, fed by `manageNav()` (`MANAGE_NAV` in `shared/utils/navigation.ts`: `group`, `badge`,
-`staff` and `admin` items by role, slide order by `manageRank`). Pages wrap in `ManagePage` (the rail + content frame) and open
-with `ManageTitle` (small sentence-case title, lead, `actions` slot; no hero). `app/components/Layout/`:
+there (signed in, the More sheet has a "Manage" row). `app/pages/manage.vue` is the parent of every page in `pages/manage/`:
+it renders `ManageFrame` (the `max-w-6xl` grid, header and toolbar clearance, `ManageNav`) once, with a nested `<NuxtPage>` in
+its content column (`data-page-frame`). Manage's own navigation is `ManageNav`: a sticky rail from `lg`, a sticky strip of
+pills below, fed by `manageNav()` (`MANAGE_NAV` in `shared/utils/navigation.ts`: `group`, `badge`, `staff` and `admin` items
+by role, slide order by `manageRank`). Between two /manage pages only the content column slides (clipped to the column and
+the chrome; the rail and strip never move or re-mount); into or out of /manage the whole page slides. The transitions live in
+`app/utils/pageSlide.ts`, set on every route by `plugins/page-slide.client.ts`; each `<NuxtPage>` animates only when its own
+page changes, so keep `manage.vue` free of params and `key`. A page's root is `ManagePage` (the content column's wrapper,
+`class` goes on it; it must be the page's only root); `definePageMeta({ manageNav: false })` drops the navigation (the
+invitation page). Pages open with `ManageTitle` (small sentence-case title, lead, `actions` slot; no hero). `app/components/Layout/`:
 `Header` (floating glass pill, compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (floating glass pill below md, + More sheet), `Footer`, `ThemeToggle`.
 The header is a fixed floating pill (nav from 768px): hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
 
