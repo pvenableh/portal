@@ -1,18 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
+import { go, LABS, settled, VIEWPORTS, type Lab } from './frame'
 
 // The /manage content column's height across page changes, on /styleguide-frame: ManageFrame with the real nested
 // <NuxtPage> and mock pages (short, tall and slow, growing after load, a segmented control), since /manage itself needs
 // a signed-in person. After every navigation settles the column must hold exactly the current page, in the flow, with
 // nothing left of the slide (no pinned page, no held height, no transition classes), and the footer must sit below the
 // page's content, during the slide as well as after it. Pages are shown again with the same element when you return to
-// them, so the checks go back and forth more than once.
-
-const VIEWPORTS = [
-  { name: 'phone', width: 375, height: 812 },
-  { name: 'desktop', width: 1280, height: 800 },
-] as const
-
-type Lab = 'Overview' | 'Review' | 'Submit' | 'Tabs'
+// them, so the checks go back and forth more than once. (Where the window lands: frame-scroll.spec.ts.)
 
 /** Records, after every paint, how far the footer's top is above the bottom of the page coming in (> 0 is overlap). */
 async function startSampling(page: Page) {
@@ -42,21 +36,6 @@ async function stopSampling(page: Page) {
   })
 }
 
-/** Waits until no page is moving in the column any more. */
-async function settled(page: Page) {
-  await page.waitForFunction(() => {
-    const frame = document.querySelector('[data-page-frame]')
-    return (
-      frame &&
-      !frame.hasAttribute('data-page-sliding') &&
-      frame.children.length === 1 &&
-      ![...frame.children].some((c) => /(slide|page)-/.test(c.className))
-    )
-  })
-  // Late growth (the Submit page's "data") and the router's scroll land after the transition.
-  await page.waitForTimeout(1100)
-}
-
 async function expectClean(page: Page, labPage: string) {
   const s = await page.evaluate(() => {
     const frame = document.querySelector<HTMLElement>('[data-page-frame]')!
@@ -68,6 +47,7 @@ async function expectClean(page: Page, labPage: string) {
       inline: kids.map((k) => k.getAttribute('style') ?? ''),
       frameStyle: frame.getAttribute('style') ?? '',
       sliding: frame.hasAttribute('data-page-sliding'),
+      anchor: document.documentElement.style.overflowAnchor,
       gap: footer.getBoundingClientRect().top - kids[0]!.getBoundingClientRect().bottom,
       contentInFrame: frame.getBoundingClientRect().bottom - kids[0]!.getBoundingClientRect().bottom,
     }
@@ -77,15 +57,10 @@ async function expectClean(page: Page, labPage: string) {
   expect(s.inline).toEqual([''])
   expect(s.frameStyle).toBe('')
   expect(s.sliding).toBe(false)
+  expect(s.anchor, 'scroll anchoring back on').toBe('')
   expect(s.gap).toBeGreaterThanOrEqual(0)
   expect(s.contentInFrame).toBeGreaterThanOrEqual(0)
 }
-
-async function go(page: Page, label: Lab) {
-  await page.locator(`[data-lab-link="${label}"]`).click()
-}
-
-const LABS: Record<Lab, string> = { Overview: 'overview', Review: 'review', Submit: 'submit', Tabs: 'tabs' }
 
 for (const motion of ['no-preference', 'reduce'] as const) {
   for (const vp of VIEWPORTS) {
