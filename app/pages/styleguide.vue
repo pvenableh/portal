@@ -1,6 +1,9 @@
 <script setup lang="ts">
 // Hidden kit page (not in the navigation, noindex): every token, material and App* wrapper, each shown in light and dark
 // side by side (a `.dark` wrapper re-themes its subtree because the tokens hang off that class).
+import type { ManageKind, ReviewAction } from '#shared/utils/manage'
+import type { ManageListItem, ReviewBatchResult, ReviewQueueItem } from '#shared/types/manage'
+
 useSeoMeta({ title: 'Styleguide', robots: 'noindex, nofollow' })
 
 const brand = [
@@ -77,6 +80,41 @@ const personas = [
     badges: { review: 4 },
   },
 ]
+// Manage lists: the inbox, the review queue (chips, select mode, batch bar) and the review action bar, with mock items.
+const day = (n: number) => new Date(Date.UTC(2026, 11, n, 15)).toISOString()
+const ana = { id: 'u1', name: 'Ana Ruiz', email: null }
+const ben = { id: 'u2', name: 'Ben Okafor', email: null }
+const mockMine: ManageListItem[] = [
+  { kind: 'event', id: 11, title: 'Winter Market on Court Street', status: 'draft', updatedAt: day(1), date: '2026-12-12', partner: 1, mine: true, returnNote: 'Add the start time, and a photo that isn’t a flyer.\nThanks!' },
+  { kind: 'podcast', id: 12, title: 'Episode 14: Main Street grants', status: 'in_review', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null },
+  { kind: 'business', id: 13, title: 'Tioga Coffee Roasters', status: 'draft', updatedAt: day(2), date: null, partner: null, mine: true, returnNote: null },
+  { kind: 'promotion', id: 14, title: 'Holiday shopping guide', status: 'published', updatedAt: day(1), date: null, partner: null, mine: true, returnNote: null },
+]
+const mockQueue: ReviewQueueItem[] = [
+  { kind: 'event', id: 21, title: 'Chamber breakfast: 2027 outlook', status: 'in_review', updatedAt: day(1), submitter: ana, partner: { id: 1, name: orgs[0]!.name } },
+  { kind: 'event', id: 22, title: 'Small business office hours', status: 'in_review', updatedAt: day(1), submitter: ana, partner: { id: 1, name: orgs[0]!.name } },
+  { kind: 'event', id: 23, title: 'Ribbon cutting: Riverside Bakery', status: 'in_review', updatedAt: day(2), submitter: ana, partner: { id: 1, name: orgs[0]!.name } },
+  { kind: 'story', id: 24, title: 'Arts council names 2027 fellows', status: 'in_review', updatedAt: day(2), submitter: ben, partner: { id: 2, name: orgs[1]!.name } },
+  { kind: 'business', id: 25, title: 'Owego Hardware', status: 'in_review', updatedAt: day(3), submitter: ben, partner: null },
+  { kind: 'podcast', id: 26, title: 'Episode 15: Broadband in the hills', status: 'in_review', updatedAt: day(3), submitter: ana, partner: null },
+]
+const queueKind = ref('')
+const queueOrg = ref('')
+// Approves all but the first item, which "someone already changed", to show a partial failure.
+async function mockApprove(list: { kind: ManageKind; id: string | number }[]): Promise<ReviewBatchResult> {
+  await new Promise((r) => setTimeout(r, 600))
+  const results = list.map((i, n) =>
+    n === 0
+      ? { ...i, ok: false, status: null, code: 409, message: 'Someone already changed this item. Reload the queue.' }
+      : { ...i, ok: true, status: 'published' as const, code: null, message: null },
+  )
+  return { approved: results.length - 1, failed: 1, results }
+}
+const reviewBusy = ref<ReviewAction | null>(null)
+function mockDecide(action: ReviewAction) {
+  reviewBusy.value = action
+  setTimeout(() => (reviewBusy.value = null), 900)
+}
 const sheetOpen = ref(false)
 const dialogOpen = ref(false)
 const search = useSearchOpen()
@@ -291,6 +329,57 @@ const haptic = useHaptic()
                 </ManageTitle>
                 <AppSkeleton :lines="4" />
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4" data-section="manage-lists">
+          <h3 class="font-regular text-lg">Manage lists</h3>
+          <p class="max-w-2xl text-sm text-ink-muted">
+            The overview as an inbox (<code>ManageInbox</code>, blocks hidden when empty, one <code>ManageNewButton</code>),
+            the review queue (<code>ManageQueue</code>: chips by kind and organization, Select for batch approval; this
+            mock fails the first item to show a partial failure), the review decision bar (<code>ManageReviewBar</code>)
+            and the batch bar. Rows and actions are at least 44px. In a page the bars are sticky above the toolbar.
+          </p>
+          <div class="grid gap-8 lg:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <p class="eyebrow text-ink-muted">Inbox (staff)</p>
+                <ManageNewButton :org="{ id: 1, name: orgs[0]!.name }" switchable />
+              </div>
+              <ManageInbox :items="mockMine" :queue="mockQueue" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-4">
+              <p class="eyebrow text-ink-muted">Review queue</p>
+              <ManageQueue
+                v-model:kind="queueKind"
+                v-model:org="queueOrg"
+                :items="mockQueue"
+                :approve="mockApprove"
+                preview
+              />
+              <p class="eyebrow text-ink-muted">Batch bar</p>
+              <ManageActionBar :sticky="false">
+                <template #lead><span class="font-bold">3 selected</span></template>
+                <AppButton size="default">Select all 6</AppButton>
+                <AppButton variant="brand" size="default">
+                  <Icon name="lucide:check-check" class="size-4" />
+                  Approve 3
+                </AppButton>
+              </ManageActionBar>
+              <p class="eyebrow text-ink-muted">Review bar: in review, live</p>
+              <ManageReviewBar
+                status="in_review"
+                :busy="reviewBusy"
+                has-next
+                preview
+                @approve="mockDecide('approve')"
+                @return="mockDecide('return')"
+                @unpublish="mockDecide('unpublish')"
+              />
+              <ManageReviewBar status="published" preview @unpublish="mockDecide('unpublish')" />
+              <p class="eyebrow text-ink-muted">Partner content (ManageItemList)</p>
+              <ManageItemList :items="mockMine" />
             </div>
           </div>
         </div>
