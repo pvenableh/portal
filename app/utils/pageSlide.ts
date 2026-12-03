@@ -12,8 +12,10 @@
  * old page has gone, so the sticky rail and strip and the footer stay where they are. ManageFrame is at least the
  * window's height, so a short or still-loading page never brings the footer up into view. Every pin and hold is undone
  * when a slide ends, is cancelled or is overtaken by the next navigation, so afterwards the column holds just the page on
- * show, in the flow, and takes its height (and the footer its place) from that page's content as it changes. Checked by
- * e2e/frame.spec.ts on /styleguide-frame.
+ * show, in the flow, and takes its height (and the footer its place) from that page's content as it changes. In the
+ * column the transition is also the only thing that moves the window (the router leaves frame navigations alone): to the
+ * saved spot through history, otherwise to the new page's top under the chrome (utils/pageScroll.ts). Checked by
+ * e2e/frame.spec.ts and e2e/frame-scroll.spec.ts on /styleguide-frame.
  */
 import { isWorkspacePath, manageRank, navRank } from '#shared/utils/navigation'
 import { frameTop } from '~/utils/pageScroll'
