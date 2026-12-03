@@ -144,6 +144,14 @@ export const MANAGE_NAV: ManageNavItem[] = [
     group: 'Organization',
   },
   {
+    // Opens the chosen organization's connections (`/manage/partner/<id>/integrations`). Editors see their status.
+    to: '/manage/partner/integrations',
+    label: 'Integrations',
+    icon: 'plug',
+    description: 'Calendars your events come from',
+    group: 'Organization',
+  },
+  {
     to: '/manage/review',
     label: 'Review',
     icon: 'clipboard-check',
@@ -177,6 +185,9 @@ export function manageNav(who: { staff?: boolean; admin?: boolean; org?: number 
     if (item.staff && !who.staff) return []
     if (item.admin && !who.admin) return []
     if (item.to === '/manage/partner') return who.org ? [{ ...item, to: `/manage/partner/${who.org}` }] : []
+    if (item.to === '/manage/partner/integrations') {
+      return who.org ? [{ ...item, to: `/manage/partner/${who.org}/integrations` }] : []
+    }
     return [item]
   })
 }
@@ -190,10 +201,18 @@ export function manageNavGroups(items: ManageNavItem[]): { group: ManageNavGroup
 
 export const isWorkspacePath = (path: string) => path === '/manage' || path.startsWith('/manage/')
 
-/** Whether a workspace entry is the current one (`/manage` only matches exactly; `/manage/partner/*` as one). */
+const PARTNER_INTEGRATIONS = /^\/manage\/partner\/[^/]+\/integrations\/?$/
+
+/**
+ * Whether a workspace entry is the current one (`/manage` only matches exactly; any organization's page as one, and
+ * any organization's integrations as one).
+ */
 export function isManageActive(itemTo: string, path: string): boolean {
   if (itemTo === '/manage') return path === '/manage' || path === '/manage/'
-  if (itemTo.startsWith('/manage/partner')) return path.startsWith('/manage/partner/')
+  if (itemTo.startsWith('/manage/partner')) {
+    const integrations = PARTNER_INTEGRATIONS.test(path)
+    return itemTo.endsWith('/integrations') ? integrations : path.startsWith('/manage/partner/') && !integrations
+  }
   return isActivePath(itemTo, path)
 }
 

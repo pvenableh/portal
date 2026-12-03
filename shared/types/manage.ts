@@ -129,6 +129,9 @@ export interface ReviewQueueItem {
   updatedAt: string | null
   submitter: { id: string; name: string; email: string | null; avatar?: string | null } | null
   partner: { id: number; name: string } | null
+  /** Events imported by a connection: its id (the queue's "Calendar" chips), and what it is when it could be read. */
+  source?: string | null
+  importedFrom?: ManageImportSource | null
 }
 
 export interface ReviewDetail extends ReviewQueueItem {

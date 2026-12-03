@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// /manage/items/<kind>/<id>: edit one submission, with its status and the notes staff sent back.
+// /manage/items/<kind>/<id>: edit one submission, with its status and the notes staff sent back. An event a connection
+// imported is shown read-only instead (ManageImportedItem): it is edited where it came from.
 import { toast } from 'vue-sonner'
 import { KIND_LABEL, isManageKind, type ManageKind } from '#shared/utils/manage'
 import type { ManageItem, ManageSaved } from '#shared/types/manage'
@@ -33,6 +34,14 @@ async function saved(res: ManageSaved) {
   await Promise.all([refresh(), refreshNuxtData('manage-mine')])
   formKey.value++
 }
+
+// A save refused because the event is imported (409, reason 'imported'): reload, and the read-only view takes over.
+async function becameImported() {
+  await refresh()
+  toast.info(
+    `This event is managed in ${item.value?.importedFrom?.name ?? 'another calendar'}. Edit it there; the next sync brings the change in.`,
+  )
+}
 </script>
 
 <template>
@@ -41,7 +50,8 @@ async function saved(res: ManageSaved) {
       <ManageTitle :title="item.title" :back="back">
         <span class="inline-flex flex-wrap items-center gap-2">
           <ManageStatus :status="item.status" />
-          <span v-if="item.status === 'in_review'">Waiting for SO-TIER staff. You can still change it.</span>
+          <span v-if="item.imported && item.status === 'in_review'">Waiting for SO-TIER staff.</span>
+          <span v-else-if="item.status === 'in_review'">Waiting for SO-TIER staff. You can still change it.</span>
           <span v-else-if="item.status === 'published'">Live on so-tier.com.</span>
           <span v-else-if="item.status === 'draft'">
             Only you
@@ -51,7 +61,14 @@ async function saved(res: ManageSaved) {
         </span>
       </ManageTitle>
       <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
+        <ManageImportedItem
+          v-if="item.imported"
+          :kind="item.kind"
+          :values="item.values"
+          :source="item.importedFrom"
+        />
         <ManageItemForm
+          v-else
           :key="formKey"
           :kind="item.kind"
           :item-id="item.id"
@@ -59,6 +76,7 @@ async function saved(res: ManageSaved) {
           :status="item.status"
           :partners="me?.partners ?? []"
           @saved="saved"
+          @imported="becameImported"
         />
         <aside class="flex flex-col gap-3 xl:sticky xl:top-10 xl:self-start" aria-labelledby="history-h">
           <h2 id="history-h" class="eyebrow text-ink-muted">Review</h2>

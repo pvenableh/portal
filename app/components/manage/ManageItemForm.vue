@@ -33,7 +33,9 @@ const props = withDefaults(
   }>(),
   { itemId: null, initial: null, status: null, partner: null, partners: () => [] },
 )
-const emit = defineEmits<{ saved: [result: ManageSaved] }>()
+// `imported`: the server answered 409 { reason: 'imported' } (a sync linked the event since it was opened). The page
+// shows the read-only view and its note instead of an error.
+const emit = defineEmits<{ saved: [result: ManageSaved]; imported: [] }>()
 
 const haptic = useHaptic()
 const { data: industries } = useIndustries()
@@ -101,8 +103,9 @@ async function save(status: 'draft' | 'in_review' | 'archived' | 'deleted') {
     haptic.success()
     emit('saved', res)
   } catch (err) {
-    const { message, field } = manageError(err, 'That didn’t save. Please try again.')
-    if (field && field in values) errors[field] = message
+    const { message, field, reason } = manageError(err, 'That didn’t save. Please try again.')
+    if (reason === 'imported') emit('imported')
+    else if (field && field in values) errors[field] = message
     else formError.value = message
     haptic.error()
   } finally {

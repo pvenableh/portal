@@ -11,6 +11,7 @@ import {
   reviewTarget,
 } from '#shared/utils/manage'
 import type { ReviewBatchItemResult, ReviewBatchResult, ReviewDetail, ReviewQueueItem } from '#shared/types/manage'
+import { importSources, importable } from './integrations/imported'
 
 // The review queue (moderators and admins). Reads and the status change use the moderator's own token: the Portal
 // Moderator policy reads every submission and may update `status` only, and only it (or a Studio admin) can publish.
@@ -61,7 +62,15 @@ export async function reviewQueue(ctx: ManageContext, view: 'queue' | 'live'): P
           ? { status: { _eq: 'in_review' } }
           : { _and: [{ status: { _eq: 'published' } }, { submitted_by: { _nnull: true } }] }
       const rows = await userRows<Record<string, unknown>>(ctx, KIND_COLLECTION[kind], {
-        fields: ['id', 'status', 'submitted_by', KIND_TITLE_FIELD[kind], ...KIND_STAMPS[kind], ...partnerFields(kind)],
+        fields: [
+          'id',
+          'status',
+          'submitted_by',
+          KIND_TITLE_FIELD[kind],
+          ...KIND_STAMPS[kind],
+          ...partnerFields(kind),
+          ...(importable(kind) ? ['source_integration'] : []),
+        ],
         filter,
         sort: ['-id'],
         limit: view === 'queue' ? 200 : 50,
@@ -73,9 +82,12 @@ export async function reviewQueue(ctx: ManageContext, view: 'queue' | 'live'): P
     }),
   )
   const all = raw.flat()
-  const [users, partners] = await Promise.all([
+  const sourceOf = (row: Record<string, unknown>) =>
+    typeof row.source_integration === 'string' && row.source_integration ? row.source_integration : null
+  const [users, partners, sources] = await Promise.all([
     manageUserNames(all.map((a) => a.owned.submitted_by ?? '')),
     partnerNames(all.flatMap((a) => (a.owned.partner ? [a.owned.partner] : (a.owned.partners ?? [])))),
+    importSources(all.map((a) => sourceOf(a.row))),
   ])
   return all
     .map(({ kind, row, owned }): ReviewQueueItem => {
@@ -88,6 +100,8 @@ export async function reviewQueue(ctx: ManageContext, view: 'queue' | 'live'): P
         updatedAt: KIND_STAMPS[kind].map((f) => row[f]).find((v): v is string => typeof v === 'string') ?? null,
         submitter: owned.submitted_by ? (users.get(owned.submitted_by) ?? null) : null,
         partner: pid ? { id: pid, name: partners.get(pid) ?? `Partner ${pid}` } : null,
+        source: sourceOf(row),
+        importedFrom: sourceOf(row) ? (sources.get(sourceOf(row)!) ?? null) : null,
       }
     })
     .sort((a, b) => String(a.updatedAt ?? '').localeCompare(String(b.updatedAt ?? '')) * (view === 'queue' ? 1 : -1))

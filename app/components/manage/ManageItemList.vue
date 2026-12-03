@@ -30,6 +30,7 @@ const meta = (item: ManageListItem) =>
         :status="item.status"
         :returned="!!item.returnNote"
         :note="item.returnNote"
+        :imported="item.imported ? importedMark(item) : null"
         :to="`/manage/items/${item.kind}/${item.id}`"
       />
     </li>

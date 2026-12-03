@@ -4,7 +4,10 @@
  * a select mode for batch approval: pick rows (or all within the current filter, at most 50), then one "Approve N" in
  * the sticky action bar, with a confirmation. Partial failures stay on screen, item by item, still selected.
  *
- *   <ManageQueue v-model:kind="kind" v-model:org="org" :items="queue" :approve="approveMany" @decided="refresh" />
+ *   <ManageQueue v-model:kind="kind" v-model:org="org" v-model:source="source" :items="queue" :approve="approveMany" />
+ *
+ * Imported events add a third row of chips, one per connection ("Calendar"): pick one, Select, "Select all", approve
+ * that feed's batch.
  *
  * Without `approve` (the Live view) there's no select mode. `preview` keeps the bar in place (styleguide).
  */
@@ -23,12 +26,15 @@ const props = withDefaults(
 const emit = defineEmits<{ decided: [result: ReviewBatchResult] }>()
 const kind = defineModel<string>('kind', { default: '' })
 const org = defineModel<string>('org', { default: '' })
+const source = defineModel<string>('source', { default: '' })
 const haptic = useHaptic()
 
 const kinds = computed(() => kindChips(props.items))
 const orgs = computed(() => orgChips(filterQueue(props.items, { kind: kind.value })))
-const shown = computed(() => filterQueue(props.items, { kind: kind.value, org: org.value }))
-const query = computed(() => new URLSearchParams(queueQuery({ kind: kind.value, org: org.value })).toString())
+const sources = computed(() => sourceChips(filterQueue(props.items, { kind: kind.value, org: org.value })))
+const filter = computed(() => ({ kind: kind.value, org: org.value, source: source.value }))
+const shown = computed(() => filterQueue(props.items, filter.value))
+const query = computed(() => new URLSearchParams(queueQuery(filter.value)).toString())
 const linkTo = (item: ReviewQueueItem) =>
   `/manage/review/${item.kind}/${item.id}${query.value ? `?${query.value}` : ''}`
 
@@ -125,7 +131,7 @@ async function run() {
 
 <template>
   <div class="flex flex-col gap-3">
-    <div v-if="kinds.length > 1 || orgs.length > 1" class="flex flex-col gap-2">
+    <div v-if="kinds.length > 1 || orgs.length > 1 || sources.length" class="flex flex-col gap-2">
       <FiltersChips
         v-if="kinds.length > 1"
         v-model="kind"
@@ -140,6 +146,14 @@ async function run() {
         :options="orgs"
         label="Organization"
         all-label="All organizations"
+        class="[&_button]:min-h-11"
+      />
+      <FiltersChips
+        v-if="sources.length"
+        v-model="source"
+        :options="sources"
+        label="Calendar"
+        all-label="Any source"
         class="[&_button]:min-h-11"
       />
     </div>
@@ -159,6 +173,7 @@ async function run() {
           :kind="item.kind"
           :title="item.title"
           :meta="queueMeta(item)"
+          :imported="item.source ? importedMark(item) : null"
           :status="selecting ? undefined : item.status"
           :to="linkTo(item)"
           :selectable="selecting"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // /manage/review (moderators and admins): everything waiting for review across the portal's collections, oldest first,
-// filtered by kind and organization (kept in the address: ?kind=&org=), with a select mode to approve several at once.
+// filtered by kind and organization and, for imported events, by calendar (kept in the
+// address: ?kind=&org=&source=), with a select mode to approve several at once.
 // "Live" lists recent published submissions, to take one off the site.
 import type { ManageKind } from '#shared/utils/manage'
 import type { ReviewBatchResult, ReviewQueueItem } from '#shared/types/manage'
@@ -11,6 +12,7 @@ const { me } = await useManage()
 const view = useQueryParam('view', 'queue')
 const kind = useQueryParam('kind')
 const org = useQueryParam('org')
+const source = useQueryParam('source')
 const {
   data: items,
   status,
@@ -55,6 +57,7 @@ async function decided() {
         :key="view"
         v-model:kind="kind"
         v-model:org="org"
+        v-model:source="source"
         :items="items"
         :approve="view === 'live' ? null : approveMany"
         @decided="decided"

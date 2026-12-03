@@ -73,13 +73,42 @@ export function orgChips(items: ReviewQueueItem[]): ListChip[] {
   )
 }
 
+/** What an imported row says about where it came from: "Imported · ChamberMaster / GrowthZone". */
+export const importedMark = (item: { importedFrom?: { name: string } | null }) =>
+  item.importedFrom ? `Imported · ${item.importedFrom.name}` : 'Imported'
+
+/**
+ * Chips for the connections in the queue ("calendars"), so staff can pick one feed's batch. Each is the connection's
+ * label (or the provider's name) and its organization. Empty when nothing in `items` was imported.
+ */
+export function sourceChips(items: ReviewQueueItem[]): ListChip[] {
+  const seen = new Map<string, ListChip>()
+  for (const i of items) {
+    if (!i.source) continue
+    const name = i.importedFrom?.label || i.importedFrom?.name || 'Imported calendar'
+    const chip = seen.get(i.source) ?? {
+      value: i.source,
+      label: i.partner ? `${name} · ${i.partner.name}` : name,
+      count: 0,
+    }
+    chip.count!++
+    seen.set(i.source, chip)
+  }
+  return [...seen.values()].sort((a, b) => a.label.localeCompare(b.label))
+}
+
 export interface QueueFilter {
   kind?: string
   org?: string
+  /** A connection id (`source_integration`). */
+  source?: string
 }
 
 export function filterQueue<T extends ReviewQueueItem>(items: T[], f: QueueFilter): T[] {
-  return items.filter((i) => (!f.kind || i.kind === f.kind) && (!f.org || queueOrg(i) === f.org))
+  return items.filter(
+    (i) =>
+      (!f.kind || i.kind === f.kind) && (!f.org || queueOrg(i) === f.org) && (!f.source || i.source === f.source),
+  )
 }
 
 /** The `?kind=&org=` query that keeps a queue filter across the item pages. */
@@ -87,6 +116,7 @@ export function queueQuery(f: QueueFilter): Record<string, string> {
   const q: Record<string, string> = {}
   if (f.kind) q.kind = f.kind
   if (f.org) q.org = f.org
+  if (f.source) q.source = f.source
   return q
 }
 

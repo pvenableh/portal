@@ -8,6 +8,7 @@ const props = defineProps<{
   meta?: string
   status?: string
   returned?: boolean
+  imported?: string | null
   firstLine?: string
 }>()
 </script>
@@ -27,6 +28,10 @@ const props = defineProps<{
         <ManageStatus :status="props.status" :returned="props.returned" />
       </span>
       <span class="truncate">{{ props.meta }}</span>
+    </span>
+    <span v-if="props.imported" class="flex min-w-0 items-center gap-1 text-xs text-ink-muted">
+      <Icon name="lucide:calendar-sync" class="size-3.5 shrink-0" aria-hidden="true" />
+      <span class="truncate">{{ props.imported }}</span>
     </span>
     <span v-if="props.firstLine" class="line-clamp-2 text-sm text-orange-700 dark:text-orange-300">
       <Icon name="lucide:message-square-warning" class="mr-1 inline size-4 align-[-3px]" aria-hidden="true" />

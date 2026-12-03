@@ -27,7 +27,11 @@ const fields = computed(() =>
 
 // The queue, filtered as the queue page was (?kind=&org=), for "Approve and next".
 const { data: queue } = await useManageQueue()
-const filter = computed(() => ({ kind: String(route.query.kind ?? ''), org: String(route.query.org ?? '') }))
+const filter = computed(() => ({
+  kind: String(route.query.kind ?? ''),
+  org: String(route.query.org ?? ''),
+  source: String(route.query.source ?? ''),
+}))
 const filtered = computed(() => filterQueue(queue.value, filter.value))
 const current = computed(() => ({ kind: kind.value, id: item.value?.id ?? String(route.params.id) }))
 const hasNext = computed(() => filtered.value.some((q) => reviewKey(q) !== reviewKey(current.value)))

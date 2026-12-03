@@ -6,7 +6,8 @@
  *   <li><ManageListRow kind="event" title="Open House" meta="Event · Dec 3" status="in_review" to="/manage/…" /></li>
  *   <li><ManageListRow … selectable :selected="on" @toggle="on = !on" /></li>
  *
- * `note` shows one line under the detail (a return note). Slot: trailing (before the chevron).
+ * `note` shows one line under the detail (a return note). `imported` is the small "Imported · <provider>" mark of an
+ * event a connection brought in (`importedMark(item)`). Slot: trailing (before the chevron).
  */
 import type { ManageKind } from '#shared/utils/manage'
 
@@ -17,6 +18,7 @@ const props = defineProps<{
   status?: string
   returned?: boolean
   note?: string | null
+  imported?: string | null
   to?: string
   selectable?: boolean
   selected?: boolean
@@ -36,6 +38,7 @@ const body = computed(() => ({
   meta: props.meta,
   status: props.status,
   returned: props.returned,
+  imported: props.imported,
   firstLine: firstLine.value,
 }))
 const row = 'ios-press flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left hover:bg-foreground/[0.03]'

@@ -46,6 +46,7 @@ const nothing = computed(() => !props.items.length && !waiting.value.length)
             :kind="item.kind"
             :title="item.title"
             :meta="queueMeta(item)"
+            :imported="item.source ? importedMark(item) : null"
             :to="`/manage/review/${item.kind}/${item.id}`"
           />
         </li>
