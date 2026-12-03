@@ -104,8 +104,13 @@ test rows, test memberships, the test `partner_members` row and the test users' 
     and a `portal` membership with role `contributor`. Link them on `/manage/people` (it does both), or with
     `scripts/directus/link-legacy-partners.mjs`: run it to write `scripts/directus/out/legacy-partner-links.csv`
     (2026-12-03: 32 links pre-approved from the partner row's creator or a matching email, 49 domain matches to check,
-    21 people unmatched, 12 partners with nobody), have staff review it, then `--file <csv>` (dry-run) and `--apply`. Decision D6 (moving them off the `User` role) is still open. Tell them first: their first sign-in on
-    the new site is with the shared ST8 account, and they may need "Forgot password".
+    21 people unmatched, 12 partners with nobody), have staff review it, then `--file <csv>` (dry-run) and `--apply`.
+    Decision D6 (moving them off the `User` role) is still open. Tell them: their first sign-in on the new site is with
+    the shared ST8 account, and they may need "Forgot password".
+    **Partly done 2026-12-03**: the 32 pre-approved links were applied (31 people, 32 partners; each got a `contributor`
+    membership with `joined_via: legacy-link`, and the sync granted all 31 Portal Contributor). Still to do: review the
+    49 domain matches in the CSV and re-run (linked rows are skipped), link the 21 unmatched people and partners 1, 5, 6,
+    9, 10, 11, 14, 16, 17, 20, 21, 22 on `/manage/people`, and tell the 31 linked people they can manage their partner.
 11. **Clean up the test rows made during verification** (nothing was deleted by QA; do it in the Studio, and note that
     the app never hard-deletes):
     - `events` ids 732, 733, 734, 735 (verification events).
