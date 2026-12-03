@@ -1,5 +1,14 @@
 // Shapes the /api/manage routes return. Never a token, never another person's email unless the viewer is staff.
 import type { ItemStatus, ManageKind, PortalRole } from '#shared/utils/manage'
+import type { IntegrationProviderId } from '#shared/types/integrations'
+
+/** Where an imported event comes from: the connection's provider and label, never its settings or key. */
+export interface ManageImportSource {
+  provider: IntegrationProviderId
+  /** The provider's name, e.g. "ChamberMaster / GrowthZone". */
+  name: string
+  label: string | null
+}
 
 export interface ManageReviewEntry {
   action: 'submitted' | 'approved' | 'returned' | 'unpublished' | 'archived'
@@ -37,6 +46,10 @@ export interface ManageListItem {
   mine: boolean
   /** The note from the last return, while the item is back in draft. */
   returnNote: string | null
+  /** Imported by a connection (events only): read-only here, edited where it came from. */
+  imported: boolean
+  /** The connection, when it could be read. */
+  importedFrom: ManageImportSource | null
 }
 
 export interface ManageItem {
@@ -50,6 +63,10 @@ export interface ManageItem {
   /** Form values by Directus field name. Files are their current ids; rich text is as the form shows it. */
   values: Record<string, unknown>
   history: ManageReviewEntry[]
+  /** Imported by a connection (events only): every change here is refused (409); show it read-only. */
+  imported: boolean
+  /** The connection, when it could be read. */
+  importedFrom: ManageImportSource | null
 }
 
 export interface ManageSaved {

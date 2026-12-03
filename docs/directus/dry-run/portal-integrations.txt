@@ -1,0 +1,60 @@
+$ node scripts/directus/portal-integrations.mjs    (2026-12-03T18:06Z, dry-run: GET requests only)
+
+
+Collection partner_integrations (new, in the "portal" folder)
+  + collection partner_integrations
+  + field partner_integrations.partner (integer, → partners, required, indexed)
+  + relation partner_integrations.partner → partners (on delete CASCADE, no alias on partners)
+  + field partner_integrations.provider (string, required, [chambermaster|ical])
+  + field partner_integrations.label (string)
+  + field partner_integrations.config (json)
+  + field partner_integrations.secret (text, hidden in the Studio)
+  + field partner_integrations.status (string, default "active", required, [active|paused|error])
+  + field partner_integrations.auto_publish (boolean, default false)
+  + field partner_integrations.last_sync_at (timestamp)
+  + field partner_integrations.last_sync_count (integer)
+  + field partner_integrations.last_error (text)
+  + field partner_integrations.failures (integer, default 0)
+  + field partner_integrations.created_by (uuid, → directus_users)
+  + relation partner_integrations.created_by → directus_users (on delete SET NULL, no alias on directus_users)
+  + field partner_integrations.date_created (timestamp, hidden in the Studio)
+  + field partner_integrations.date_updated (timestamp, hidden in the Studio)
+
+Field on events (nullable, no default, no alias)
+  + field events.source_integration (uuid, → partner_integrations, indexed)
+  + relation events.source_integration → partner_integrations (on delete SET NULL, no alias on partner_integrations)
+
+Permissions: Portal Server only
+  + partner_integrations.create: all rows; fields *
+  + partner_integrations.read: all rows; fields *
+  + partner_integrations.update: all rows; fields *
+  + partner_integrations.delete: all rows; fields *
+
+Checks
+  ! no other policy has a permission on partner_integrations (administrators can still open it and see ciphertext in secret)
+  ! policies that read events with fields * (they will see source_integration as an opaque id): Insider Server, Portal Member, Portal Contributor, Portal Moderator, Portal Server
+  ! Portal Server events.create: fields *; validation {"_and":[{"status":{"_in":["draft","in_review"]}},{"submitted_by":{"_submitted":true}},{"submitted_by":{"_nnull":true}}]}
+  ! Portal Server events.update: fields *; validation {"_and":[{"status":{"_submitted":true}},{"status":{"_in":["draft","in_review","deleted"]}}]}
+  ! events.foreign_key: string(255)
+  ! events.status: string(20), required
+  ! events.title: string(200)
+  ! events.date: date
+  ! events.time: time
+  ! events.start: dateTime
+  ! events.end: dateTime
+  ! events.url: string(255)
+  ! events.partner: integer
+  ! events.submitted_by: uuid
+  ! events.description: string(2000)
+  ! events.location: text
+  ! events.admission: text
+  ! events.link: string(200)
+  ! events.registration_url: string(255)
+  ! events.contact: string(255)
+  ! events.contact_email: string(255)
+  ! events.status choices: published|draft|in_review|deleted
+  ! events that already have a foreign_key: 254
+  ! partner_members.role choices: owner|editor
+  ! Flow "Portal · Email staff when something enters review": active (event). If it emails on every event that enters review, a first import sends one email per event
+
+[portal-integrations] DRY-RUN: 23 to add, 0 to change, 0 already in place. 11 requests sent, 0 writes.
