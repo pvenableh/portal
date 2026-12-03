@@ -2,8 +2,7 @@
 // /manage/profile: your own Southern Tier 8 profile (the st8-auth layer's profile API, shared by Insider and Summit):
 // name, title, company, website and photo.
 import { toast } from 'vue-sonner'
-import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
-import { Input } from '~/components/ui/input'
+import { FieldError } from '~/components/ui/field'
 
 useSeoMeta({ title: 'Your profile', robots: 'noindex' })
 
@@ -67,9 +66,9 @@ async function dropPhoto() {
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Account" title="Your profile" back="/manage">
+    <ManageTitle title="Your profile" back="/manage">
       One Southern Tier 8 account works on SO-TIER, Industry Insider and the Summit. Changes here show on all of them.
-    </ManageHeading>
+    </ManageTitle>
     <div v-if="data" class="flex max-w-2xl flex-col gap-6">
       <section class="card-surface flex flex-wrap items-center gap-5 p-4 sm:p-6" aria-label="Photo">
         <span
@@ -104,53 +103,26 @@ async function dropPhoto() {
         </div>
       </section>
       <form class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6" novalidate @submit.prevent="submit">
-        <Field>
-          <FieldLabel for="pf-first">First name</FieldLabel>
-          <Input
-            id="pf-first"
-            v-model="draft.first_name"
-            autocomplete="given-name"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-          />
-        </Field>
-        <Field>
-          <FieldLabel for="pf-last">Last name</FieldLabel>
-          <Input
-            id="pf-last"
-            v-model="draft.last_name"
-            autocomplete="family-name"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-          />
-        </Field>
-        <Field>
-          <FieldLabel for="pf-title">Job title</FieldLabel>
-          <Input
-            id="pf-title"
-            v-model="draft.title"
-            autocomplete="organization-title"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-          />
-        </Field>
-        <Field>
-          <FieldLabel for="pf-company">Company</FieldLabel>
-          <Input
-            id="pf-company"
-            v-model="draft.company"
-            autocomplete="organization"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-          />
-        </Field>
-        <Field class="sm:col-span-2">
-          <FieldLabel for="pf-website">Website</FieldLabel>
-          <Input
-            id="pf-website"
-            v-model="draft.website"
-            type="url"
-            placeholder="https://"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-          />
-          <FieldDescription>Your email and password are changed from the sign-in page.</FieldDescription>
-        </Field>
+        <AppField id="pf-first" label="First name">
+          <AppInput v-model="draft.first_name" autocomplete="given-name" />
+        </AppField>
+        <AppField id="pf-last" label="Last name">
+          <AppInput v-model="draft.last_name" autocomplete="family-name" />
+        </AppField>
+        <AppField id="pf-title" label="Job title">
+          <AppInput v-model="draft.title" autocomplete="organization-title" />
+        </AppField>
+        <AppField id="pf-company" label="Company">
+          <AppInput v-model="draft.company" autocomplete="organization" />
+        </AppField>
+        <AppField
+          id="pf-website"
+          label="Website"
+          hint="Your email and password are changed from the sign-in page."
+          class="sm:col-span-2"
+        >
+          <AppInput v-model="draft.website" type="url" placeholder="https://" />
+        </AppField>
         <FieldError v-if="error" :errors="[error]" class="sm:col-span-2" />
         <div class="sm:col-span-2">
           <AppButton type="submit" variant="brand" size="default" :disabled="saving">

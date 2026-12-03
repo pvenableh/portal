@@ -35,7 +35,9 @@ Nuxt. The build uses the Vercel preset already set in `nuxt.config.ts` (Node, no
 | `DIRECTUS_AVATAR_FOLDER` | Id of the "Member avatars" Files folder (shared by all ST8 apps) | Avatars |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Vercel Marketplace Upstash integration, the shared "st8" database (added automatically when the integration is connected to this project) | Shared rate limits |
 | `MAPBOX_ACCESS_TOKEN` | A **new** public `pk.` token from the Mapbox account (§2), restricted to `https://so-tier.com/*` | Discover, public-investments and partner maps. Build-time; `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN` overrides it at runtime |
-| `NUXT_CHAMBERMASTER_OTSEGO_KEY`, `_CORTLAND_KEY`, `_TOMPKINS_KEY`, `_TIOGA_KEY` | The four **new** keys from each chamber's ChamberMaster account (§2) | Events feeds |
+| `NUXT_CHAMBERMASTER_OTSEGO_KEY`, `_CORTLAND_KEY`, `_TOMPKINS_KEY`, `_TIOGA_KEY` | The four **new** keys from each chamber's ChamberMaster account (§2) | Events feeds, until the four chambers' connections exist (§4 step 13); then removed |
+| `NUXT_INTEGRATIONS_KEY` | `openssl rand -base64 32`, Production only, kept in the owner's password manager too. Losing it means every stored key is typed in again | Encrypting the API keys organizations enter on /manage/partner/<id>/integrations |
+| `INTEGRATIONS_SYNC_SECRET` and `CRON_SECRET` | One value, `openssl rand -base64 32`, set under both names | The Vercel Schedule `integrations-sync` (vercel.json) calling `/api/integrations/sync` every six hours with `Authorization: Bearer <CRON_SECRET>` |
 | `ANTHROPIC_API_KEY` | Anthropic console, with a monthly spend limit | Ask SO-TIER. Optional: leave unset and Ask stays off |
 | `ST8_DIRECTUS_URL` | `https://manage.southerntier8.org` | Rebuilding So-Tier episodes and the Housing callout. Optional (both are hidden without it) |
 | `ST8_DIRECTUS_TOKEN`, `ST8_SITE_URL` | Optional; only if that instance stops allowing public reads (a read-only token) | |
@@ -121,6 +123,21 @@ test rows, test memberships, the test `partner_members` row and the test users' 
       because of the missing rule in step 5), plus any `[TEST]` rows in `portal_reviews`, `search_misses` and the other
       submission collections. Filter on the title prefix `[TEST]`.
 12. **Staff content** (§7).
+13. **Partner connections** (`docs/accounts.md` §9), after `portal-integrations.mjs --apply` (done) and with
+    `NUXT_INTEGRATIONS_KEY`, `INTEGRATIONS_SYNC_SECRET` and `CRON_SECRET` set and deployed:
+    1. Apply the review-email change first, or a first import sends one email per event:
+       `node scripts/directus/portal-flows.mjs --app-url https://www.so-tier.com` (dry-run; compare with
+       `docs/directus/dry-run/portal-flows-imports.txt`: one change, the recipients step), then the same with `--apply`
+       (and `DIRECTUS_ADMIN_TOKEN`, `PORTAL_ACCESS_SYNC_SECRET`).
+    2. Check the schedule: Vercel → the project → Schedules shows `integrations-sync` (every six hours, New York time),
+       and `POST https://www.so-tier.com/api/integrations/sync` without the secret answers 404.
+    3. Enter the four chambers' ChamberMaster connections (Otsego, Cortland, Tompkins, Tioga): each chamber's owner, or
+       staff, on /manage/partner/<id>/integrations → Connect → ChamberMaster, association id and the **new** key from §2,
+       Test, Save, then Sync now. The 254 events the old import made are matched by their ChamberMaster id, not
+       duplicated (`docs/accounts.md` §9, "First import").
+    4. Approve each chamber's first batch on /manage/review (Calendar chip → Select → Select all → Approve).
+    5. Then retire the four `NUXT_CHAMBERMASTER_*` variables in Vercel and redeploy (the old `/api/chambermaster-events`
+       route then answers with no feeds).
 
 ## 5. Check on a Vercel preview deployment before promoting
 

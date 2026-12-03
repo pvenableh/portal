@@ -59,12 +59,14 @@ export function useLoadManageMe() {
 /** The message from a failed $fetch to /api/manage, and the field it belongs to. */
 export function manageError(err: unknown, fallback = 'Something went wrong. Please try again.') {
   const e = err as {
-    data?: { message?: string; statusMessage?: string; data?: { field?: string } }
+    data?: { message?: string; statusMessage?: string; data?: { field?: string; reason?: string } }
     statusCode?: number
   }
   return {
     message: e?.data?.message || e?.data?.statusMessage || fallback,
     field: e?.data?.data?.field ?? null,
+    /** 'imported': the event belongs to a connection's sync and is edited where it came from. */
+    reason: e?.data?.data?.reason ?? null,
     status: e?.statusCode ?? null,
   }
 }

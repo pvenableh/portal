@@ -20,9 +20,7 @@ const filtered = computed(() =>
       <AppSegmented v-if="shows.length <= 3" v-model="show" label="Show" :options="options" />
       <label v-else class="flex items-center gap-3 text-sm">
         <span class="eyebrow text-ink-muted">Show</span>
-        <select v-model="show" class="glass-field h-11 px-3">
-          <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
+        <AppSelect v-model="show" class="w-auto" :options="options" />
       </label>
     </div>
     <ul v-if="filtered.length" class="grid gap-4 md:grid-cols-2">

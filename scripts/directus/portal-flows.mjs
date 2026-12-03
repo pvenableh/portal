@@ -17,7 +17,11 @@
 // 2. "Portal · Email staff when something enters review" (new): on create or update of a reviewable portal item whose
 //    payload sets status = in_review, it reads the active portal moderators and admins (memberships) plus
 //    portal_globals.review_notify_emails and emails them a link to the review queue. Directus's own mailer, as
-//    insider/scripts/directus/reports-flow.mjs does. Created inactive.
+//    insider/scripts/directus/reports-flow.mjs does. Created inactive. Events an integration imports (their payload
+//    carries `source_integration`; the sync sends it with every write that sets in_review) send no email: a first import
+//    would otherwise send one per event. The "recipients" step decides that (a condition step can't: with a missing
+//    key it fails `_null`, so hand-made submissions would stop emailing), and a re-run updates that step's code on the
+//    existing Flow.
 //
 // Nothing here deletes a Flow or an operation, or changes Insider's or Summit's request steps' options.
 
@@ -167,6 +171,8 @@ const operations = [
       code: [
         'module.exports = async function (data) {',
         '  const t = data.$trigger || {}',
+        '  // Imported by a partner integration (the portal sync): staff review those as a batch, no email per event.',
+        '  const imported = !!(t.payload && t.payload.source_integration)',
         '  const rows = Array.isArray(data.moderators) ? data.moderators : []',
         "  const g = Array.isArray(data.globals) ? data.globals[0] : data.globals",
         '  const extra = g && Array.isArray(g.review_notify_emails) ? g.review_notify_emails : []',
@@ -178,7 +184,7 @@ const operations = [
         `  const queue = '${appUrl}/manage/review'`,
         `  const studio = '${STUDIO}/admin/content/' + t.collection + '/' + keys[0]`,
         '  return {',
-        '    send: to.length > 0 && keys.length > 0,',
+        '    send: !imported && to.length > 0 && keys.length > 0,',
         '    to,',
         "    subject: 'Portal review: a ' + what + ' is waiting' + (title ? ' (' + String(title).slice(0, 80) + ')' : ''),",
         "    lead: 'A **' + what + '**' + (title ? ' — ' + String(title).slice(0, 120) : '') + ' was submitted for review on the SO-TIER portal.',",
@@ -231,6 +237,20 @@ if (flag('--deactivate-review')) {
       const { bcc: _old, ...rest } = emailOp.options ?? {}
       await write('change', `email step BCC → ${reviewBcc || 'none'}`, 'PATCH', `/operations/${emailOp.id}`, { options: { ...rest, ...(reviewBcc ? { bcc: reviewBcc } : {}) } })
     }
+  }
+  // The "recipients" step's code: brought up to date when it differs (today: the skip for imported events).
+  const recipients = operations.find((op) => op.key === 'recipients')
+  const [recipientsOp] = await api('GET', `/operations?limit=1&fields=id,options&filter=${q({ _and: [{ flow: { _eq: existingReview.id } }, { key: { _eq: 'recipients' } }] })}`)
+  if (!recipientsOp) note('no "recipients" step to update')
+  else if ((recipientsOp.options?.code ?? '') === recipients.options.code) same('recipients step code')
+  else {
+    const was = recipientsOp.options?.code ?? ''
+    const why = was.includes('source_integration') ? 'differs from the definition' : 'skip events imported by an integration (payload has source_integration)'
+    await write('change', `recipients step code: ${why}`, 'PATCH', `/operations/${recipientsOp.id}`, { options: { ...recipientsOp.options, code: recipients.options.code } })
+    const before = was.split('\n')
+    const after = recipients.options.code.split('\n')
+    for (const line of before.filter((l) => !after.includes(l))) console.log(`      - ${line.trim()}`)
+    for (const line of after.filter((l) => !before.includes(l))) console.log(`      + ${line.trim()}`)
   }
   if (missingSteps.length) note(`its steps differ from the definition (missing: ${missingSteps.join(', ')}): left as it is; rebuild it in the Studio or delete it and re-run`)
   if (flag('--activate-review') && existingReview.status !== 'active') await write('change', `review Flow: status → active`, 'PATCH', `/flows/${existingReview.id}`, { status: 'active' })

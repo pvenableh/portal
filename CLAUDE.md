@@ -95,10 +95,31 @@ Question-based search first, an optional AI answer on top. Staff guide: `docs/se
 - UI: `app/components/search/` (`SearchPanel` is the whole experience; `SearchDialog` wraps it with Cmd/Ctrl+K and `/` and
   must be mounted once in the layout; `/search` is the page). Open it from anywhere with `useSearchOpen()`.
 
+## Integrations (imported events)
+
+Organizations connect ChamberMaster or a public iCal feed on `/manage/partner/<id>/integrations`; their events are
+imported for review. Contract: `docs/manage-upgrade-plan.md` §8; staff guide: `docs/accounts.md` §9.
+
+- Server: `server/utils/integrations/` (one adapter per provider exporting `fields`, `config`, `test`, `fetchEvents`;
+  `providers.ts` lists them; `sync.ts` plans and writes; `feed.ts` is the guarded fetch; `crypto.ts` encrypts keys with
+  `NUXT_INTEGRATIONS_KEY`; `store.ts` is the only Directus access, as the Portal Server account; `manage.ts` the routes'
+  rules). Routes under `server/api/manage/partners/[id]/integrations/` and the private `/api/integrations/sync` (404
+  without `INTEGRATIONS_SYNC_SECRET`/`CRON_SECRET`; run every six hours by the Vercel Schedule in `vercel.json`).
+- Rules: owners and staff manage, editors read status only. A key is never returned or logged (last four only).
+  **Every import goes through review**: never publish from the sync, never read or surface `auto_publish`. Every write
+  that sets `in_review` carries `source_integration` (the review-email Flow skips those). Imported events are read-only
+  in /manage (409 `reason: 'imported'`). Old-import rows (`foreign_key`, no `source_integration`) are matched, never
+  duplicated or retired (`planSync`). Cut every field to its live column (`EVENT_COLUMNS`, `finishEvents`).
+- UI: `ManageIntegrations` (list + actions sheet), `ManageIntegrationConnect` (fields from the server's provider list,
+  Test before Save), `ManageIntegrationKey`, `ManageImportedItem`; helpers in `app/utils/manageIntegrations.ts`.
+- Tests use the mock store (`tests/integrations/helpers.ts`). Never call a real chamber's API or use a real key, and never
+  run `pnpm dev` with `DIRECTUS_SERVER_TOKEN` set and press Sync now: it writes to production.
+
 ## Secrets and environment
 
 Names only in `.env.example`; real values live in `.env` (git-ignored) and Vercel. Nothing secret is hard-coded:
-`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` /
+`DIRECTUS_SERVER_TOKEN`, `ANTHROPIC_API_KEY`, `NUXT_INTEGRATIONS_KEY`, `INTEGRATIONS_SYNC_SECRET` / `CRON_SECRET`, the
+legacy ChamberMaster keys (`NUXT_CHAMBERMASTER_*_KEY`, retired once the chambers' connections exist) and the Mapbox token (`MAPBOX_ACCESS_TOKEN` /
 `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN`) come from runtime config. Without a Mapbox token the maps are hidden and the rest of
 the page still renders.
 
@@ -129,11 +150,17 @@ before first paint); `.light` and `.dark` also work on any subtree.
 **Wrappers** in `app/components/app/` (each has a usage note at the top): `AppButton` (variants default, brand, outline,
 secondary, ghost, glass), `AppSheet` (phone bottom sheet with detents, dialog on desktop), `AppDialog`, `AppCard`, `AppSegmented`
 (sliding pill), `AppPageHeader` (hero under the glass header), `AppNextStep` (every page ends with one), `AppEmpty`, `AppSkeleton`.
+Fields: `AppField` (label, hint, error, and the id and aria wiring for the control inside it), `AppInput`, `AppSelect` (native
+select, own chevron), `AppTextarea`, `AppCheckbox`, `AppSwitch`. Every text field and select is the same 44px pill
+(`--radius-field`; a textarea uses `--radius-field-multiline`). `glass-field` is used only inside these wrappers: never
+write a bare `<input>`, `<select>` or `ui/input` in a page.
 
 **Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
-st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and `useShellNav()` swaps the header nav and phone
-toolbar to the workspace entries (`MANAGE_NAV`/`manageNav` in `shared/utils/navigation.ts`; `staff` and `admin` items by role,
-slide order by `manageRank`). Pages wrap in `ManagePage` and open with `ManageHeading` (navy hero). `app/components/Layout/`:
+st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and the header and phone toolbar never change
+there (signed in, the More sheet has a "Manage" row). Manage's own navigation is `ManageNav` inside the page: a sticky rail
+from `lg`, a sticky strip of pills below, fed by `manageNav()` (`MANAGE_NAV` in `shared/utils/navigation.ts`: `group`, `badge`,
+`staff` and `admin` items by role, slide order by `manageRank`). Pages wrap in `ManagePage` (the rail + content frame) and open
+with `ManageTitle` (small sentence-case title, lead, `actions` slot; no hero). `app/components/Layout/`:
 `Header` (floating glass pill, compacts on scroll; `#search` and `#account` slots), `MobileToolbar` (floating glass pill below md, + More sheet), `Footer`, `ThemeToggle`.
 The header is a fixed floating pill (nav from 768px): hero blocks must clear it (`pt-[calc(var(--header-h)+var(--safe-top))]`, which `AppPageHeader` does).
 

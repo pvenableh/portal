@@ -17,6 +17,7 @@ import {
   retiredStatus,
 } from '#shared/utils/manage'
 import type { ManageItem, ManageListItem } from '#shared/types/manage'
+import { importFields, importSources, importable, refuseImported } from './integrations/imported'
 
 // Create, edit, read and list submissions (events, business listings, podcast episodes, featured spots, stories,
 // development opportunities). The rules are in shared/utils/manage.ts; this file applies them in order: session →
@@ -100,6 +101,8 @@ export async function updateManageItem(ctx: ManageContext, kind: ManageKind, id:
   const row = await readOwnedRow(kind, id)
   // Someone else's item answers like a missing one: no hint that it exists.
   if (!canEditRow(ctx.actor, row)) throw createError({ statusCode: 404, message: 'That item doesn’t exist.' })
+  // Imported events are the sync's to change, whatever is asked (integrations/imported.ts).
+  await refuseImported(kind, id)
   const data = parse(kind, body)
   const from = (row.status ?? 'draft') as Parameters<typeof canSubmitterMove>[1]
   if (!canSubmitterMove(kind, from, data.status)) {
@@ -162,7 +165,15 @@ function stampOf(kind: ManageKind, row: Record<string, unknown>): string | null 
 
 /** One item for its edit form: read by the server account, shown only if the edit rule allows it. */
 export async function readManageItem(ctx: ManageContext, kind: ManageKind, id: string | number): Promise<ManageItem> {
-  const fields = ['id', 'status', 'submitted_by', ...KIND_FIELDS[kind], ...KIND_STAMPS[kind], ...partnerFields(kind)]
+  const fields = [
+    'id',
+    'status',
+    'submitted_by',
+    ...KIND_FIELDS[kind],
+    ...KIND_STAMPS[kind],
+    ...partnerFields(kind),
+    ...(importable(kind) ? ['source_integration'] : []),
+  ]
   // Read by the server account, then the edit rule decides: own submission, or an item of a partner this person acts
   // for (whoever submitted it). Anything else answers like a missing item.
   let row: Record<string, unknown> | undefined
@@ -183,7 +194,11 @@ export async function readManageItem(ctx: ManageContext, kind: ManageKind, id: s
   for (const f of KIND_FIELDS[kind]) {
     values[f] = KIND_RICH_FIELDS[kind].includes(f) ? richTextForForm(row[f] as string | null) : (row[f] ?? null)
   }
-  const history = (await reviewHistory(KIND_COLLECTION[kind], [id])).get(String(id)) ?? []
+  const [reviews, sources] = await Promise.all([
+    reviewHistory(KIND_COLLECTION[kind], [id]),
+    importSources([row.source_integration as string | null]),
+  ])
+  const history = reviews.get(String(id)) ?? []
   return {
     kind,
     id: row.id as string | number,
@@ -194,6 +209,7 @@ export async function readManageItem(ctx: ManageContext, kind: ManageKind, id: s
     title: titleOf(kind, row),
     updatedAt: stampOf(kind, row),
     history,
+    ...importFields(row.source_integration, sources),
   }
 }
 
@@ -226,6 +242,7 @@ export async function listManageItems(
           ...KIND_STAMPS[kind],
           ...(kind === 'event' ? ['date'] : []),
           ...partnerFields(kind),
+          ...(importable(kind) ? ['source_integration'] : []),
         ],
         filter: { _and: [filter, { status: { _neq: retiredStatus(kind) } }] },
         sort: [kind === 'event' ? '-date' : '-id'],
@@ -237,10 +254,13 @@ export async function listManageItems(
       })
       // Belt and braces: whatever came back must pass the edit rule.
       const visible = rows.filter((r) => canEditRow(ctx.actor, toOwned(r as Loose)))
-      const history = await reviewHistory(
-        KIND_COLLECTION[kind],
-        visible.map((r) => r.id as string | number),
-      )
+      const [history, sources] = await Promise.all([
+        reviewHistory(
+          KIND_COLLECTION[kind],
+          visible.map((r) => r.id as string | number),
+        ),
+        importSources(visible.map((r) => r.source_integration as string | null)),
+      ])
       return visible.map((r): ManageListItem => {
         const owned = toOwned(r as Loose)
         const last = history.get(String(r.id))?.[0] ?? null
@@ -254,6 +274,7 @@ export async function listManageItems(
           partner: owned.partner ?? owned.partners?.[0] ?? null,
           mine: owned.submitted_by === ctx.me,
           returnNote: last?.action === 'returned' && r.status === 'draft' ? last.note : null,
+          ...importFields(r.source_integration, sources),
         }
       })
     }),

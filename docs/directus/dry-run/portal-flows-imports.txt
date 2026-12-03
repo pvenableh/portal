@@ -1,0 +1,16 @@
+$ node scripts/directus/portal-flows.mjs --app-url https://www.so-tier.com   (2026-12-03T18:51Z, dry-run: GET requests only)
+
+
+Flow "ST8 · Reconcile access on memberships": add the portal's sync-access call
+  chain today (active): sync_access → https://insider.so-tier.com/api/auth/sync-access  ⇒  sync_access_summit → https://southerntiersummit.com/api/auth/sync-access  ⇒  sync_access_portal → https://www.so-tier.com/api/auth/sync-access
+  sync_access_portal is linked.
+
+Flow "Portal · Email staff when something enters review"
+  ~ recipients step code: skip events imported by an integration (payload has source_integration)
+      - send: to.length > 0 && keys.length > 0,
+      + // Imported by a partner integration (the portal sync): staff review those as a batch, no email per event.
+      + const imported = !!(t.payload && t.payload.source_integration)
+      + send: !imported && to.length > 0 && keys.length > 0,
+
+[portal-flows] DRY-RUN: 0 to add, 1 to change, 2 already in place. 5 requests sent, 0 writes.
+exit 0

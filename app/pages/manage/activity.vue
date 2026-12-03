@@ -189,10 +189,10 @@ function clearFilters() {
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Admin" title="Activity">
+    <ManageTitle title="Activity">
       Everything that happens in Manage: what people send, what staff approve or return, profile edits and who was
       linked to which organization.
-    </ManageHeading>
+    </ManageTitle>
 
     <div v-if="!me?.admin" class="ios-group">
       <AppEmpty icon="lock" title="For SO-TIER admins" description="Activity is for portal admins." />

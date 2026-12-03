@@ -23,13 +23,9 @@ async function saved(res: ManageSaved) {
 
 <template>
   <ManagePage>
-    <ManageHeading
-      :eyebrow="`New ${KIND_LABEL[kind].one.toLowerCase()}`"
-      :title="`Submit ${KIND_LABEL[kind].one.toLowerCase()}`"
-      back="/manage/new"
-    >
+    <ManageTitle :title="`Submit ${KIND_LABEL[kind].one.toLowerCase()}`" back="/manage/new">
       Fields with * are needed. You can save a draft and come back.
-    </ManageHeading>
+    </ManageTitle>
     <ManageItemForm v-if="allowed" :kind="kind" :partner="partner" :partners="me?.partners ?? []" @saved="saved" />
     <div v-else class="ios-group">
       <AppEmpty

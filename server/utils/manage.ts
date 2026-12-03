@@ -72,6 +72,9 @@ export const MANAGE_RATE = {
   review: [300, 3600],
   people: [60, 3600],
   join: [20, 3600],
+  /** Partner integrations: add, change or remove a connection; and test or "sync now", which call another server. */
+  integration: [30, 3600],
+  integrationRun: [12, 3600],
 } as const satisfies Record<string, readonly [number, number]>
 
 export async function manageLimit(ctx: Pick<ManageContext, 'event' | 'me'>, name: keyof typeof MANAGE_RATE) {

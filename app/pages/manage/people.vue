@@ -2,8 +2,6 @@
 // /manage/people (staff): who looks after which partner. Link an account by email (it becomes a contributor), invite
 // an email that has no account yet (a join link), or unlink someone (the link is set to removed, never deleted).
 import { toast } from 'vue-sonner'
-import { Field, FieldDescription, FieldError, FieldLabel } from '~/components/ui/field'
-import { Input } from '~/components/ui/input'
 import { linkInput } from '#shared/utils/manage'
 import type { PeopleLink, PeopleLinkResult, PeopleResponse } from '#shared/types/manage'
 
@@ -160,9 +158,9 @@ async function copy(text: string) {
 
 <template>
   <ManagePage>
-    <ManageHeading eyebrow="Staff" title="People">
+    <ManageTitle title="People">
       Link a person to the partner they work for. They can then edit its profile and services and manage its content.
-    </ManageHeading>
+    </ManageTitle>
     <div v-if="!me?.staff" class="ios-group">
       <AppEmpty icon="lock" title="For SO-TIER staff" description="People is for portal moderators and admins." />
     </div>
@@ -172,41 +170,31 @@ async function copy(text: string) {
         novalidate
         @submit.prevent="link"
       >
-        <Field :data-invalid="!!errors.email || undefined">
-          <FieldLabel for="pp-email">Email</FieldLabel>
-          <Input
-            id="pp-email"
-            v-model="form.email"
-            type="email"
-            autocomplete="off"
-            class="glass-field h-11 rounded-[var(--radius-control)] text-base"
-          />
-          <FieldDescription>No account yet? We’ll send them a link to join.</FieldDescription>
-          <FieldError v-if="errors.email" :errors="[errors.email]" />
-        </Field>
-        <Field :data-invalid="!!errors.partner || undefined">
-          <FieldLabel for="pp-partner">Partner</FieldLabel>
-          <select
-            id="pp-partner"
+        <AppField
+          id="pp-email"
+          label="Email"
+          hint="No account yet? We’ll send them a link to join."
+          :error="errors.email"
+        >
+          <AppInput v-model="form.email" type="email" autocomplete="off" />
+        </AppField>
+        <AppField id="pp-partner" label="Partner" :error="errors.partner">
+          <AppSelect
             v-model="form.partner"
-            class="glass-field h-11 w-full rounded-[var(--radius-control)] px-3 text-base"
-          >
-            <option value="">Choose…</option>
-            <option v-for="p in data.partners" :key="p.id" :value="p.id">{{ p.name }}</option>
-          </select>
-          <FieldError v-if="errors.partner" :errors="[errors.partner]" />
-        </Field>
-        <Field>
-          <FieldLabel for="pp-role">Role</FieldLabel>
-          <select
-            id="pp-role"
+            :options="data.partners.map((p) => ({ value: p.id, label: p.name }))"
+            placeholder="Choose…"
+          />
+        </AppField>
+        <AppField id="pp-role" label="Role">
+          <AppSelect
             v-model="form.role"
-            class="glass-field h-11 w-full rounded-[var(--radius-control)] px-3 text-base sm:w-32"
-          >
-            <option value="editor">Editor</option>
-            <option value="owner">Owner</option>
-          </select>
-        </Field>
+            class="sm:w-32"
+            :options="[
+              { value: 'editor', label: 'Editor' },
+              { value: 'owner', label: 'Owner' },
+            ]"
+          />
+        </AppField>
         <div class="sm:col-span-3">
           <AppButton type="submit" variant="brand" size="default" :disabled="busy">
             <Icon
@@ -248,12 +236,12 @@ async function copy(text: string) {
               { value: 'organizations', label: `Organizations (${data.partners.length})`, icon: 'building-2' },
             ]"
           />
-          <Input
+          <AppInput
             v-model="filter"
             type="search"
             placeholder="Filter by name, email or partner"
             aria-label="Filter people"
-            class="glass-field h-10 max-w-xs rounded-full text-base"
+            class="max-w-xs"
           />
         </div>
         <p v-if="error" class="text-destructive" role="alert">{{ manageError(error).message }}</p>

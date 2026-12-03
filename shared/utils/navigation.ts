@@ -102,48 +102,117 @@ export function navRank(path: string): number | null {
 }
 
 /**
- * The /manage workspace. Inside it the site's header and phone toolbar carry these instead of the site sections (see
- * useShellNav). `staff` items show for portal moderators and admins, `admin` items for admins only (the routes check
- * it too). "Organization" is added for people who act for a partner. Order = display order = page-slide order.
+ * The /manage workspace's own navigation (ManageNav: a left rail from lg, a strip of pills below). The site's header and
+ * phone toolbar never change inside /manage; these are a second level that belongs to the page. `staff` items show for
+ * portal moderators and admins, `admin` items for admins only (the routes check it too). "Organization" entries are
+ * added for people who act for a partner. `group` is the rail's heading; `badge` names a count ManageNav shows beside
+ * the entry. Order = display order = page-slide order (manageRank).
  */
+export type ManageNavGroup = 'Work' | 'Organization' | 'Staff' | 'You'
+export const MANAGE_NAV_GROUPS: ManageNavGroup[] = ['Work', 'Organization', 'Staff', 'You']
+
+export type ManageNavBadge = 'review'
+
 export interface ManageNavItem {
   to: string
   label: string
+  /** The label in the phone strip, which has no group headings (defaults to `label`). */
+  short?: string
   icon: string
   description: string
+  group: ManageNavGroup
+  badge?: ManageNavBadge
   staff?: boolean
   admin?: boolean
 }
 
 export const MANAGE_NAV: ManageNavItem[] = [
-  { to: '/manage', label: 'Overview', icon: 'layout-dashboard', description: 'Your workspace' },
-  { to: '/manage/partner', label: 'Organization', icon: 'building-2', description: 'Your organization’s page' },
-  { to: '/manage/new', label: 'Submit', icon: 'square-pen', description: 'Share an event, listing or podcast' },
-  { to: '/manage/review', label: 'Review', icon: 'clipboard-check', description: 'Approve or return', staff: true },
-  { to: '/manage/people', label: 'People', icon: 'users', description: 'Link people to partners', staff: true },
-  { to: '/manage/activity', label: 'Activity', icon: 'activity', description: 'Everything that happened', admin: true },
-  { to: '/manage/profile', label: 'Profile', icon: 'user-round', description: 'Your name and photo' },
+  { to: '/manage', label: 'Overview', icon: 'layout-dashboard', description: 'Your workspace', group: 'Work' },
+  {
+    to: '/manage/new',
+    label: 'Submit',
+    icon: 'square-pen',
+    description: 'Share an event, listing or podcast',
+    group: 'Work',
+  },
+  {
+    to: '/manage/partner',
+    label: 'Page',
+    short: 'Organization',
+    icon: 'building-2',
+    description: 'Your organization’s page',
+    group: 'Organization',
+  },
+  {
+    // Opens the chosen organization's connections (`/manage/partner/<id>/integrations`). Editors see their status.
+    to: '/manage/partner/integrations',
+    label: 'Integrations',
+    icon: 'plug',
+    description: 'Calendars your events come from',
+    group: 'Organization',
+  },
+  {
+    to: '/manage/review',
+    label: 'Review',
+    icon: 'clipboard-check',
+    description: 'Approve or return',
+    group: 'Staff',
+    badge: 'review',
+    staff: true,
+  },
+  {
+    to: '/manage/people',
+    label: 'People',
+    icon: 'users',
+    description: 'Link people to partners',
+    group: 'Staff',
+    staff: true,
+  },
+  {
+    to: '/manage/activity',
+    label: 'Activity',
+    icon: 'activity',
+    description: 'Everything that happened',
+    group: 'Staff',
+    admin: true,
+  },
+  { to: '/manage/profile', label: 'Profile', icon: 'user-round', description: 'Your name and photo', group: 'You' },
 ]
 
-/** The workspace entries one person sees. `org` is the partner id their Organization entry opens. */
+/** The workspace entries one person sees. `org` is the partner id their Organization entries open. */
 export function manageNav(who: { staff?: boolean; admin?: boolean; org?: number | null }): ManageNavItem[] {
   return MANAGE_NAV.flatMap((item) => {
     if (item.staff && !who.staff) return []
     if (item.admin && !who.admin) return []
     if (item.to === '/manage/partner') return who.org ? [{ ...item, to: `/manage/partner/${who.org}` }] : []
+    if (item.to === '/manage/partner/integrations') {
+      return who.org ? [{ ...item, to: `/manage/partner/${who.org}/integrations` }] : []
+    }
     return [item]
   })
 }
 
-/** The phone toolbar holds three workspace entries; the rest go to its More sheet. */
-export const MANAGE_TOOLBAR_SIZE = 3
+/** Entries split by group, in MANAGE_NAV_GROUPS order, empty groups left out (the rail's sections). */
+export function manageNavGroups(items: ManageNavItem[]): { group: ManageNavGroup; items: ManageNavItem[] }[] {
+  return MANAGE_NAV_GROUPS.map((group) => ({ group, items: items.filter((i) => i.group === group) })).filter(
+    (g) => g.items.length > 0,
+  )
+}
 
 export const isWorkspacePath = (path: string) => path === '/manage' || path.startsWith('/manage/')
 
-/** Whether a workspace entry is the current one (`/manage` only matches exactly; `/manage/partner/*` as one). */
+const PARTNER_INTEGRATIONS = /^\/manage\/partner\/[^/]+\/integrations\/?$/
+
+/**
+ * Whether a workspace entry is the current one (`/manage` only matches exactly; any organization's page as one, and
+ * any organization's integrations as one).
+ */
 export function isManageActive(itemTo: string, path: string): boolean {
   if (itemTo === '/manage') return path === '/manage' || path === '/manage/'
-  if (itemTo.startsWith('/manage/partner')) return path.startsWith('/manage/partner/')
+  if (itemTo.startsWith('/manage/partner')) {
+    const integrations = PARTNER_INTEGRATIONS.test(path)
+    return itemTo.endsWith('/integrations') ? integrations : path.startsWith('/manage/partner/') && !integrations
+  }
   return isActivePath(itemTo, path)
 }
 
