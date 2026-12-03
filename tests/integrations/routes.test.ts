@@ -361,7 +361,7 @@ describe('removing, testing, syncing', () => {
 })
 
 describe('the private sync route', () => {
-  it('needs the shared secret', async () => {
+  it('needs the shared secret, and is a 404 without it', async () => {
     vi.resetModules()
     const g = globalThis as Record<string, unknown>
     const headers: Record<string, string | undefined> = {}
@@ -383,9 +383,10 @@ describe('the private sync route', () => {
     delete process.env.CRON_SECRET
     expect(await call()).toBe(404)
     process.env.INTEGRATIONS_SYNC_SECRET = 'the-shared-secret'
-    expect(await call()).toBe(401)
+    // Without the secret, or with a wrong one, the route looks absent.
+    expect(await call()).toBe(404)
     headers['x-integrations-secret'] = 'wrong'
-    expect(await call()).toBe(401)
+    expect(await call()).toBe(404)
     headers['x-integrations-secret'] = 'the-shared-secret'
     expect(await call()).toBe(200)
     delete headers['x-integrations-secret']

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "integrations-sync": {
+      "schedule": "0 */6 * * *",
+      "timezone": "America/New_York",
+      "path": "/api/integrations/sync",
+      "requestMethod": "POST"
+    }
+  }
+}
