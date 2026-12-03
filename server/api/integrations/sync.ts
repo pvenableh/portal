@@ -1,4 +1,5 @@
 import type { IntegrationSyncSummary } from '#shared/types/integrations'
+import { emailOwnersAboutFailure } from '../../utils/integrations/notify'
 import { directusIntegrationStore } from '../../utils/integrations/store'
 import { syncAllIntegrations } from '../../utils/integrations/sync'
 import { syncAuthorized, syncSecret } from '../../utils/integrations/syncAuth'
@@ -19,5 +20,5 @@ export default defineEventHandler(async (event): Promise<IntegrationSyncSummary>
   )
   if (!authorized) throw createError({ statusCode: 404 })
   if (event.method !== 'GET' && event.method !== 'POST') throw createError({ statusCode: 405 })
-  return syncAllIntegrations({ store: directusIntegrationStore() })
+  return syncAllIntegrations({ store: directusIntegrationStore(), notify: emailOwnersAboutFailure })
 })
