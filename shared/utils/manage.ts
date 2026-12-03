@@ -481,6 +481,38 @@ export const reviewInput = z
     path: ['note'],
   })
 
+/** At most this many items in one batch approval (`POST /api/manage/review/batch`). */
+export const REVIEW_BATCH_MAX = 50
+
+/**
+ * A batch approval: items waiting for review, approved one at a time through the single-item review code. Approve only;
+ * a return needs a note per item, so it stays one at a time. Duplicates are dropped.
+ */
+export const reviewBatchInput = z.object({
+  action: z.literal('approve'),
+  items: z
+    .array(
+      z.object({
+        kind: z.enum(MANAGE_KINDS),
+        id: z.union([z.number().int().positive(), z.string().trim().min(1).max(64)]),
+      }),
+    )
+    .min(1, 'Choose at least one item.')
+    .max(REVIEW_BATCH_MAX, `Approve at most ${REVIEW_BATCH_MAX} items at a time.`)
+    .transform((items) => {
+      const seen = new Set<string>()
+      return items.filter((i) => {
+        const key = `${i.kind}:${i.id}`
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+    }),
+})
+
+/** The key of a queue item, for selections and batch results. */
+export const reviewKey = (item: { kind: string; id: string | number }) => `${item.kind}:${item.id}`
+
 export const linkInput = z.object({
   email: z
     .string()

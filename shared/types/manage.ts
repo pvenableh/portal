@@ -119,6 +119,24 @@ export interface ReviewDetail extends ReviewQueueItem {
   history: (ManageReviewEntry & { by: string | null })[]
 }
 
+/** One item of a batch approval: approved, or why not. */
+export interface ReviewBatchItemResult {
+  kind: ManageKind
+  id: string | number
+  ok: boolean
+  /** The new status when it worked. */
+  status: 'published' | null
+  /** HTTP-style code and a sentence when it didn't (404 gone, 409 changed, 429 over the review limit…). */
+  code: number | null
+  message: string | null
+}
+
+export interface ReviewBatchResult {
+  approved: number
+  failed: number
+  results: ReviewBatchItemResult[]
+}
+
 export interface PeopleLink {
   id: string
   user: { id: string; name: string; email: string | null; avatar: string | null }
