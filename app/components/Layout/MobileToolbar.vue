@@ -1,19 +1,25 @@
 <script setup lang="ts">
 /**
  * Phone bottom toolbar: glass, safe-area aware, the main sections plus a "More" sheet for the rest (and the theme).
- * Hidden from md up, where the header carries the navigation. Inside /manage it carries the workspace entries instead
- * (useShellNav), with the way back to the site in the More sheet.
+ * Hidden from md up, where the header carries the navigation. The same on every page, /manage included (Manage has its
+ * own strip inside the page, ManageNav). Signed in, the More sheet leads with a "Manage" row.
  */
+import type { NavItem } from '#shared/utils/navigation'
+
 const route = useRoute()
-const shell = useShellNav()
+const nav = useNav()
+const { loggedIn } = useUserSession()
 const more = ref(false)
 const mode = useColorMode()
 
-const items = computed(() => shell.value.toolbar)
-const moreItems = computed(() => shell.value.more)
-const moreActive = computed(() => moreItems.value.some((item) => item.to !== '/' && shell.value.isActive(item.to)))
+const MANAGE: NavItem = { to: '/manage', label: 'Manage', icon: 'layout-dashboard', description: 'Your workspace' }
+
+const isActive = (to: string) => (to === '/manage' ? isWorkspacePath(route.path) : isActivePath(to, route.path))
+const items = computed(() => nav.toolbar)
+const moreItems = computed(() => (nav.flags.accounts && loggedIn.value ? [MANAGE, ...nav.more] : nav.more))
+const moreActive = computed(() => moreItems.value.some((item) => isActive(item.to)))
 const activeIndex = computed(() => {
-  const i = items.value.findIndex((item) => shell.value.isActive(item.to))
+  const i = items.value.findIndex((item) => isActive(item.to))
   return i === -1 && moreActive.value ? items.value.length : i
 })
 const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => items.value.map((i) => i.to).join())
@@ -31,7 +37,7 @@ const theme = computed({
 
 <template>
   <nav
-    :aria-label="shell.workspace ? 'Manage' : 'Sections'"
+    aria-label="Sections"
     class="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+0.75rem)] z-40 mx-auto max-w-md rounded-full md:hidden"
   >
     <div ref="trackEl" class="relative flex h-[var(--toolbar-h)] items-stretch px-1.5">
@@ -68,7 +74,7 @@ const theme = computed({
     </div>
   </nav>
 
-  <AppSheet v-model:open="more" :title="shell.workspace ? 'Manage' : 'More'" variant="glass" :detents="[0.62, 0.92]">
+  <AppSheet v-model:open="more" title="More" variant="glass" :detents="[0.62, 0.92]">
     <div class="ios-group">
       <NuxtLink
         v-for="item in moreItems"
@@ -76,6 +82,7 @@ const theme = computed({
         v-haptic
         :to="item.to"
         class="ios-press flex items-center gap-3 px-4 py-3.5"
+        :aria-current="isActive(item.to) ? 'page' : undefined"
       >
         <span class="grid size-9 place-items-center rounded-xl bg-brand-aqua/20 text-accent-ink">
           <Icon :name="`lucide:${item.icon}`" class="size-5" />

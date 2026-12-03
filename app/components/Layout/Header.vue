@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The site header: glass chrome, fixed, compacts once the page scrolls. Desktop nav in the middle (items from
- * shared/utils/navigation.ts, a sliding pill under the current section), actions on the right. Inside /manage the
- * nav carries the workspace entries instead (useShellNav) and a "Manage" label sits by the logo.
+ * shared/utils/navigation.ts, a sliding pill under the current section), actions on the right. It is the same on every
+ * page: /manage brings its own navigation inside the page (ManageNav), it never replaces this one.
  *
  * Slots for later sessions (nothing else in the shell needs to change):
  *   #search   the search button/field. Default: a button calling useSearchOpen().open(), shown when
@@ -10,12 +10,12 @@
  *   #account  the account menu (sign in / avatar), added by the accounts session.
  */
 const nav = useNav()
-const shell = useShellNav()
+const route = useRoute()
 const compact = useCompactHeader()
 const search = useSearchOpen()
 
-const items = computed(() => shell.value.header)
-const activeIndex = computed(() => items.value.findIndex((item) => shell.value.isActive(item.to)))
+const items = computed(() => nav.header)
+const activeIndex = computed(() => items.value.findIndex((item) => isActivePath(item.to, route.path)))
 const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => items.value.map((i) => i.to).join())
 </script>
 
@@ -34,30 +34,12 @@ const { trackEl, setItemRef, thumbStyle } = useSlidingThumb(activeIndex, () => i
       >
         <IconsPortalLogo color="currentColor" color2="var(--color-brand-aqua)" class="h-full w-auto" />
       </NuxtLink>
-      <NuxtLink
-        v-if="shell.workspace"
-        to="/manage"
-        class="eyebrow ios-press hidden shrink-0 rounded-full bg-brand-aqua/20 px-2.5 py-1 text-[10px] tracking-[0.15em] text-accent-ink lg:inline-flex"
-      >
-        Manage
-      </NuxtLink>
-
       <nav ref="trackEl" aria-label="Primary" class="relative mx-auto hidden items-center md:flex">
-        <!-- The site: a pill under the current section. Manage: an underline under the current entry's text. -->
         <span
-          v-if="!shell.workspace"
           class="glass-selected-fill pointer-events-none absolute top-0 bottom-0 left-0 rounded-full transition-[transform,width,opacity] duration-[350ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
           :style="thumbStyle"
           aria-hidden="true"
         />
-        <span
-          v-else
-          class="pointer-events-none absolute bottom-1 left-0 h-0.5 transition-[transform,width,opacity] duration-[350ms] ease-[var(--ease-ios)] motion-reduce:transition-none"
-          :style="thumbStyle"
-          aria-hidden="true"
-        >
-          <span class="mx-1.5 block h-full rounded-full bg-accent-ink lg:mx-3 2xl:mx-4" />
-        </span>
         <NuxtLink
           v-for="(item, i) in items"
           :key="item.to"

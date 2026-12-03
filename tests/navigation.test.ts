@@ -27,8 +27,30 @@ describe('workspace navigation', () => {
     const labels = (w: Parameters<typeof manageNav>[0]) => manageNav(w).map((i) => i.label)
     expect(labels({})).toEqual(['Overview', 'Submit', 'Profile'])
     expect(labels({ staff: true })).toEqual(['Overview', 'Submit', 'Review', 'People', 'Profile'])
-    expect(labels({ staff: true, admin: true })).toContain('Activity')
-    expect(manageNav({ org: 7 })[1]).toMatchObject({ label: 'Organization', to: '/manage/partner/7' })
+    expect(labels({ staff: true, admin: true })).toEqual([
+      'Overview',
+      'Submit',
+      'Review',
+      'People',
+      'Activity',
+      'Profile',
+    ])
+    expect(manageNav({ org: 7 })[2]).toMatchObject({ label: 'Page', short: 'Organization', to: '/manage/partner/7' })
+  })
+
+  it('groups entries for the rail and marks Review with the queue badge', async () => {
+    const { manageNav, manageNavGroups, MANAGE_NAV } = await import('../shared/utils/navigation')
+    const groups = (w: Parameters<typeof manageNav>[0]) => manageNavGroups(manageNav(w)).map((g) => g.group)
+    expect(groups({})).toEqual(['Work', 'You'])
+    expect(groups({ org: 3 })).toEqual(['Work', 'Organization', 'You'])
+    expect(groups({ staff: true, org: 3 })).toEqual(['Work', 'Organization', 'Staff', 'You'])
+    expect(MANAGE_NAV.filter((i) => i.badge).map((i) => [i.label, i.badge])).toEqual([['Review', 'review']])
+    // Groups are contiguous in MANAGE_NAV, so the rail's order matches the strip's and the page-slide order.
+    const order = MANAGE_NAV.map((i) => i.group).filter((g, i, all) => all.indexOf(g) === i)
+    expect(order).toEqual(['Work', 'Organization', 'Staff', 'You'])
+    expect(MANAGE_NAV.map((i) => i.group)).toEqual(
+      manageNavGroups(MANAGE_NAV).flatMap((g) => g.items.map((i) => i.group)),
+    )
   })
 
   it('matches Overview exactly and ranks the entries in order', async () => {
@@ -38,6 +60,7 @@ describe('workspace navigation', () => {
     expect(isManageActive('/manage/review', '/manage/review/event/12')).toBe(true)
     expect(manageRank('/manage/review/event/12')).toBe(manageRank('/manage/review'))
     expect(manageRank('/manage/review')!).toBeGreaterThan(manageRank('/manage/new')!)
+    expect(manageRank('/manage/partner/4')!).toBeGreaterThan(manageRank('/manage/new')!)
     expect(manageRank('/manage/activity')!).toBeGreaterThan(manageRank('/manage/people')!)
     expect(manageRank('/manage/join')).toBeNull()
     expect(manageRank('/managers')).toBeNull()
