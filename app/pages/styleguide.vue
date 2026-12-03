@@ -30,6 +30,29 @@ const themes = [
 ]
 
 const view = ref('map')
+const counties = ['Broome', 'Chenango', 'Cortland', 'Delaware', 'Otsego', 'Schoharie', 'Tioga', 'Tompkins'].map(
+  (value) => ({ value }),
+)
+const demo = reactive({
+  over: '',
+  inputEmpty: '',
+  input: 'Southern Tier 8',
+  inputBad: 'name@',
+  searchEmpty: '',
+  search: 'site selection',
+  amount: 'twelve',
+  date: '2026-12-03',
+  selectEmpty: '',
+  select: 'Broome',
+  textEmpty: '',
+  text: 'Leave a blank line between paragraphs.\n\nLike this.',
+  checkOff: false,
+  checkOn: true,
+  checkBad: false,
+  switchOff: false,
+  switchOn: true,
+  switchBad: false,
+})
 const sheetOpen = ref(false)
 const dialogOpen = ref(false)
 const search = useSearchOpen()
@@ -78,10 +101,9 @@ const haptic = useHaptic()
             <div class="glass rounded-2xl p-4">.glass<br /><span class="text-xs text-ink-muted">floating panels</span></div>
             <div class="glass-bar rounded-2xl p-4">.glass-bar<br /><span class="text-xs text-ink-muted">header, toolbar</span></div>
             <div class="glass-surface rounded-2xl p-4">.glass-surface<br /><span class="text-xs text-ink-muted">floating controls</span></div>
-            <label class="glass-field block rounded-2xl p-3">
-              <span class="eyebrow text-ink-muted">.glass-field</span>
-              <input class="mt-1 w-full bg-transparent outline-none" placeholder="Type here (16px)" />
-            </label>
+            <div class="flex flex-col justify-center">
+              <AppInput v-model="demo.over" placeholder="AppInput: the field look (16px)" aria-label="Field over a backdrop" />
+            </div>
           </div>
           <p class="mt-2 text-xs text-ink-muted">
             Content stays solid: <code>.card-surface</code>, <code>.ios-group</code>. Glass falls back to a solid fill without
@@ -113,6 +135,90 @@ const haptic = useHaptic()
             </AppButton>
             <AppButton variant="brand" size="lg" to="/partners">As link</AppButton>
             <AppButton size="xs" @click="haptic.success()">v-haptic xs</AppButton>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="font-regular text-lg">Fields</h3>
+          <p class="max-w-2xl text-sm text-ink-muted">
+            One pill for every control: 44px tall, 16px text, <code>--radius-field</code>; a textarea keeps the pill’s corner
+            (<code>--radius-field-multiline</code>). Each row is empty, filled, invalid, disabled. Click one to see focus.
+            <code>AppField</code> supplies the label, hint, error and the id and aria wiring.
+          </p>
+          <div class="card-surface grid gap-5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+            <AppField label="AppInput" hint="Empty, with a placeholder.">
+              <AppInput v-model="demo.inputEmpty" placeholder="name@example.org" type="email" />
+            </AppField>
+            <AppField label="Filled" required>
+              <AppInput v-model="demo.input" />
+            </AppField>
+            <AppField label="Invalid" error="Enter a full email address.">
+              <AppInput v-model="demo.inputBad" type="email" />
+            </AppField>
+            <AppField label="Disabled">
+              <AppInput v-model="demo.input" disabled />
+            </AppField>
+
+            <AppField label="With an icon">
+              <AppInput v-model="demo.searchEmpty" type="search" icon="search" placeholder="Search" />
+            </AppField>
+            <AppField label="Icon and trailing slot">
+              <AppInput v-model="demo.search" icon="search">
+                <template #trailing>
+                  <AppButton variant="ghost" size="icon-sm" aria-label="Clear" @click="demo.search = ''">
+                    <Icon name="lucide:x" class="size-4" />
+                  </AppButton>
+                </template>
+              </AppInput>
+            </AppField>
+            <AppField label="Trailing unit" error="Enter a number.">
+              <AppInput v-model="demo.amount" inputmode="decimal">
+                <template #trailing><span class="pr-2.5 text-sm text-ink-muted">USD</span></template>
+              </AppInput>
+            </AppField>
+            <AppField label="Date">
+              <AppInput v-model="demo.date" type="date" />
+            </AppField>
+
+            <AppField label="AppSelect" hint="Empty: the placeholder option.">
+              <AppSelect v-model="demo.selectEmpty" :options="counties" placeholder="Choose…" />
+            </AppField>
+            <AppField label="Filled, with an icon">
+              <AppSelect v-model="demo.select" :options="counties" placeholder="All counties" icon="map-pin" />
+            </AppField>
+            <AppField label="Invalid" error="Choose a county.">
+              <AppSelect v-model="demo.selectEmpty" :options="counties" placeholder="Choose…" />
+            </AppField>
+            <AppField label="Disabled">
+              <AppSelect v-model="demo.select" :options="counties" disabled />
+            </AppField>
+
+            <AppField label="AppTextarea" hint="Empty.">
+              <AppTextarea v-model="demo.textEmpty" :rows="3" placeholder="Say what to change" />
+            </AppField>
+            <AppField label="Filled">
+              <AppTextarea v-model="demo.text" :rows="3" />
+            </AppField>
+            <AppField label="Invalid" error="Add a note to return it.">
+              <AppTextarea v-model="demo.textEmpty" :rows="3" />
+            </AppField>
+            <AppField label="Disabled">
+              <AppTextarea v-model="demo.text" :rows="3" disabled />
+            </AppField>
+
+            <AppCheckbox v-model="demo.checkOff">AppCheckbox, off</AppCheckbox>
+            <AppCheckbox v-model="demo.checkOn">On</AppCheckbox>
+            <AppField error="Tick this to continue.">
+              <AppCheckbox v-model="demo.checkBad">Invalid</AppCheckbox>
+            </AppField>
+            <AppCheckbox v-model="demo.checkOn" disabled>Disabled</AppCheckbox>
+
+            <AppSwitch v-model="demo.switchOff">AppSwitch, off</AppSwitch>
+            <AppSwitch v-model="demo.switchOn">On</AppSwitch>
+            <AppField error="Turn this on to sync.">
+              <AppSwitch v-model="demo.switchBad">Invalid</AppSwitch>
+            </AppField>
+            <AppSwitch v-model="demo.switchOn" disabled>Disabled</AppSwitch>
           </div>
         </div>
 

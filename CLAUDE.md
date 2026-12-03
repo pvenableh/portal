@@ -129,6 +129,10 @@ before first paint); `.light` and `.dark` also work on any subtree.
 **Wrappers** in `app/components/app/` (each has a usage note at the top): `AppButton` (variants default, brand, outline,
 secondary, ghost, glass), `AppSheet` (phone bottom sheet with detents, dialog on desktop), `AppDialog`, `AppCard`, `AppSegmented`
 (sliding pill), `AppPageHeader` (hero under the glass header), `AppNextStep` (every page ends with one), `AppEmpty`, `AppSkeleton`.
+Fields: `AppField` (label, hint, error, and the id and aria wiring for the control inside it), `AppInput`, `AppSelect` (native
+select, own chevron), `AppTextarea`, `AppCheckbox`, `AppSwitch`. Every text field and select is the same 44px pill
+(`--radius-field`; a textarea uses `--radius-field-multiline`). `glass-field` is used only inside these wrappers: never
+write a bare `<input>`, `<select>` or `ui/input` in a page.
 
 **Shell.** `app/layouts/default.vue` (header, `#page-container`, footer, phone toolbar), `auth.vue` (centered glass panel for the
 st8-auth pages). `/manage` has no layout of its own: it runs in the site shell, and `useShellNav()` swaps the header nav and phone
