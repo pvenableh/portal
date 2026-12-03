@@ -31,6 +31,7 @@ Nuxt. The build uses the Vercel preset already set in `nuxt.config.ts` (Node, no
 | `APP_URL` and `NUXT_PUBLIC_APP_URL` | `https://so-tier.com` | Links in emails, canonical and sitemap origin |
 | `ST8_ACCESS_SYNC_SECRET` | Same value as `PORTAL_ACCESS_SYNC_SECRET` used in step 4a | Memberships Flow to `POST /api/auth/sync-access` |
 | `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `SENDGRID_FROM_NAME`, `SENDGRID_REPLY_TO` | The ST8 SendGrid account (the values Insider uses, or a new key for the portal) | Reset, welcome and partner-invite emails (no key = logged no-op) |
+| `SENDGRID_BCC` | The address(es) to copy, comma-separated | Silent copy of welcome and partner-invite emails, never password resets. The review email's BCC is set in Directus (`PORTAL_REVIEW_BCC`, §4 step 9) |
 | `DIRECTUS_AVATAR_FOLDER` | Id of the "Member avatars" Files folder (shared by all ST8 apps) | Avatars |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Vercel Marketplace Upstash integration, the shared "st8" database (added automatically when the integration is connected to this project) | Shared rate limits |
 | `MAPBOX_ACCESS_TOKEN` | A **new** public `pk.` token from the Mapbox account (§2), restricted to `https://so-tier.com/*` | Discover, public-investments and partner maps. Build-time; `NUXT_PUBLIC_MAPBOX_ACCESS_TOKEN` overrides it at runtime |

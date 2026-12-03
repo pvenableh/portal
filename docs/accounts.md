@@ -107,6 +107,7 @@ Server only unless the name starts with `NUXT_PUBLIC_`. Names and notes are also
 | `APP_URL` / `NUXT_PUBLIC_APP_URL` | yes | `https://so-tier.com`, for links in emails |
 | `ST8_ACCESS_SYNC_SECRET` | yes | Same value as `PORTAL_ACCESS_SYNC_SECRET` in step 4a |
 | `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `SENDGRID_FROM_NAME`, `SENDGRID_REPLY_TO` | yes | Without a key, emails (reset, welcome, partner invites) are a logged no-op |
+| `SENDGRID_BCC` | no | Comma-separated silent copies of welcome and partner-invite emails; password resets are never copied (st8-layers v0.5.2) |
 | `DIRECTUS_AVATAR_FOLDER` | yes | Id of the "Member avatars" folder |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | yes | Upstash ("st8" database, Vercel Marketplace), shared rate limits. On automatically on Vercel |
 | `NUXT_MANAGE_FOLDERS_*` | no | Folder ids for uploads, when the names in §3 don't fit |

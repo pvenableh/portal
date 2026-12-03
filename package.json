@@ -26,7 +26,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "@directus/sdk": "^27.0.0",
-    "@hue-studios/st8-layers": "github:hue-studios/st8-layers#v0.5.1",
+    "@hue-studios/st8-layers": "github:hue-studios/st8-layers#v0.5.2",
     "@lucide/vue": "^1.54.0",
     "@nuxt/fonts": "^0.14.0",
     "@nuxt/icon": "^2.5.1",
