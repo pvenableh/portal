@@ -2,6 +2,7 @@
 // Hidden kit page (not in the navigation, noindex): every token, material and App* wrapper, each shown in light and dark
 // side by side (a `.dark` wrapper re-themes its subtree because the tokens hang off that class).
 import type { ManageKind, ReviewAction } from '#shared/utils/manage'
+import type { PageDirection } from '~/utils/pageSlide'
 import type { ManageListItem, ReviewBatchResult, ReviewQueueItem } from '#shared/types/manage'
 import type {
   IntegrationProviderInfo,
@@ -85,6 +86,44 @@ const personas = [
     badges: { review: 4 },
   },
 ]
+// Manage frame demo: ManageFrame with mock entries and mock pages, and the same transitions and frame CSS as /manage
+// (utils/pageSlide.ts). The current mock page is in ?frame=, so the browser's back and forward step through it; a click
+// goes the way a real link would (pageLinkDirection), history by its direction.
+// Shown once, after the two themes, in the site's own theme (the header's toggle): one frame, as on /manage.
+const sgRoute = useRoute()
+const sgRouter = useRouter()
+const frameItems = manageNav({ staff: true, admin: true, org: 1 })
+const framePath = computed(() => {
+  const q = sgRoute.query.frame
+  return typeof q === 'string' && q.startsWith('/manage') ? q : '/manage'
+})
+const frameItem = computed(
+  () => [...frameItems].reverse().find((i) => isManageActive(i.to, framePath.value)) ?? frameItems[0]!,
+)
+const frameRows = computed(() => 3 + ((manageRank(framePath.value) ?? 0) % 4) * 3)
+const frameReduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+const frameFade = ref(false)
+const frameTransition = computed(() => (frameReduced.value || frameFade.value ? PAGE_FADE : PAGE_SLIDE))
+let framePending: PageDirection | null = null
+let framePosition = 0
+function frameGo(to: string) {
+  if (to === framePath.value) return
+  framePending = pageLinkDirection(to, framePath.value)
+  sgRouter.push({ query: { ...sgRoute.query, frame: to } })
+}
+onMounted(() => (framePosition = window.history.state?.position ?? 0))
+// Before the mock pages swap (flush: 'pre'), like the plugin's guard before a real one. The window goes to the frame's
+// top if that is above the screen, as a real page lands at its top, and otherwise stays.
+watch(framePath, () => {
+  const position = (window.history.state?.position as number | undefined) ?? 0
+  setPageDirection(framePending ?? (position < framePosition ? 'back' : 'forward'))
+  const frame = document.querySelector('[data-section="manage-frame"] [data-page-frame]')
+  const top = frame ? frame.getBoundingClientRect().top + window.scrollY - 120 : window.scrollY
+  setPageLanding(Math.min(window.scrollY, Math.max(0, top)))
+  framePending = null
+  framePosition = position
+})
+
 // Manage lists: the inbox, the review queue (chips, select mode, batch bar) and the review action bar, with mock items.
 const day = (n: number) => new Date(Date.UTC(2026, 11, n, 15)).toISOString()
 const ana = { id: 'u1', name: 'Ana Ruiz', email: null }
@@ -569,6 +608,45 @@ const haptic = useHaptic()
         </div>
       </section>
     </div>
+
+    <section class="mt-12 space-y-4 rounded-[var(--radius-panel)] bg-background p-5 text-foreground md:p-8" data-section="manage-frame">
+      <h3 class="font-regular text-lg">Manage frame and transitions</h3>
+      <p class="max-w-2xl text-sm text-ink-muted">
+        <code>ManageFrame</code> as <code>/manage</code> renders it once (<code>pages/manage.vue</code>), with mock
+        entries and mock pages. Pick an entry, or a row to go deeper, then use the browser's Back: only the content
+        column slides (the strip below lg, the rail from lg, stay still), clipped to the column and to the chrome on
+        screen, and the column keeps its height until the old page has gone. Reduced motion cross-fades. This one
+        follows the site's theme (the header's toggle).
+      </p>
+      <AppSwitch v-model="frameFade">Cross-fade, as under reduced motion</AppSwitch>
+      <ManageFrame class="rounded-[var(--radius-card)] bg-background px-4 pt-4 pb-4 ring-1 ring-border md:px-6 md:pt-6 md:pb-6">
+        <template #nav>
+          <ManageNav :items="frameItems" :partners="orgs.slice(0, 1)" :badges="{ review: 4 }" :current="framePath" @select="frameGo" />
+        </template>
+        <Transition v-bind="frameTransition">
+          <ManagePage :key="framePath" class="flex flex-col gap-6" :data-frame-page="framePath">
+            <ManageTitle
+              :title="framePath.split('/').length > 3 && frameItem.to !== framePath ? `${frameItem.label}: detail` : frameItem.label"
+            >
+              Mock page for <code>{{ framePath }}</code>, {{ frameRows }} rows.
+            </ManageTitle>
+            <button
+              v-for="n in frameRows"
+              :key="n"
+              type="button"
+              class="ios-press card-surface flex min-h-20 items-center justify-between gap-4 p-5 text-left"
+              @click="frameGo(`${frameItem.to}/${n}`)"
+            >
+              <span>
+                <span class="block font-regular">{{ frameItem.label }} row {{ n }}</span>
+                <span class="text-sm text-ink-muted">Open a detail page (forward)</span>
+              </span>
+              <Icon name="lucide:chevron-right" class="size-5 text-ink-muted" />
+            </button>
+          </ManagePage>
+        </Transition>
+      </ManageFrame>
+    </section>
 
     <AppSheet v-model:open="sheetOpen" title="Sheet" description="Drag the grabber. Detents at 55% and 92%.">
       <p v-for="n in 12" :key="n" class="py-2 text-ink-muted">Sheet content line {{ n }}</p>
