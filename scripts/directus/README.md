@@ -11,6 +11,7 @@ Every script is a **dry-run by default**: it sends only GET requests and prints 
 | 3 | `portal-access.mjs` | Policies `Portal Member`, `Portal Contributor`, `Portal Moderator`, `Portal Admin`, `Portal Server`, their permissions, the `app_role_policies` rows for app `portal`, and the `Portal Server` service user (token from `PORTAL_SERVER_TOKEN`) |
 | 4 | `portal-flows.mjs --app-url <origin>` | Adds the portal's `/api/auth/sync-access` call to "ST8 · Reconcile access on memberships" (unreached until `--link-sync`), and the review email Flow (inactive until `--activate-review`). `PORTAL_REVIEW_BCC` sets a silent copy on the review email |
 | 5 | `link-legacy-partners.mjs` | Writes a review file of suggested (legacy "User" account, partner) links to `out/` (git-ignored); with `--file <reviewed csv>` it creates the `partner_members` rows and `contributor` memberships for the rows marked `yes` |
+| 6 | `portal-integrations.mjs` | Partner integrations (`docs/manage-upgrade-plan.md` §8): the `partner_integrations` collection, the nullable `events.source_integration` field, and create/read/update/delete on the collection for `Portal Server` only. Its checks print the event column types and the rules the import writes under |
 
 ```bash
 DIRECTUS_TOKEN=… node scripts/directus/portal-schema.mjs
