@@ -92,3 +92,27 @@ describe('page-slide direction', () => {
     expect(pageLinkDirection('/', '/manage')).toBe('back')
   })
 })
+
+describe('page-slide distances', () => {
+  it('keeps the parallax between whole pages and pushes the old page fully out inside the manage column', async () => {
+    const { readFile } = await import('node:fs/promises')
+    const css = (await readFile(new URL('../app/assets/css/transitions.css', import.meta.url), 'utf8')).replace(
+      /\s+/g,
+      ' ',
+    )
+    // Whole pages: the new page from 100%, the old one to -30% under it.
+    expect(css).toContain(
+      "[data-page-nav='forward'] .slide-leave-to, [data-page-nav='back'] .slide-enter-from { transform: translate3d(-30%, 0, 0); }",
+    )
+    // The manage column: both pages the same distance, the window's width below lg (wider than the column and its
+    // bleeding content), the column's width from lg (where the slide is clipped to it).
+    expect(css).toMatch(/\[data-page-frame\] \{ --frame-push: 100vw; \}/)
+    expect(css).toMatch(/@media \(min-width: 64rem\) \{ \[data-page-frame\] \{ --frame-push: 100%; \} \}/)
+    expect(css).toContain(
+      "[data-page-nav='forward'] [data-page-frame] > .slide-leave-to, [data-page-nav='back'] [data-page-frame] > .slide-enter-from { transform: translate3d(calc(-1 * var(--frame-push)), 0, 0); }",
+    )
+    expect(css).toContain(
+      "[data-page-nav='forward'] [data-page-frame] > .slide-enter-from, [data-page-nav='back'] [data-page-frame] > .slide-leave-to { transform: translate3d(var(--frame-push), 0, 0); }",
+    )
+  })
+})
