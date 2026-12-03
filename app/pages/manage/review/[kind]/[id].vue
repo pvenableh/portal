@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// /manage/review/<kind>/<id> (staff): read a submission, then approve, return with a note, or unpublish.
+// /manage/review/<kind>/<id> (staff): read a submission, then approve, return with a note, or unpublish, from the
+// sticky action bar. After a decision the next item in the queue opens (same filter as the queue page), or the queue.
 import { toast } from 'vue-sonner'
 import { KIND_LABEL, isManageKind, reviewInput, type ManageKind, type ReviewAction } from '#shared/utils/manage'
 import type { ReviewDetail } from '#shared/types/manage'
@@ -19,12 +20,22 @@ const {
 })
 useSeoMeta({ title: () => `Review: ${item.value?.title ?? ''}`, robots: 'noindex' })
 
-const note = ref('')
-const noteError = ref<string | null>(null)
 const busy = ref<ReviewAction | null>(null)
 const fields = computed(() =>
   KIND_FORM[kind.value].filter((f) => item.value?.values[f.name] != null && item.value?.values[f.name] !== ''),
 )
+
+// The queue, filtered as the queue page was (?kind=&org=), for "Approve and next".
+const { data: queue } = await useManageQueue()
+const filter = computed(() => ({ kind: String(route.query.kind ?? ''), org: String(route.query.org ?? '') }))
+const filtered = computed(() => filterQueue(queue.value, filter.value))
+const current = computed(() => ({ kind: kind.value, id: item.value?.id ?? String(route.params.id) }))
+const hasNext = computed(() => filtered.value.some((q) => reviewKey(q) !== reviewKey(current.value)))
+const back = computed(() => {
+  const q = new URLSearchParams(queueQuery(filter.value))
+  if (item.value?.status === 'published') q.set('view', 'live')
+  return `/manage/review${q.size ? `?${q}` : ''}`
+})
 
 function display(name: string, value: unknown) {
   const f = KIND_FORM[kind.value].find((x) => x.name === name)
@@ -33,15 +44,17 @@ function display(name: string, value: unknown) {
   return String(value)
 }
 
-async function act(action: ReviewAction) {
-  noteError.value = null
-  const body = { action, note: note.value.trim() || null }
+async function act(action: ReviewAction, note: string | null = null) {
+  const body = { action, note }
   const check = reviewInput.safeParse(body)
   if (!check.success) {
-    noteError.value = firstIssue(check.error).message
+    toast.error(firstIssue(check.error).message)
     haptic.error()
     return
   }
+  const before = filtered.value
+  const decided = current.value
+  const wasLive = item.value?.status === 'published'
   busy.value = action
   try {
     await $fetch(`/api/manage/review/${kind.value}/${route.params.id}`, { method: 'POST', body })
@@ -54,7 +67,13 @@ async function act(action: ReviewAction) {
           : 'Taken off the site.',
     )
     await refreshNuxtData(['manage-review', 'manage-queue-count'])
-    await navigateTo('/manage/review')
+    const next = wasLive ? null : nextInQueue(before, filtered.value, decided)
+    const query = queueQuery(filter.value)
+    await navigateTo(
+      next
+        ? { path: `/manage/review/${next.kind}/${next.id}`, query }
+        : { path: '/manage/review', query: wasLive ? { ...query, view: 'live' } : query },
+    )
   } catch (err) {
     toast.error(manageError(err, 'That didn’t work. Please try again.').message)
     haptic.error()
@@ -68,7 +87,7 @@ async function act(action: ReviewAction) {
 <template>
   <ManagePage>
     <template v-if="item">
-      <ManageTitle :title="item.title" back="/manage/review">
+      <ManageTitle :title="item.title" :back="back">
         <span class="inline-flex flex-wrap items-center gap-2">
           <ManageStatus :status="item.status" />
           <span>{{ KIND_LABEL[item.kind].one }}</span>
@@ -113,58 +132,25 @@ async function act(action: ReviewAction) {
         </dl>
 
         <aside class="flex flex-col gap-4 xl:sticky xl:top-10 xl:self-start">
-          <section
-            v-if="item.status === 'in_review'"
-            class="card-surface flex flex-col gap-4 p-4"
-            aria-label="Decision"
+          <p
+            v-if="item.status !== 'in_review' && item.status !== 'published'"
+            class="card-surface p-4 text-sm text-ink-muted"
           >
-            <AppField
-              id="review-note"
-              label="Note to the submitter"
-              hint="Needed to return it. Say what to change."
-              :error="noteError"
-            >
-              <AppTextarea v-model="note" :rows="4" />
-            </AppField>
-            <div class="flex flex-col gap-2">
-              <AppButton variant="brand" size="default" :disabled="!!busy" @click="act('approve')">
-                <Icon
-                  :name="busy === 'approve' ? 'lucide:loader-circle' : 'lucide:check'"
-                  class="size-4"
-                  :class="{ 'animate-spin': busy === 'approve' }"
-                />
-                Approve and publish
-              </AppButton>
-              <AppButton size="default" :disabled="!!busy" @click="act('return')">
-                <Icon
-                  :name="busy === 'return' ? 'lucide:loader-circle' : 'lucide:undo-2'"
-                  class="size-4"
-                  :class="{ 'animate-spin': busy === 'return' }"
-                />
-                Return with note
-              </AppButton>
-            </div>
-          </section>
-          <section
-            v-else-if="item.status === 'published'"
-            class="card-surface flex flex-col gap-3 p-4"
-            aria-label="Decision"
-          >
-            <AppField id="review-note" label="Note (optional)">
-              <AppTextarea v-model="note" :rows="3" />
-            </AppField>
-            <AppButton size="default" :disabled="!!busy" @click="act('unpublish')">
-              <Icon name="lucide:eye-off" class="size-4" />
-              Take off the site
-            </AppButton>
-          </section>
-          <p v-else class="card-surface p-4 text-sm text-ink-muted">
             Nothing to decide: this item is {{ item.status === 'draft' ? 'a draft' : 'withdrawn' }}.
           </p>
           <h2 class="eyebrow text-ink-muted">History</h2>
           <div class="card-surface p-4"><ManageHistory :entries="item.history" /></div>
         </aside>
       </div>
+      <ManageReviewBar
+        class="mt-6"
+        :status="item.status"
+        :busy="busy"
+        :has-next="hasNext"
+        @approve="act('approve')"
+        @return="(note) => act('return', note)"
+        @unpublish="(note) => act('unpublish', note)"
+      />
     </template>
     <div v-else class="ios-group">
       <AppEmpty
