@@ -16,6 +16,8 @@ import {
  * What moves: the whole page, except between two /manage pages, where only the content column moves and the manage
  * navigation (the rail, the strip) stays still. Each <NuxtPage> animates only when its own page changes, so the one
  * transition set here covers both: app.vue's <NuxtPage> for the site, the nested one in pages/manage.vue for /manage.
+ * In that column the two pages push each other side by side instead (the old one leaves the screen entirely; the column
+ * is narrower than the window, so a parallax would leave it showing in the gutters).
  *
  * Which way: the browser's back and forward (buttons or swipe) go back and forward. A link between sections follows the
  * navigation's order (navRank, the order in shared/utils/navigation.ts), so Discover to Events slides forward and Events to Discover
