@@ -1,7 +1,7 @@
 // The /manage guides (shared/guides, docs/manage-guides-plan.md). Later sessions keep these green (§8): every slug
 // exists, every link is a real manage route, every related slug exists, every workspace entry has a guide, nobody reads
-// above their role. Once G2 and G3 have written every guide, G5 turns on "no guide is a stub".
-import { existsSync, readdirSync } from 'node:fs'
+// above their role, no guide is a stub, and navigation labels come from nav().
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { join, relative, sep } from 'node:path'
@@ -34,7 +34,7 @@ import {
   sectionsFor,
 } from '../../shared/guides'
 import { MANAGE_NAV, manageNav } from '../../shared/utils/navigation'
-import { isManageKind } from '../../shared/utils/manage'
+import { STATUS_LABEL, isManageKind } from '../../shared/utils/manage'
 
 const READERS: Record<string, GuideReader> = {
   member: {},
@@ -200,7 +200,9 @@ describe('guides: content', () => {
   it('keeps to the voice: no “simply” or “just”, and nothing about the back office', () => {
     for (const g of GUIDES) {
       for (const text of guideText(g)) {
-        expect(text, g.slug).not.toMatch(/\b(simply|just)\b/i)
+        // The filler words are banned in prose; a control's own name (`**Just me**`) is what the screen says.
+        const prose = text.replace(/\*\*(.+?)\*\*/g, '')
+        expect(prose, g.slug).not.toMatch(/\b(simply|just)\b/i)
         expect(text, g.slug).not.toMatch(/\b(directus|tokens?|polic(y|ies)|studio)\b/i)
         // `**` tokens come in pairs.
         expect((text.match(/\*\*/g) ?? []).length % 2, `${g.slug}: ${text}`).toBe(0)
@@ -216,9 +218,39 @@ describe('guides: content', () => {
     expect(w.topic).toBe('Start here')
   })
 
-  // G5 turns this on once G2 and G3 have written every guide (docs/manage-guides-plan.md §8).
-  it.skip('has no stubs', () => {
+  it('has no stubs', () => {
     expect(GUIDES.filter(isStub).map((g) => g.slug)).toEqual([])
+  })
+
+  it('takes navigation labels from nav(), never typed out', () => {
+    // A bold name that matches a navigation label must come from nav() or navShort(), so renaming the entry renames it
+    // in every guide. These name something else on screen that happens to share the word.
+    const elsewhere = new Set([
+      'returned-items:Review', // the item page's "Review" heading
+      'organization-page:People', // the organization page's People tab
+      'your-profile:People',
+    ])
+    const labels = new Set(MANAGE_NAV.flatMap((i) => [i.label, i.short ?? i.label]))
+    for (const slug of GUIDE_SLUGS) {
+      const source = readFileSync(
+        fileURLToPath(new URL(`../../shared/guides/content/${slug}.ts`, import.meta.url)),
+        'utf8',
+      )
+      for (const [, name] of source.matchAll(/\*\*([^*$]+?)\*\*/g)) {
+        if (labels.has(name!) && !elsewhere.has(`${slug}:${name}`))
+          expect.fail(`${slug}: **${name}** is a navigation label; use nav()`)
+      }
+    }
+  })
+
+  it('names every item status the way the screen does', () => {
+    // welcome's status table: each status label the lists show (plus "Returned", a draft with a note), nothing else.
+    const table = guide('welcome')!
+      .sections.flatMap((s) => s.blocks)
+      .find((b) => b.type === 'facts' && b.facts.some((f) => f.label === 'Draft'))
+    expect(table?.type).toBe('facts')
+    const labels = table!.type === 'facts' ? table!.facts.map((f) => f.label) : []
+    expect(new Set(labels)).toEqual(new Set([...Object.values(STATUS_LABEL), 'Returned']))
   })
 })
 
@@ -310,8 +342,7 @@ describe('guides: pages', () => {
   it('gives a page a guide only when it is written and the person may read it', () => {
     expect(guideForPath('/manage', READERS.member!)?.slug).toBe('welcome')
     // A stub: no guide (and so no help button) until it is written.
-    if (isStub(GUIDES.find((g) => g.slug === 'your-profile')!))
-      expect(guideForPath('/manage/profile', READERS.member!)).toBeNull()
+    expect(guideForPath('/manage/profile', READERS.member!)?.slug).toBe('your-profile')
     expect(guideForPath('/manage/help', READERS.admin!)).toBeNull()
   })
 
