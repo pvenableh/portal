@@ -17,3 +17,11 @@ export const PUBLIC_ROUTES = [
   { path: '/auth/forgot-password', name: 'forgot password' },
   { path: '/styleguide', name: 'styleguide' },
 ] as const
+
+// The /manage guides' mock pages (/styleguide-frame, signed out): Help, a guide page, and the overview with the Getting
+// started card. Checked by axe, not by the smoke tests.
+export const GUIDE_MOCK_ROUTES = [
+  { path: '/styleguide-frame/help?as=admin', name: 'help index (mock)' },
+  { path: '/styleguide-frame/help-guide?slug=connect-calendar&as=owner', name: 'guide page (mock)' },
+  { path: '/styleguide-frame?welcome=owner', name: 'getting started (mock)' },
+] as const

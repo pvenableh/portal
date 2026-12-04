@@ -15,6 +15,8 @@ import {
   canUsePartner,
   partnerItemsFilter,
   retiredStatus,
+  WITHDRAWN_LIST_LIMIT,
+  withdrawnListFilter,
 } from '#shared/utils/manage'
 import type { ManageItem, ManageListItem } from '#shared/types/manage'
 import { importFields, importSources, importable, refuseImported } from './integrations/imported'
@@ -233,25 +235,39 @@ export async function listManageItems(
       const filter = scoped ?? { submitted_by: { _eq: ctx.me } }
       const read = <T>(query: Record<string, unknown>) =>
         scoped ? serverRows<T>(KIND_COLLECTION[kind], query) : userRows<T>(ctx, KIND_COLLECTION[kind], query)
-      const rows = await read<Record<string, unknown>>({
-        fields: [
-          'id',
-          'status',
-          'submitted_by',
-          KIND_TITLE_FIELD[kind],
-          ...KIND_STAMPS[kind],
-          ...(kind === 'event' ? ['date'] : []),
-          ...partnerFields(kind),
-          ...(importable(kind) ? ['source_integration'] : []),
-        ],
-        filter: { _and: [filter, { status: { _neq: retiredStatus(kind) } }] },
-        sort: [kind === 'event' ? '-date' : '-id'],
-        limit: 100,
-      }).catch((err) => {
+      const fields = [
+        'id',
+        'status',
+        'submitted_by',
+        KIND_TITLE_FIELD[kind],
+        ...KIND_STAMPS[kind],
+        ...(kind === 'event' ? ['date'] : []),
+        ...partnerFields(kind),
+        ...(importable(kind) ? ['source_integration'] : []),
+      ]
+      const sort = [kind === 'event' ? '-date' : '-id']
+      const failed = (err: unknown) => {
         // A missing permission on one collection shouldn't empty the whole page.
         console.warn(`[manage] list ${kind} failed:`, directusError(err).status, directusError(err).message)
-        return []
-      })
+        return [] as Record<string, unknown>[]
+      }
+      // Two reads: everything current, and the newest few withdrawn in /manage (so "Reopen as a draft" stays in reach
+      // without an organization's list filling with events a sync or the Studio retired).
+      const [current, withdrawn] = await Promise.all([
+        read<Record<string, unknown>>({
+          fields,
+          filter: { _and: [filter, { status: { _neq: retiredStatus(kind) } }] },
+          sort,
+          limit: 100,
+        }).catch(failed),
+        read<Record<string, unknown>>({
+          fields,
+          filter: { _and: [filter, withdrawnListFilter(kind)] },
+          sort,
+          limit: WITHDRAWN_LIST_LIMIT,
+        }).catch(failed),
+      ])
+      const rows = [...current, ...withdrawn]
       // Belt and braces: whatever came back must pass the edit rule.
       const visible = rows.filter((r) => canEditRow(ctx.actor, toOwned(r as Loose)))
       const [history, sources] = await Promise.all([

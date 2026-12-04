@@ -16,6 +16,7 @@ import {
   reviewInput,
   reviewTarget,
   submitterStatuses,
+  withdrawnListFilter,
 } from '../../shared/utils/manage'
 
 // The /manage rules (shared/utils/manage.ts): who may edit what, which status moves are allowed, and the validators.
@@ -99,6 +100,19 @@ describe('status moves', () => {
     expect(canSubmitterMove('news' as never, 'draft', 'deleted')).toBe(false)
   })
 
+  it('lists only items withdrawn in /manage: submitted by a person, and never an imported event', () => {
+    expect(withdrawnListFilter('podcast')).toEqual({
+      _and: [{ status: { _eq: 'archived' } }, { submitted_by: { _nnull: true } }],
+    })
+    expect(withdrawnListFilter('event')).toEqual({
+      _and: [
+        { status: { _eq: 'deleted' } },
+        { submitted_by: { _nnull: true } },
+        { source_integration: { _null: true } },
+      ],
+    })
+  })
+
   it('reopens a withdrawn item only as a draft', () => {
     expect(canSubmitterMove('event', 'deleted', 'draft')).toBe(true)
     expect(canSubmitterMove('event', 'deleted', 'in_review')).toBe(false)
@@ -155,6 +169,14 @@ describe('validators', () => {
     expect(KIND_INPUT.promotion.safeParse({ title: 'x', starts_on: '2027-05-01', ends_on: '2027-05-01' }).success).toBe(true)
     expect(KIND_INPUT.story.safeParse({ title: 'x', external_article: true }).success).toBe(false)
     expect(KIND_INPUT.story.safeParse({ title: 'x', external_article: true, link: 'https://news.example/a' }).success).toBe(true)
+  })
+
+  it('takes a featured spot’s text only as long as Discover shows it', () => {
+    const ok = { title: 'x'.repeat(120), blurb: 'x'.repeat(280), link_label: 'x'.repeat(40) }
+    expect(KIND_INPUT.promotion.safeParse(ok).success).toBe(true)
+    expect(KIND_INPUT.promotion.safeParse({ ...ok, title: 'x'.repeat(121) }).success).toBe(false)
+    expect(KIND_INPUT.promotion.safeParse({ ...ok, blurb: 'x'.repeat(281) }).success).toBe(false)
+    expect(KIND_INPUT.promotion.safeParse({ ...ok, link_label: 'x'.repeat(41) }).success).toBe(false)
   })
 
   it('limits partner profile input and services', () => {

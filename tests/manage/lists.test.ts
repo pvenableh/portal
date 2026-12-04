@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterQueue,
   inboxBlocks,
+  isReturned,
   kindChips,
   nextInQueue,
   orgChips,
@@ -43,6 +44,15 @@ describe('inbox', () => {
       mine({ id: 5, status: 'deleted' }),
     ])
     expect([b.returned, b.inReview, b.drafts, b.done].map((l) => l.map((i) => i.id))).toEqual([[1], [3], [2], [4, 5]])
+  })
+})
+
+describe('a returned item', () => {
+  it('is a draft whose newest review entry is a return', () => {
+    expect(isReturned({ status: 'draft', history: [{ action: 'returned' }, { action: 'submitted' }] })).toBe(true)
+    expect(isReturned({ status: 'draft', history: [{ action: 'submitted' }, { action: 'returned' }] })).toBe(false)
+    expect(isReturned({ status: 'in_review', history: [{ action: 'returned' }] })).toBe(false)
+    expect(isReturned({ status: 'draft', history: [] })).toBe(false)
   })
 })
 

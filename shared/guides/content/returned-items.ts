@@ -71,9 +71,8 @@ const guide: Guide = {
           text: '**Withdraw** takes an item out of review or off the site. It happens as soon as you tap it.',
         },
         {
-          type: 'note',
-          tone: 'caution',
-          text: 'A withdrawn item leaves your lists. To bring it back, tap **Reopen as a draft** before you leave its page. Your lists can’t bring you back to it.',
+          type: 'p',
+          text: 'A withdrawn item moves to **Live and withdrawn** at the foot of the overview. To bring it back, open it and tap **Reopen as a draft**.',
         },
       ],
     },

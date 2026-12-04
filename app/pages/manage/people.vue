@@ -286,10 +286,9 @@ async function copy(text: string) {
         </template>
 
         <template v-else-if="view === 'everyone'">
-          <label class="flex w-fit items-center gap-2 text-sm text-ink-muted">
-            <input v-model="unlinkedOnly" type="checkbox" class="size-4 accent-brand-navy" />
+          <AppCheckbox v-model="unlinkedOnly" class="text-sm text-ink-muted">
             Only people not linked to a partner ({{ unlinkedCount }})
-          </label>
+          </AppCheckbox>
           <ul v-if="accountsShown.length" class="ios-group">
             <li v-for="a in accountsShown" :key="a.user.id" class="flex flex-wrap items-center gap-3 px-4 py-3">
               <ManageAvatar :name="a.user.name" :avatar="a.user.avatar" />

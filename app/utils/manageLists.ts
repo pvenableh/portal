@@ -136,6 +136,13 @@ export function nextInQueue<T extends { kind: string; id: string | number }>(
   return later ?? after.find((x) => reviewKey(x) !== cur) ?? null
 }
 
+/**
+ * Whether an item is a draft staff sent back (its newest review entry is a return): the same rule the lists use for
+ * `returnNote`, for a single item and its history (newest first).
+ */
+export const isReturned = (item: { status: string; history: { action: string }[] }) =>
+  item.status === 'draft' && item.history[0]?.action === 'returned'
+
 /** The overview's blocks from a person's own items (staff's queue is added by the page). */
 export function inboxBlocks(items: ManageListItem[]) {
   return {

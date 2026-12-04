@@ -42,7 +42,7 @@ const guide: Guide = {
             },
             {
               label: 'You',
-              value: `**${nav('/manage/profile')}** holds your name and photo. **Help** has every guide.`,
+              value: `**${nav('/manage/profile')}** holds your name and photo. **${nav('/manage/help')}** has every guide.`,
             },
           ],
         },
@@ -79,12 +79,9 @@ const guide: Guide = {
               icon: 'square-pen',
               to: '/manage/new',
             },
-            { text: 'Fill in the form. **Save draft** keeps it for later.', icon: 'save' },
-            { text: 'Tap **Send for review** when it is ready. Its status turns to **In review**.', icon: 'send' },
-            {
-              text: 'SO-TIER staff publish it and its status turns to **Live**, or they send it back with a note.',
-              icon: 'circle-check',
-            },
+            { text: 'Fill in the form. **Save draft** keeps it for later.' },
+            { text: 'Tap **Send for review** when it is ready. Its status turns to **In review**.' },
+            { text: 'SO-TIER staff publish it and its status turns to **Live**, or they send it back with a note.' },
           ],
         },
         {
@@ -92,9 +89,13 @@ const guide: Guide = {
           facts: [
             { label: 'Draft', value: 'Saved, not sent. Nobody reviews it yet.' },
             { label: 'In review', value: 'Waiting for SO-TIER staff.' },
-            { label: 'Live', value: 'On the site. If you change it, it goes back to review.' },
+            { label: 'Live', value: 'On the site. Saving a change takes it off until staff approve it again.' },
             { label: 'Returned', value: 'Sent back with a note. Fix it and send it again.' },
-            { label: 'Withdrawn', value: 'Taken off by you. **Reopen as a draft** brings it back.' },
+            {
+              label: 'Withdrawn',
+              value:
+                'Taken off by you. It stays at the foot of the overview. Open it and tap **Reopen as a draft** to bring it back.',
+            },
           ],
         },
       ],

@@ -1,5 +1,5 @@
 import type { Guide } from '../types'
-import { nav } from '../nav'
+import { nav, navShort } from '../nav'
 
 const guide: Guide = {
   slug: 'organization-content',
@@ -17,7 +17,7 @@ const guide: Guide = {
           type: 'steps',
           steps: [
             {
-              text: `Open **${nav('/manage/partner')}** under Organization. On a smaller screen it is called **Organization**.`,
+              text: `Open **${nav('/manage/partner')}** under Organization. On a smaller screen it is called **${navShort('/manage/partner')}**.`,
               icon: 'building-2',
               to: '/manage/partner/:org',
             },
@@ -67,7 +67,7 @@ const guide: Guide = {
         {
           type: 'note',
           tone: 'caution',
-          text: 'Saving a change to a **Live** item takes it off the site until SO-TIER staff approve it again. Withdrawn items aren’t listed.',
+          text: 'Saving a change to a **Live** item takes it off the site until SO-TIER staff approve it again. Withdrawn items stay in the list: the **Withdrawn** chip shows them.',
         },
       ],
     },

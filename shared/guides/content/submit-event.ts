@@ -31,7 +31,7 @@ const guide: Guide = {
       blocks: [
         {
           type: 'p',
-          text: 'Check **Submitting for** before you save. Choose your organization to let its other people edit the event, or none to keep it yours. You can’t change this in the form later.',
+          text: 'Check **Submitting for** before you save. Choose your organization to let its other people edit the event, or **Just me** to keep it yours. You can’t change this in the form later.',
         },
       ],
     },

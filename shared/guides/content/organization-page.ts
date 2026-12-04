@@ -1,5 +1,5 @@
 import type { Guide } from '../types'
-import { nav } from '../nav'
+import { nav, navShort } from '../nav'
 
 const guide: Guide = {
   slug: 'organization-page',
@@ -27,7 +27,7 @@ const guide: Guide = {
           type: 'steps',
           steps: [
             {
-              text: `Open **${nav('/manage/partner')}** under Organization. On a smaller screen it is called **Organization**.`,
+              text: `Open **${nav('/manage/partner')}** under Organization. On a smaller screen it is called **${navShort('/manage/partner')}**.`,
               icon: 'building-2',
               to: '/manage/partner/:org',
             },
