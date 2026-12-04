@@ -171,6 +171,11 @@ check, merge → final report with what no session could verify (everything on t
    word in prose, not inside a `**…**` name.
 5. **Bold navigation labels come from `nav()` or `navShort()`** (tested), so the phone strip's "Organization" is no
    longer typed out.
-6. **A withdrawn item leaves every list** (`listManageItems` filters out the retired status), so `welcome` and
-   `returned-items` both say to use **Reopen as a draft** before leaving the item's page. If the lists ever show
-   withdrawn items again, both guides change with them.
+6. **Four things the review found in /manage itself were fixed after G5** (2026-12-04), each with its guide:
+   withdrawn items are listed again (the newest 20 per kind that a person withdrew in /manage, so **Reopen as a
+   draft** stays in reach from the overview and an organization's **Withdrawn** chip); the item page marks a draft
+   staff sent back **Returned**, as the lists do; the featured-spot form takes what Discover shows (headline 120,
+   short description 280, button text 40, `PROMOTION_LIMITS`); and "Only people not linked" on People is an
+   `AppCheckbox`.
+7. **Not checked by any session:** the real, signed-in pages. In particular, whether a person's own account may
+   read their withdrawn rows in production; if it may not, the withdrawn block stays empty and nothing else changes.
