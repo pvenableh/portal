@@ -20,7 +20,7 @@ const guide: Guide = {
               icon: 'layout-dashboard',
               to: '/manage',
             },
-            { text: 'Open the item. It is marked **Returned**.' },
+            { text: 'Open the item. The list marks it **Returned**; on its own page it shows as **Draft**.' },
             {
               text: 'Find **Returned by SO-TIER staff** under **Review**. On smaller screens it is below the form.',
             },
@@ -73,7 +73,7 @@ const guide: Guide = {
         {
           type: 'note',
           tone: 'caution',
-          text: 'A withdrawn item leaves your lists. To bring it back, tap **Reopen as a draft** before you leave its page. Your lists can’t bring you back to it.',
+          text: 'A withdrawn item leaves your lists. To bring it back, tap **Reopen as a draft** before you leave its page: your lists can’t take you back to it.',
         },
       ],
     },

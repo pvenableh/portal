@@ -33,6 +33,7 @@ const guide: Guide = {
         {
           type: 'facts',
           facts: [
+            { label: 'Headline', value: 'Up to 200 characters. Discover shows the first 120.' },
             {
               label: 'Short description',
               value: 'One or two sentences, up to 300 characters. Discover shows the first 280.',

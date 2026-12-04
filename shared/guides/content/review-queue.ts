@@ -18,7 +18,7 @@ const guide: Guide = {
         },
         {
           type: 'p',
-          text: 'Chips above the list narrow it by kind, organization or connected calendar, when there is more than one to choose from.',
+          text: 'Chips above the list narrow it by kind or organization when there is more than one, and by **Calendar** when anything waiting was imported.',
         },
         { type: 'link', label: 'Open the review queue', to: '/manage/review', icon: 'clipboard-check' },
       ],
@@ -52,7 +52,7 @@ const guide: Guide = {
           type: 'steps',
           steps: [
             { text: 'In **Waiting**, tap **Select**.' },
-            { text: 'Tick the items, or tap **Select all**.' },
+            { text: 'Tick the items, or tap **Select all** (it shows how many, up to 50).' },
             { text: 'Tap **Approve** with the count beside it.', icon: 'check-check' },
             { text: 'Check the summary, then confirm. The items go live at once.', icon: 'check-check' },
           ],

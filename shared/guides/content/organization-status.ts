@@ -21,7 +21,7 @@ const guide: Guide = {
               to: '/manage/people',
             },
             { text: 'Tap **Status** beside the organization.', icon: 'toggle-right' },
-            { text: 'Choose **Publish**, **Unpublish** or **Archive**.' },
+            { text: 'Choose **Publish**, **Unpublish** or **Archive**. The menu leaves out the status it has now.' },
           ],
         },
         { type: 'p', text: 'The same **Status** menu is at the top of the organization’s page in Manage.' },

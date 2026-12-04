@@ -241,7 +241,7 @@ export interface GettingStartedRow {
  */
 export function gettingStarted(who: GuideReader): GettingStartedRow[] {
   const rows: GettingStartedRow[] = [
-    { id: 'profile', label: 'Add your name and photo', to: '/manage/profile', guide: 'your-profile' },
+    { id: 'profile', label: 'Add your name', to: '/manage/profile', guide: 'your-profile' },
     { id: 'first-submission', label: 'Send your first submission', to: '/manage/new', guide: 'submit-event' },
   ]
   if (inAudience('staff', who)) {
