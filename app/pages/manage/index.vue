@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // /manage: the workspace overview as an inbox: what needs your changes, staff's queue, what's in review, drafts. One
-// "New" button opens the kinds you may submit. Your organizations follow as compact rows.
+// "New" button opens the kinds you may submit. Above the inbox, the Getting started card (ManageWelcome) until it is
+// closed or done. Your organizations follow as compact rows.
 import type { ManageListItem } from '#shared/types/manage'
+import { guideReader } from '#shared/guides'
 
 useSeoMeta({ title: 'Manage', robots: 'noindex' })
 
@@ -12,6 +14,7 @@ const { data: items, status } = await useFetch<ManageListItem[]>('/api/manage/it
 })
 const { data: queue } = await useManageQueue()
 
+const who = computed(() => guideReader(me.value, org.value))
 const greeting = computed(() => (me.value?.firstName ? `Hi, ${me.value.firstName}` : 'Manage'))
 </script>
 
@@ -24,6 +27,14 @@ const greeting = computed(() => (me.value?.firstName ? `Hi, ${me.value.firstName
       </template>
     </ManageTitle>
 
+    <ManageWelcome
+      v-if="me"
+      :user-id="me.id"
+      :who="who"
+      :first-name="me.firstName"
+      :items="items.length"
+      :class="status === 'pending' && 'hidden'"
+    />
     <AppSkeleton v-if="status === 'pending'" class="h-40 rounded-[var(--radius-card)]" />
     <ManageInbox v-else :items="items" :queue="me?.staff ? queue : null" />
 

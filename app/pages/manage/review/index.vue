@@ -69,7 +69,9 @@ async function decided() {
           :description="
             view === 'queue' ? 'New submissions appear here when someone sends them for review.' : undefined
           "
-        />
+        >
+          <ManageEmptyGuide slug="review-queue" />
+        </AppEmpty>
       </div>
     </template>
   </ManagePage>

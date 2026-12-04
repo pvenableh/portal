@@ -5,7 +5,7 @@ useSeoMeta({ title: 'Lab: Settings', robots: 'noindex, nofollow' })
 
 <template>
   <ManagePage class="flex flex-col gap-6" data-lab-page="settings">
-    <ManageTitle title="Settings">The last entry.</ManageTitle>
+    <ManageTitle title="Settings" :help="guideLabHelp('your-profile')">The last entry.</ManageTitle>
     <ul class="ios-group divide-y divide-border">
       <li v-for="n in 24" :key="n" class="px-4 py-5">Settings row {{ n }}</li>
     </ul>

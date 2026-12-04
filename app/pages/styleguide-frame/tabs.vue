@@ -7,7 +7,7 @@ const tab = ref('short')
 
 <template>
   <ManagePage class="flex flex-col gap-6" data-lab-page="tabs">
-    <ManageTitle title="Tabs">Changes height in place.</ManageTitle>
+    <ManageTitle title="Tabs" :help="guideLabHelp('organization-page')">Changes height in place.</ManageTitle>
     <ul class="ios-group divide-y divide-border">
       <li v-for="n in 12" :key="n" class="px-4 py-5">Intro row {{ n }}</li>
     </ul>

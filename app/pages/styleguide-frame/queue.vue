@@ -13,7 +13,9 @@ const rows = computed(() => (view.value === 'live' ? 8 : kind.value ? 14 : 30))
 
 <template>
   <ManagePage data-lab-page="queue">
-    <ManageTitle title="Queue">A control at the top, filters in the address.</ManageTitle>
+    <ManageTitle title="Queue" :help="guideLabHelp('review-queue')">
+      A control at the top, filters in the address.
+    </ManageTitle>
     <AppSegmented
       v-model="view"
       class="mb-5"

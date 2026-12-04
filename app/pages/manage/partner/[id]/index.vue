@@ -114,6 +114,7 @@ async function profileSaved() {
         <ManageItemList
           v-else
           :items="shown"
+          guide="organization-content"
           :empty-title="items.length ? 'Nothing matches' : 'Nothing here yet'"
           :empty-text="
             items.length

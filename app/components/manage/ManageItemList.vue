@@ -3,17 +3,26 @@
  * ManageItemList: submissions as an inset grouped list, each row opening its edit page. Returned items show the first
  * line of the note.
  *   <ManageItemList :items="items" empty-title="Nothing yet" />
- * Slot: empty (replaces the default empty state's action).
+ * Slot: empty (replaces the default empty state's action). `guide`: the guide the empty state links to (shown only
+ * when the person may read it).
  */
 import { KIND_LABEL } from '#shared/utils/manage'
 import type { ManageListItem } from '#shared/types/manage'
+import type { GuideSlug } from '#shared/guides'
 
 const props = withDefaults(
-  defineProps<{ items: ManageListItem[]; emptyTitle?: string; emptyText?: string; showKind?: boolean }>(),
+  defineProps<{
+    items: ManageListItem[]
+    emptyTitle?: string
+    emptyText?: string
+    showKind?: boolean
+    guide?: GuideSlug
+  }>(),
   {
     emptyTitle: 'Nothing here yet',
     emptyText: undefined,
     showKind: true,
+    guide: undefined,
   },
 )
 const meta = (item: ManageListItem) =>
@@ -36,6 +45,11 @@ const meta = (item: ManageListItem) =>
     </li>
   </ul>
   <div v-else class="ios-group">
-    <AppEmpty :title="props.emptyTitle" :description="props.emptyText" icon="inbox"><slot name="empty" /></AppEmpty>
+    <AppEmpty :title="props.emptyTitle" :description="props.emptyText" icon="inbox">
+      <div class="flex flex-col items-center gap-1">
+        <slot name="empty" />
+        <ManageEmptyGuide v-if="props.guide" :slug="props.guide" />
+      </div>
+    </AppEmpty>
   </div>
 </template>
