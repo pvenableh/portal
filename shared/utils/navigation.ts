@@ -177,6 +177,7 @@ export const MANAGE_NAV: ManageNavItem[] = [
     admin: true,
   },
   { to: '/manage/profile', label: 'Profile', icon: 'user-round', description: 'Your name and photo', group: 'You' },
+  { to: '/manage/help', label: 'Help', icon: 'life-buoy', description: 'How Manage works', group: 'You' },
 ]
 
 /** The workspace entries one person sees. `org` is the partner id their Organization entries open. */

@@ -25,8 +25,8 @@ describe('workspace navigation', () => {
   it('shows staff entries to staff, Activity to admins only, Organization with an org', async () => {
     const { manageNav } = await import('../shared/utils/navigation')
     const labels = (w: Parameters<typeof manageNav>[0]) => manageNav(w).map((i) => i.label)
-    expect(labels({})).toEqual(['Overview', 'Submit', 'Profile'])
-    expect(labels({ staff: true })).toEqual(['Overview', 'Submit', 'Review', 'People', 'Profile'])
+    expect(labels({})).toEqual(['Overview', 'Submit', 'Profile', 'Help'])
+    expect(labels({ staff: true })).toEqual(['Overview', 'Submit', 'Review', 'People', 'Profile', 'Help'])
     expect(labels({ staff: true, admin: true })).toEqual([
       'Overview',
       'Submit',
@@ -34,10 +34,11 @@ describe('workspace navigation', () => {
       'People',
       'Activity',
       'Profile',
+      'Help',
     ])
     expect(manageNav({ org: 7 })[2]).toMatchObject({ label: 'Page', short: 'Organization', to: '/manage/partner/7' })
     expect(manageNav({ org: 7 })[3]).toMatchObject({ label: 'Integrations', to: '/manage/partner/7/integrations' })
-    expect(labels({ org: 7 })).toEqual(['Overview', 'Submit', 'Page', 'Integrations', 'Profile'])
+    expect(labels({ org: 7 })).toEqual(['Overview', 'Submit', 'Page', 'Integrations', 'Profile', 'Help'])
   })
 
   it('groups entries for the rail and marks Review with the queue badge', async () => {
@@ -56,7 +57,7 @@ describe('workspace navigation', () => {
   })
 
   it('matches Overview exactly and ranks the entries in order', async () => {
-    const { isManageActive, manageRank, isWorkspacePath } = await import('../shared/utils/navigation')
+    const { isManageActive, manageRank, isWorkspacePath, MANAGE_NAV } = await import('../shared/utils/navigation')
     expect(isManageActive('/manage', '/manage/review')).toBe(false)
     expect(isManageActive('/manage/partner/7', '/manage/partner/9')).toBe(true)
     expect(isManageActive('/manage/review', '/manage/review/event/12')).toBe(true)
@@ -70,6 +71,9 @@ describe('workspace navigation', () => {
     expect(manageRank('/manage/partner/4/integrations')!).toBe(manageRank('/manage/partner/4')! + 1)
     expect(manageRank('/manage/review')!).toBeGreaterThan(manageRank('/manage/partner/4/integrations')!)
     expect(manageRank('/manage/activity')!).toBeGreaterThan(manageRank('/manage/people')!)
+    // Help: the last entry, and a guide ranks with it (a guide slides forward from the index).
+    expect(manageRank('/manage/help')!).toBe(MANAGE_NAV.length - 1)
+    expect(manageRank('/manage/help/welcome')).toBe(manageRank('/manage/help'))
     expect(manageRank('/manage/join')).toBeNull()
     expect(manageRank('/managers')).toBeNull()
     expect(isWorkspacePath('/manage')).toBe(true)
