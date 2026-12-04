@@ -94,7 +94,7 @@ const guide: Guide = {
             {
               label: 'Withdrawn',
               value:
-                'Taken off by you. It leaves your lists, so tap **Reopen as a draft** before you leave its page to bring it back.',
+                'Taken off by you. It stays at the foot of the overview. Open it and tap **Reopen as a draft** to bring it back.',
             },
           ],
         },

@@ -163,6 +163,24 @@ export type SubmitterStatus = 'draft' | 'in_review' | 'archived' | 'deleted'
 /** Events keep their own list: they retire as `deleted`, everything else as `archived`. */
 export const retiredStatus = (kind: ManageKind): 'archived' | 'deleted' => (kind === 'event' ? 'deleted' : 'archived')
 
+/** How many withdrawn items of one kind a /manage list carries (the newest). */
+export const WITHDRAWN_LIST_LIMIT = 20
+
+/**
+ * The withdrawn items a /manage list shows, as a Directus filter (added to the list's own ownership filter): retired,
+ * and withdrawn by a person in /manage. That leaves out rows nobody submitted through the portal (retired in the
+ * Studio, or by an older import) and events a connection's sync withdrew, which are read-only and can't be reopened.
+ */
+export function withdrawnListFilter(kind: ManageKind): Record<string, unknown> {
+  return {
+    _and: [
+      { status: { _eq: retiredStatus(kind) } },
+      { submitted_by: { _nnull: true } },
+      ...(kind === 'event' ? [{ source_integration: { _null: true } }] : []),
+    ],
+  }
+}
+
 /** The statuses a submitter (through the server account) may set on `kind`. Never published. */
 export function submitterStatuses(kind: ManageKind): SubmitterStatus[] {
   return ['draft', 'in_review', retiredStatus(kind)]

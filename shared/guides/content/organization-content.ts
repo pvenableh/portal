@@ -67,7 +67,7 @@ const guide: Guide = {
         {
           type: 'note',
           tone: 'caution',
-          text: 'Saving a change to a **Live** item takes it off the site until SO-TIER staff approve it again. Withdrawn items aren’t listed.',
+          text: 'Saving a change to a **Live** item takes it off the site until SO-TIER staff approve it again. Withdrawn items stay in the list: the **Withdrawn** chip shows them.',
         },
       ],
     },

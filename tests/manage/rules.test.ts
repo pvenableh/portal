@@ -16,6 +16,7 @@ import {
   reviewInput,
   reviewTarget,
   submitterStatuses,
+  withdrawnListFilter,
 } from '../../shared/utils/manage'
 
 // The /manage rules (shared/utils/manage.ts): who may edit what, which status moves are allowed, and the validators.
@@ -97,6 +98,19 @@ describe('status moves', () => {
     expect(submitterStatuses('event')).toEqual(['draft', 'in_review', 'deleted'])
     expect(canSubmitterMove('event', 'draft', 'archived')).toBe(false)
     expect(canSubmitterMove('news' as never, 'draft', 'deleted')).toBe(false)
+  })
+
+  it('lists only items withdrawn in /manage: submitted by a person, and never an imported event', () => {
+    expect(withdrawnListFilter('podcast')).toEqual({
+      _and: [{ status: { _eq: 'archived' } }, { submitted_by: { _nnull: true } }],
+    })
+    expect(withdrawnListFilter('event')).toEqual({
+      _and: [
+        { status: { _eq: 'deleted' } },
+        { submitted_by: { _nnull: true } },
+        { source_integration: { _null: true } },
+      ],
+    })
   })
 
   it('reopens a withdrawn item only as a draft', () => {
