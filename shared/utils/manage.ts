@@ -225,6 +225,12 @@ export const STATUS_LABEL: Record<ItemStatus, string> = {
 
 // ── Limits ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * A featured spot's text, as Discover shows it (server/utils/promotions.ts cuts to these). The form takes no more, so
+ * what a person writes is what the page shows.
+ */
+export const PROMOTION_LIMITS = { title: 120, blurb: 280, linkLabel: 40 } as const
+
 export const MANAGE_LIMITS = {
   title: 200,
   short: 300,
@@ -356,11 +362,11 @@ export const podcastInput = z
 export const promotionInput = z
   .object({
     ...base,
-    title: reqText(MANAGE_LIMITS.title, 'a title'),
+    title: reqText(PROMOTION_LIMITS.title, 'a title'),
     kind: z.enum(['chamber', 'small_business', 'media_partner', 'other']).nullable().optional(),
-    blurb: optText(MANAGE_LIMITS.short),
+    blurb: optText(PROMOTION_LIMITS.blurb),
     link_url: optUrl,
-    link_label: optText(60),
+    link_label: optText(PROMOTION_LIMITS.linkLabel),
     placement: z.enum(['discover_featured', 'discover_spotlight']).nullable().optional(),
     starts_on: optDate,
     ends_on: optDate,

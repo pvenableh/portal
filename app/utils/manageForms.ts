@@ -1,6 +1,6 @@
 // How each /manage form looks: field order, labels, input types and hints. The rules (required, limits, formats) live
 // in shared/utils/manage.ts and run on both sides; this file is presentation only.
-import type { ManageKind } from '#shared/utils/manage'
+import { PROMOTION_LIMITS, type ManageKind } from '#shared/utils/manage'
 
 export type ManageFieldType =
   | 'text'
@@ -110,12 +110,19 @@ export const KIND_FORM: Record<ManageKind, ManageFieldDef[]> = {
     },
   ],
   promotion: [
-    { name: 'title', label: 'Headline', type: 'text', required: true, wide: true },
+    {
+      name: 'title',
+      label: 'Headline',
+      type: 'text',
+      hint: `Up to ${PROMOTION_LIMITS.title} characters.`,
+      required: true,
+      wide: true,
+    },
     {
       name: 'blurb',
       label: 'Short description',
       type: 'textarea',
-      hint: 'One or two sentences, up to 300 characters.',
+      hint: `One or two sentences, up to ${PROMOTION_LIMITS.blurb} characters.`,
       wide: true,
     },
     {
@@ -139,7 +146,13 @@ export const KIND_FORM: Record<ManageKind, ManageFieldDef[]> = {
       ],
     },
     { name: 'link_url', label: 'Link', type: 'url', placeholder: 'https://' },
-    { name: 'link_label', label: 'Button text', type: 'text', placeholder: 'Learn more' },
+    {
+      name: 'link_label',
+      label: 'Button text',
+      type: 'text',
+      placeholder: 'Learn more',
+      hint: `Up to ${PROMOTION_LIMITS.linkLabel} characters.`,
+    },
     { name: 'starts_on', label: 'Show from', type: 'date' },
     { name: 'ends_on', label: 'Show until', type: 'date' },
     { name: 'image', label: 'Image', type: 'image', use: 'promotions', wide: true },

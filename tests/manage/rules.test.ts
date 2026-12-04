@@ -171,6 +171,14 @@ describe('validators', () => {
     expect(KIND_INPUT.story.safeParse({ title: 'x', external_article: true, link: 'https://news.example/a' }).success).toBe(true)
   })
 
+  it('takes a featured spot’s text only as long as Discover shows it', () => {
+    const ok = { title: 'x'.repeat(120), blurb: 'x'.repeat(280), link_label: 'x'.repeat(40) }
+    expect(KIND_INPUT.promotion.safeParse(ok).success).toBe(true)
+    expect(KIND_INPUT.promotion.safeParse({ ...ok, title: 'x'.repeat(121) }).success).toBe(false)
+    expect(KIND_INPUT.promotion.safeParse({ ...ok, blurb: 'x'.repeat(281) }).success).toBe(false)
+    expect(KIND_INPUT.promotion.safeParse({ ...ok, link_label: 'x'.repeat(41) }).success).toBe(false)
+  })
+
   it('limits partner profile input and services', () => {
     expect(partnerProfileInput.safeParse({ email: 'not-an-email' }).success).toBe(false)
     expect(partnerProfileInput.safeParse({ services: ['not-a-uuid'] }).success).toBe(false)

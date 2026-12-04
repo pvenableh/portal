@@ -33,10 +33,10 @@ const guide: Guide = {
         {
           type: 'facts',
           facts: [
-            { label: 'Headline', value: 'Up to 200 characters. Discover shows the first 120.' },
+            { label: 'Headline', value: 'Up to 120 characters.' },
             {
               label: 'Short description',
-              value: 'One or two sentences, up to 300 characters. Discover shows the first 280.',
+              value: 'One or two sentences, up to 280 characters.',
             },
             {
               label: 'Who it’s for',
@@ -46,7 +46,7 @@ const guide: Guide = {
               label: 'Where on Discover',
               value: '**Featured** or **Spotlight**. Left empty, it goes in **Featured**.',
             },
-            { label: 'Link', value: '**Link** and **Button text**. Keep the button text to 40 characters.' },
+            { label: 'Link', value: '**Link** and **Button text**. The button text takes up to 40 characters.' },
             { label: 'Dates', value: '**Show from** and **Show until**, both optional.' },
             { label: 'Image', value: 'JPEG, PNG or WebP, up to 8 MB.' },
           ],

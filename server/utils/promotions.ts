@@ -1,6 +1,7 @@
 // Featured spots on Discover. Pure helpers (no Nuxt, no Directus) so the tests can reach them: the row in, the public
 // shape out, and the rule for which rows are live today. The read itself is in server/utils/promotionsData.ts.
 import type { PromotionKind, PromotionPlacement, PromotionsResponse, PublicPromotion } from '../../shared/promotions'
+import { PROMOTION_LIMITS } from '../../shared/utils/manage'
 
 /** The fields the route asks Directus for. `submitted_by`, the stamps and the review status are deliberately absent. */
 export const PROMOTION_FIELDS = [
@@ -81,7 +82,7 @@ function plain(value: string | null | undefined, max: number): string | null {
 
 /** The public shape of one row. Returns null when the row is unusable (no title). */
 export function toPublicPromotion(row: PromotionRow): PublicPromotion | null {
-  const title = plain(row.title, 120)
+  const title = plain(row.title, PROMOTION_LIMITS.title)
   if (!title) return null
   const image = typeof row.image === 'string' ? row.image : (row.image?.id ?? null)
   const partner = row.partner && typeof row.partner === 'object' ? plain(row.partner.partner, 120) : null
@@ -89,10 +90,10 @@ export function toPublicPromotion(row: PromotionRow): PublicPromotion | null {
     id: row.id,
     kind: KINDS.includes(row.kind as PromotionKind) ? (row.kind as PromotionKind) : 'other',
     title,
-    blurb: plain(row.blurb, 280),
+    blurb: plain(row.blurb, PROMOTION_LIMITS.blurb),
     image: image || null,
     linkUrl: safeUrl(row.link_url),
-    linkLabel: plain(row.link_label, 40),
+    linkLabel: plain(row.link_label, PROMOTION_LIMITS.linkLabel),
     by: partner,
     startsOn: row.starts_on?.slice(0, 10) ?? null,
     endsOn: row.ends_on?.slice(0, 10) ?? null,
