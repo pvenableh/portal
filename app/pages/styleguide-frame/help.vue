@@ -19,7 +19,7 @@ const href = (g: { slug: string }) => `/styleguide-frame/help-guide?slug=${g.slu
     <ManageTitle title="Help">Short guides to everything you can do in Manage.</ManageTitle>
     <div class="mb-8 flex flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-border p-4">
       <p class="eyebrow text-ink-muted">Lab controls</p>
-      <AppSegmented v-model="as" :options="GUIDE_LAB_READERS" label="Read as" />
+      <AppSelect v-model="as" :options="GUIDE_LAB_READERS" icon="user-round" aria-label="Read as" class="max-w-xs" />
       <AppSwitch v-model="stubs">Show stubs</AppSwitch>
     </div>
     <ManageHelpIndex :guides="guides" :href="href" />

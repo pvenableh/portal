@@ -18,7 +18,7 @@ const href = (x: { slug: string }) => `/styleguide-frame/help-guide?slug=${x.slu
     <ManageTitle :title="g.title" back="/styleguide-frame/help">{{ g.summary }} {{ g.minutes }} min read.</ManageTitle>
     <div class="mb-8 flex flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-border p-4">
       <p class="eyebrow text-ink-muted">Lab controls</p>
-      <AppSegmented v-model="as" :options="GUIDE_LAB_READERS" label="Read as" />
+      <AppSelect v-model="as" :options="GUIDE_LAB_READERS" icon="user-round" aria-label="Read as" class="max-w-xs" />
     </div>
     <p v-if="!g.sections.length" class="text-ink-muted">A stub: no sections yet (hidden on the real pages).</p>
     <ManageGuideBody :guide="g" :who="who" :href="href" />
