@@ -93,7 +93,8 @@ const guide: Guide = {
             { label: 'Returned', value: 'Sent back with a note. Fix it and send it again.' },
             {
               label: 'Withdrawn',
-              value: 'Taken off by you. It leaves your lists, so tap **Reopen as a draft** before you leave its page to bring it back.',
+              value:
+                'Taken off by you. It leaves your lists, so tap **Reopen as a draft** before you leave its page to bring it back.',
             },
           ],
         },
