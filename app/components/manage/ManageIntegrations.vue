@@ -190,16 +190,19 @@ function keySaved(item: ManageIntegration) {
             : 'Nothing is connected yet. The organization’s owner can connect one.'
         "
       >
-        <AppButton
-          v-if="props.list.canManage && props.list.providers.length"
-          variant="brand"
-          size="default"
-          class="min-h-11"
-          @click="connect()"
-        >
-          <Icon name="lucide:plus" class="size-4" />
-          Connect a calendar
-        </AppButton>
+        <div class="flex flex-col items-center gap-1">
+          <AppButton
+            v-if="props.list.canManage && props.list.providers.length"
+            variant="brand"
+            size="default"
+            class="min-h-11"
+            @click="connect()"
+          >
+            <Icon name="lucide:plus" class="size-4" />
+            Connect a calendar
+          </AppButton>
+          <ManageEmptyGuide slug="connect-calendar" />
+        </div>
       </AppEmpty>
     </div>
 

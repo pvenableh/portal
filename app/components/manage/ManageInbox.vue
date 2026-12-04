@@ -73,7 +73,9 @@ const nothing = computed(() => !props.items.length && !waiting.value.length)
         icon="inbox"
         title="Nothing needs you"
         description="What you send shows up here, with its review status. Start with New."
-      />
+      >
+        <ManageEmptyGuide slug="welcome" />
+      </AppEmpty>
     </div>
   </div>
 </template>
