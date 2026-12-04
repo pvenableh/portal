@@ -177,11 +177,14 @@ Unit tests: `tests/manage/` (ownership, partner access, status moves, validators
 
 ## 8. Staff how-to
 
+The step-by-step guides are in Manage itself: **Help** (/manage/help), or "How this page works" on any Manage page.
+This section keeps the short version and what is done in the Studio.
+
 - **Review:** /manage/review lists items waiting. Open one, read it (and its history), then Approve, or Return with a
-  note saying what to change. "Live" lists published items; Unpublish takes one off the site and back to its submitter
-  as a draft.
-- **Add someone to a partner:** /manage/people → email, partner, owner or editor → Link. If they have no account they
-  get an email; tell them to use that exact address.
+  note saying what to change. "Live" lists published items; "Take off the site" takes one off the site and back to its
+  submitter as a draft.
+- **Add someone to a partner:** /manage/people → email, partner, owner or editor → Link or invite. If they have no
+  account they get an email with a join link; tell them to use that exact address.
 - **Remove someone:** /manage/people → Unlink. Their content stays.
 - **A partner edits its profile:** the change is live at once (profile fields and services aren't reviewed) and is
   logged in `portal_reviews` with the fields changed.

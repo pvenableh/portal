@@ -116,6 +116,31 @@ imported for review. Contract: `docs/manage-upgrade-plan.md` §8; staff guide: `
 - Tests use the mock store (`tests/integrations/helpers.ts`). Never call a real chamber's API or use a real key, and never
   run `pnpm dev` with `DIRECTUS_SERVER_TOKEN` set and press Sync now: it writes to production.
 
+## Guides (help for /manage)
+
+Short how-to pages for the signed-in workspace, written once and shown in three places. Contract:
+`docs/manage-guides-plan.md`.
+
+- Content: `shared/guides/content/<slug>.ts`, **one file per slug** (`GUIDE_SLUGS` in `types.ts`); the model is in
+  `types.ts` (sections of `p`, `steps`, `note`, `facts`, `link` blocks; a section may have a narrower `audience`). Text
+  is plain with one token, `**label**` for a control's name (no markdown, no `v-html`). Navigation labels come from
+  `nav(to)` / `navShort(to)` (`shared/guides/nav.ts`), never typed out. Pure helpers in `shared/guides/index.ts`:
+  `guidesFor(who)`, `guide(slug)`, `canRead`, `sectionsFor`, `guideForPath(path, who)` (the page-to-guide map),
+  `gettingStarted(who)`, `guideReader(me, org)`.
+- Surfaces: Help (`/manage/help`, `/manage/help/<slug>`, `ManageHelpIndex`, `ManageGuideBody`); the help button
+  (`ManageHelpButton`, "How this page works", rendered by `ManageTitle`, opens the page's guide in an `AppSheet`); and
+  the Getting started card on the overview (`ManageWelcome`), plus guide links in empty states (`ManageEmptyGuide`).
+- Progress is per device: `localStorage` key `portal-guides:v1:<userId>` (`app/utils/guideProgress.ts`,
+  `useGuideProgress`, `plugins/guide-progress.client.ts`). Nothing is written to Directus.
+- Writing a guide: name every control exactly as the screen shows it, and check each step, limit and status against the
+  component, `shared/utils/manage.ts` and the server route. Second person, present tense, sentence case, no "simply" or
+  "just", nothing about Directus, tokens, policies, the Studio or field names, under two minutes. **When a screen's
+  wording or behaviour changes, update its guide in the same change** (the map in `guideForPath` says which).
+- Check it on the signed-out mocks: `/styleguide-frame/help?as=member|editor|owner|staff|admin`,
+  `/styleguide-frame/help-guide?slug=<slug>&as=…`, the help button on the other `/styleguide-frame/*` pages, and
+  `/styleguide-frame?welcome=member|editor|owner|staff`. Tests: `tests/guides/` (slugs, links, audiences, voice, nav
+  labels, no stubs, progress), `e2e/guides.spec.ts`, and the mock pages in `e2e/a11y.spec.ts`.
+
 ## Secrets and environment
 
 Names only in `.env.example`; real values live in `.env` (git-ignored) and Vercel. Nothing secret is hard-coded:
