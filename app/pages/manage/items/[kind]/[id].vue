@@ -49,7 +49,7 @@ async function becameImported() {
     <template v-if="item">
       <ManageTitle :title="item.title" :back="back">
         <span class="inline-flex flex-wrap items-center gap-2">
-          <ManageStatus :status="item.status" />
+          <ManageStatus :status="item.status" :returned="isReturned(item)" />
           <span v-if="item.imported && item.status === 'in_review'">Waiting for SO-TIER staff.</span>
           <span v-else-if="item.status === 'in_review'">Waiting for SO-TIER staff. You can still change it.</span>
           <span v-else-if="item.status === 'published'">Live on so-tier.com.</span>
